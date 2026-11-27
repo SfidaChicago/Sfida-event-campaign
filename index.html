@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="sfida-api" content="https://sfida-booking.onrender.com">
 <title>Sfida December Dinner</title>
 <meta name="description" content="Chef Gianni Secchi trained under his brother Stefano Secchi at Rezdôra, the Michelin-starred New York restaurant. Sardinian by family, he moved to Chicago to cook the regional Italian food the city is missing. Sunday, December 6: seven courses from Sardinia and Emilia-Romagna, for one night only.">
 <meta property="og:title" content="The Italian dinner Chicago hasn't had yet · Sunday, December 6">
@@ -27,6 +28,7 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Crimson Pro",Georgia,serif;overflow-x:clip}
 img{max-width:100%;display:block}
@@ -140,6 +142,52 @@ nav .btn{min-height:42px;padding:0 18px;font-size:16px}
 .night{margin-top:40px;padding-top:28px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 40px;align-items:baseline}
 .night h3{font-size:24px}
 .night p{margin:0;flex:1 1 28em}
+/* booking widget */
+.book{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:28px;align-items:start}
+fieldset{border:0;margin:0 0 28px;padding:0;min-width:0}
+legend{font:500 24px/1.2 "Bodoni Moda",serif;margin-bottom:14px;padding:0}
+legend .n{font-style:italic;color:var(--wine);margin-right:12px}
+.seat-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.seat-opt{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px 20px;border:1px solid var(--line);background:var(--bg);cursor:pointer;border-radius:2px}
+.seat-opt input{position:absolute;opacity:0;pointer-events:none}
+.seat-opt .t{font:500 30px/1 "Bodoni Moda",serif}
+.seat-opt .left{font-size:16px;color:var(--muted)}
+.seat-opt:has(input:checked){border:2px solid var(--wine);padding:17px 19px}
+.seat-opt:has(input:checked) .left{color:var(--wine)}
+.seat-opt:has(input:focus-visible){outline:2px solid var(--wine);outline-offset:3px}
+.seat-opt.out{opacity:.5;cursor:not-allowed}
+.guest-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 20px;border:1px solid var(--line);background:var(--bg);margin-bottom:12px;border-radius:2px}
+.guest-row.rec{border:2px solid var(--wine);padding:17px 19px}
+.guest-row b{display:block;font:500 21px/1.2 "Bodoni Moda",serif}
+.guest-row span{display:block;color:var(--muted);font-size:16px;margin-top:2px}
+.tag-s{display:inline-block;margin-top:8px;font-style:normal;font-size:14px;font-weight:600;color:var(--wine-ink);background:var(--wine);padding:2px 8px;border-radius:2px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:2px}
+.stepper button{width:44px;height:44px;border:0;background:none;font:500 24px/1 "Crimson Pro",serif;color:var(--ink);cursor:pointer}
+.stepper button:hover:not(:disabled){color:var(--wine)}
+.stepper button:disabled{opacity:.3;cursor:default}
+.stepper output{min-width:2.2em;text-align:center;font:600 20px "Crimson Pro",serif;font-variant-numeric:tabular-nums}
+.summary{position:sticky;top:24px;background:var(--bg);border:1px solid var(--line);padding:24px;border-radius:2px}
+.summary h3{font-size:24px;margin-bottom:4px}
+.sum-when{color:var(--wine);font-weight:600;margin:0 0 12px}
+.sum-line{display:flex;justify-content:space-between;gap:12px;font-size:17px;padding:5px 0}
+.sum-line span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum-total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+.sum-total b{font:500 34px/1 "Bodoni Moda",serif;font-variant-numeric:tabular-nums}
+.sum-note{font-size:16px;color:var(--muted);margin:8px 0 18px}
+.summary .btn{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed;filter:none}
+.msg{margin:12px 0 0;color:var(--wine);font-size:16px}
+.msg:empty{display:none}
+.fine{font-size:15px;color:var(--muted);margin:10px 0 0}
+.checkout{background:#fff;border:1px solid var(--line);padding:20px;border-radius:2px;color:#1a1714}
+.co-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline;margin-bottom:16px}
+.co-head b{display:block;font:500 22px/1.2 "Bodoni Moda",serif}
+.co-head span{color:#5e554c;font-size:16px}
+.link-btn{font:inherit;background:none;border:0;color:#7a1f2b;text-decoration:underline;cursor:pointer;padding:8px 0}
+#checkout{min-height:420px}
+.confirmed{border:2px solid var(--wine);background:var(--bg);padding:clamp(24px,4vw,40px);border-radius:2px}
+.confirmed h3{font-size:clamp(32px,4vw,44px);color:var(--wine);margin-bottom:14px}
+.confirmed p{margin:0 0 10px;font-size:19px}
 /* faq */
 .faq-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,80px)}
 details{border-top:1px solid var(--line);padding:18px 0}
@@ -168,7 +216,8 @@ footer a:hover{text-decoration:underline}
 .portrait{min-height:0;aspect-ratio:1/1;max-height:42svh;order:-1}
 .portrait img{object-position:50% 12%}
 .hero-text{padding-top:0}
-.how-head,.menu-grid,.letter-grid,.faq-grid,.ped-grid{grid-template-columns:minmax(0,1fr)}
+.how-head,.menu-grid,.letter-grid,.faq-grid,.ped-grid,.book{grid-template-columns:minmax(0,1fr)}
+.summary{position:static}
 .steps{grid-template-columns:minmax(0,1fr)}
 .step,.step+.step{padding:22px 0;border-left:0}
 .step+.step{border-top:1px solid var(--line)}
@@ -182,6 +231,7 @@ nav .logo{height:36px}
 .creds div,.creds div+div{border-left:0;padding:14px 0;border-bottom:1px solid #3a322b}
 .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .bar span{font-size:16px;line-height:1.25}
+.bar.off{display:none}
 .bar .btn{min-height:46px;padding:0 20px;flex:none}
 footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .prices div+div{padding-left:14px}
@@ -200,7 +250,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     <li><a href="#booking">Booking</a></li>
     <li><a href="#faq">Questions</a></li>
   </ul>
-  <a class="btn" data-book href="#">Reserve</a>
+  <a class="btn" href="#booking">Reserve</a>
 </nav>
 
 <header class="band" id="top">
@@ -212,11 +262,11 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       <div class="prices">
         <div><b>$120</b><span>tasting menu, per guest</span></div>
         <div><b>$170</b><span>with wine pairing, per guest</span></div>
-        <div><b>$40</b><span>holds your booking, credited to your bill</span></div>
+        <div><b>100</b><span>seats, 50 per seating</span></div>
       </div>
       <div class="cta-row">
-        <a class="btn" data-book href="#">Reserve your seat</a>
-        <small>Seatings at 5:00 and 7:30 PM. Takes about two minutes.</small>
+        <a class="btn" href="#booking">Reserve your seat</a>
+        <small>Seatings at 5:00 and 7:30 PM. Book right here in about two minutes.</small>
       </div>
     </div>
     <figure class="portrait">
@@ -255,7 +305,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
         <p>My cooking brings those two worlds together: the food of my family's island, made with the best of what I learned from Emilia-Romagna. December 6 is my first chance to show Chicago what I mean. That's the challenge I've set myself. Come and taste it, and tell me how I did.</p>
         <p class="sig">Gianni</p>
         <div class="cta-row">
-          <a class="btn" data-book href="#">Reserve your seat</a>
+          <a class="btn" href="#booking">Reserve your seat</a>
           <a class="btn ghost" href="https://www.instagram.com/reel/DgJHzUtN5me/" rel="noopener">Watch the promo reel</a>
         </div>
       </div>
@@ -287,7 +337,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
         <dt>Lambrusco di Sorbara</dt>
         <dd>A sparkling red from Modena, in Emilia-Romagna, the region Rezdôra cooks from. Poured with the lamb pasta as a nod to where Gianni learned.</dd>
       </dl>
-      <div class="cta-row" style="margin-top:32px"><a class="btn" data-book href="#">Reserve your seat</a></div>
+      <div class="cta-row" style="margin-top:32px"><a class="btn" href="#booking">Reserve your seat</a></div>
     </div>
     <article class="card" aria-label="Osteria Sfida tasting menu">
       <img class="logo logo-i" src="assets/logo-ink.png" alt="Osteria Sfida" width="133" height="72">
@@ -310,49 +360,64 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 <section class="band how" id="booking">
   <div class="wrap">
     <div class="how-head">
-      <h2>Choose your evening</h2>
-      <p>Same seven courses either way. The pairing adds seven Italian wines, one poured with each course, for $50 more.</p>
-    </div>
-    <div class="offers">
-      <div class="offer">
-        <h3>Tasting menu</h3>
-        <div class="price">$120<small>per guest</small></div>
-        <p>All seven courses, from the onion tartlet to the biancomangiare.</p>
-        <a class="btn ghost" data-book href="#">Reserve</a>
-      </div>
-      <div class="offer rec">
-        <span class="tag">Chef's recommendation</span>
-        <h3>Tasting menu with wine pairing</h3>
-        <div class="price">$170<small>per guest</small></div>
-        <p>All seven courses, each with its own wine: three from Sardinia, a Lambrusco from Modena, and bottles from Tuscany, Lake Garda and Piedmont. The way the menu was designed to be eaten.</p>
-        <a class="btn" data-book href="#">Reserve with wine pairing</a>
-      </div>
+      <h2>Reserve your seats</h2>
+      <p>Pick a seating, choose a menu for each guest, and pay securely right here. Your seats are confirmed the moment you pay.</p>
     </div>
 
-    <h3 class="steps-h">How booking works</h3>
-    <div class="steps">
-      <div class="step">
-        <div class="n">1</div>
-        <h3>Pick your seating</h3>
-        <p>OpenTable shows two time buttons. They're the two seatings of the same dinner, with 50 seats at each. Pick the time that suits you.</p>
-        <div class="mock" aria-hidden="true"><span>5:00 PM</span><span>7:30 PM</span></div>
-        <p>If a time is showing, there are still seats at it.</p>
-      </div>
-      <div class="step">
-        <div class="n">2</div>
-        <h3>Hold your table for $40</h3>
-        <p>One $40 deposit per booking, whatever the size of your party. It's the only payment when you book, and it comes off your bill on the night. It's non-refundable, because the kitchen buys for every guest.</p>
-      </div>
-      <div class="step">
-        <div class="n">3</div>
-        <h3>Choose your menu</h3>
-        <p>$120 tasting menu or $170 with wine pairing, for each guest. We ask now because the kitchen buys for every guest, so nothing is wasted and nothing runs out.</p>
-      </div>
+    <div class="book" id="book">
+      <form class="book-form" id="bookForm" onsubmit="return false">
+        <fieldset>
+          <legend><span class="n">1</span>Choose your seating</legend>
+          <div class="seat-opts">
+            <label class="seat-opt"><input type="radio" name="seating" value="1700" checked><span class="t">5:00 PM</span><span class="left" data-left="1700">50 seats</span></label>
+            <label class="seat-opt"><input type="radio" name="seating" value="1930"><span class="t">7:30 PM</span><span class="left" data-left="1930">50 seats</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><span class="n">2</span>Choose a menu for each guest</legend>
+          <div class="guest-row">
+            <div><b>Tasting menu</b><span>Seven courses · $120 per guest</span></div>
+            <div class="stepper" data-menu="tasting"><button type="button" data-d="-1" aria-label="One fewer tasting menu">−</button><output id="q-tasting" aria-live="polite">0</output><button type="button" data-d="1" aria-label="One more tasting menu">+</button></div>
+          </div>
+          <div class="guest-row rec">
+            <div><b>Tasting menu with wine pairing</b><span>Seven courses, seven wines · $170 per guest</span><em class="tag-s">Chef's recommendation</em></div>
+            <div class="stepper" data-menu="pairing"><button type="button" data-d="-1" aria-label="One fewer wine pairing menu">−</button><output id="q-pairing" aria-live="polite">2</output><button type="button" data-d="1" aria-label="One more wine pairing menu">+</button></div>
+          </div>
+          <p class="fine">Mix and match: each guest can choose their own menu.</p>
+        </fieldset>
+      </form>
+
+      <aside class="summary" aria-label="Booking summary">
+        <h3>Your booking</h3>
+        <p class="sum-when" id="sumWhen">Sun, Dec 6 · 5:00 PM</p>
+        <div id="sumLines"></div>
+        <div class="sum-total"><span>Total</span><b id="sumTotal">$340</b></div>
+        <p class="sum-note" id="sumNote">Paid in full now. Gratuity is added on the night.</p>
+        <button class="btn" id="payBtn" type="button" disabled>Continue to payment</button>
+        <a class="btn" id="otBtn" href="https://www.opentable.com/booking/experiences-availability?rid=1359181&amp;restref=1359181&amp;experienceId=860359&amp;utm_source=sfida_landing&amp;utm_medium=referral&amp;utm_campaign=dec6_dinner" rel="noopener" hidden>Reserve on OpenTable</a>
+        <p class="msg" id="bookMsg" role="status"></p>
+        <p class="fine" id="policy">Secure payment by Stripe. Tickets are non-refundable, but you can transfer your seats to someone else.</p>
+      </aside>
     </div>
+
+    <div class="checkout" id="checkoutWrap" hidden>
+      <div class="co-head">
+        <div><b id="coWhat"></b><span>Your seats are held for 30 minutes while you pay.</span></div>
+        <button type="button" class="link-btn" id="coBack">Change booking</button>
+      </div>
+      <div id="checkout"></div>
+    </div>
+
+    <div class="confirmed" id="confirmed" hidden>
+      <h3>You're booked</h3>
+      <p id="confText"></p>
+      <p id="confEmail"></p>
+      <p>See you on Sunday, December 6 at Osteria Sfida.</p>
+    </div>
+
     <div class="night">
       <h3>On the night</h3>
-      <p>Arrive for your seating, sit down, and let the kitchen take it from there. After the meal you pay the balance, minus your $40, plus gratuity.</p>
-      <a class="btn" data-book href="#">Reserve your seat</a>
+      <p>Your dinner is already paid. Arrive for your seating, sit down, and let the kitchen take it from there. Gratuity is added after the meal.</p>
     </div>
   </div>
 </section>
@@ -362,12 +427,14 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     <h2>Questions before you book</h2>
     <div>
       <details open><summary>Is this Italian-American food?</summary><p>No. It's regional Italian cooking, made the way it's made in Italy: the Sardinian food of Gianni's family, with the Emilia-Romagna cooking he learned at Rezdôra. If you love Italian food and want to taste something new, this is that dinner.</p></details>
-      <details><summary>Why are there two buttons on OpenTable?</summary><p>They're the two seatings of the same dinner, at 5:00 PM and 7:30 PM, with 50 seats at each. Both get the full menu. If a time is showing, there are still seats at it.</p></details>
-      <details><summary>What is the $40 for?</summary><p>It's $40 per booking, not per guest. It holds your table and comes off your bill on the night. It's non-refundable, because the kitchen orders for every confirmed guest.</p></details>
-      <details><summary>What will I pay on the night?</summary><p>Your menu total minus the $40, plus gratuity, paid after the meal. For example, two guests with the wine pairing: 2 × $170 = $340, minus $40, is $300 plus gratuity.</p></details>
+      <details><summary>Is there a difference between the two seatings?</summary><p>No. It's the same dinner and the same seven courses at 5:00 PM or 7:30 PM, with 50 seats at each.</p></details>
+      <details><summary>What do I pay, and when?</summary><p>The full menu price when you book: $120 per guest, or $170 with the wine pairing. On the night, you only add gratuity.</p></details>
+      <details><summary>Can I get a refund?</summary><p>Tickets are non-refundable, because the kitchen buys for every guest. If you can't make it, you can give your seats to someone else: just message us their name.</p></details>
+      <details><summary>Is payment secure?</summary><p>Yes. Payment is handled by Stripe, and your card details never touch our site. You'll get a receipt by email straight away.</p></details>
+      <details><summary>I already booked on OpenTable. Do I need to do anything?</summary><p>No. Your OpenTable reservation stands, and nothing changes.</p></details>
       <details><summary>Why choose my menu when I book?</summary><p>This is a one-night menu and the kitchen buys for every guest. Knowing who's having the wine pairing means nothing is wasted and nothing runs out.</p></details>
       <details><summary>Should I get the wine pairing?</summary><p>If you drink wine, yes. It's seven wines for $50 more, one with each course, from a sparkling Lugana to finish on a Vietti Moscato d'Asti. It's the dinner the way Gianni designed it.</p></details>
-      <details><summary>Can the menu work around allergies?</summary><p>Message @giannisecchi1 on Instagram before you book and say what you need. You'll get an honest answer about what the kitchen can do.</p></details>
+      <details><summary>Can the menu work around allergies?</summary><p>Add them in the booking form when you pay, or message @giannisecchi1 on Instagram before you book. You'll get an honest answer about what the kitchen can do.</p></details>
     </div>
   </div>
 </section>
@@ -375,8 +442,8 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 <section class="band close">
   <h2>One night. Two seatings. Then it's gone.</h2>
   <p>Sunday, December 6. Chef Gianni's first dinner for Chicago, cooked the way he learned it at Rezdôra. 100 seats across two seatings.</p>
-  <a class="btn" data-book href="#">Reserve your seat</a>
-  <small>5:00 or 7:30 PM · $40 holds your booking · $120, or $170 with wine pairing</small>
+  <a class="btn" href="#booking">Reserve your seat</a>
+  <small>5:00 or 7:30 PM · $120, or $170 with wine pairing</small>
 </section>
 
 <section class="band">
@@ -391,21 +458,197 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
 <footer>
   <span>Osteria Sfida · Chicago</span>
-  <span><a href="https://www.instagram.com/giannisecchi1/" rel="noopener">Instagram @giannisecchi1</a> · <a data-book href="#">Reserve on OpenTable</a></span>
+  <span><a href="https://www.instagram.com/giannisecchi1/" rel="noopener">Instagram @giannisecchi1</a> · <a href="#booking">Reserve your seats</a></span>
 </footer>
 
-<div class="bar"><span><b>Sun, Dec 6 · one night</b><br>$40 holds your booking</span><a class="btn" data-book href="#">Reserve</a></div>
+<div class="bar"><span><b>Sun, Dec 6 · one night</b><br>From $120 per guest</span><a class="btn" href="#booking">Reserve</a></div>
 
 <script>
 {
-  const BOOK = "https://www.opentable.com/booking/experiences-availability?rid=1359181&restref=1359181&experienceId=860359&utm_source=sfida_landing&utm_medium=referral&utm_campaign=dec6_dinner";
-  document.querySelectorAll("[data-book]").forEach(a => { a.href = BOOK; a.rel = "noopener"; });
   const ev = new Date(2026, 11, 6), now = new Date();
   const days = Math.round((ev - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
   const cd = document.getElementById("countdown");
   if (days > 1) cd.textContent = "· " + days + " days away";
   else if (days === 1) cd.textContent = "· tomorrow";
   else if (days === 0) cd.textContent = "· tonight";
+
+  // Booking: on-page Stripe checkout when the booking server is live; OpenTable fallback otherwise.
+  // While Stripe is in test mode, only visitors with ?test=1 see the new checkout.
+  const API = ((document.querySelector('meta[name="sfida-api"]') || {}).content || "").replace(/\/$/, "");
+  const params = new URLSearchParams(location.search);
+  const TEST = params.get("test") === "1";
+  const PRICES = { tasting: 120, pairing: 170 };
+  const NAMES = { tasting: "Tasting menu", pairing: "With wine pairing" };
+  const LABELS = { "1700": "5:00 PM", "1930": "7:30 PM" };
+  const $ = id => document.getElementById(id);
+  const fmt = n => "$" + n.toLocaleString("en-US");
+  const q = { tasting: 0, pairing: 2 };
+  let left = { "1700": null, "1930": null }, maxParty = 12, pk = "", state = "loading", sessionId = null, checkout = null, busy = false;
+
+  const seat = () => (document.querySelector('input[name="seating"]:checked') || {}).value;
+  const msg = t => { $("bookMsg").textContent = t || ""; };
+  const guests = () => q.tasting + q.pairing;
+  const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+
+  function render() {
+    $("q-tasting").textContent = q.tasting;
+    $("q-pairing").textContent = q.pairing;
+    const s = seat(), cap = left[s], g = guests();
+    document.querySelectorAll(".stepper").forEach(st => {
+      const m = st.dataset.menu;
+      st.querySelector('[data-d="-1"]').disabled = q[m] === 0;
+      st.querySelector('[data-d="1"]').disabled = g >= maxParty || (cap != null && g >= cap);
+    });
+    $("sumWhen").textContent = "Sun, Dec 6 · " + (LABELS[s] || "");
+    const lines = ["tasting", "pairing"].filter(k => q[k]).map(k => {
+      const row = document.createElement("div");
+      row.className = "sum-line";
+      row.innerHTML = "<span></span><span></span>";
+      row.children[0].textContent = q[k] + " × " + NAMES[k];
+      row.children[1].textContent = fmt(q[k] * PRICES[k]);
+      return row;
+    });
+    $("sumLines").replaceChildren(...lines);
+    $("sumTotal").textContent = fmt(q.tasting * PRICES.tasting + q.pairing * PRICES.pairing);
+    for (const id in left) {
+      const el = document.querySelector('[data-left="' + id + '"]'), n = left[id], opt = el.closest(".seat-opt");
+      el.textContent = n == null ? "50 seats" : n === 0 ? "Sold out" : n <= 20 ? "Only " + plural(n, "seat") + " left" : "Seats available";
+      opt.classList.toggle("out", n === 0);
+      opt.querySelector("input").disabled = n === 0;
+    }
+    const fallback = state === "fallback";
+    $("payBtn").hidden = fallback;
+    $("sumNote").textContent = fallback ? "You'll finish your booking on OpenTable." : "Paid in full now. Gratuity is added on the night.";
+    $("otBtn").hidden = !fallback;
+    $("payBtn").disabled = state !== "live" || busy || g === 0 || (cap != null && g > cap);
+    if (busy) return;
+    if (state === "closed") msg("Booking for this dinner has closed.");
+    else if (state === "live" && cap != null && g > cap) msg(cap ? "Only " + plural(cap, "seat") + " left at " + LABELS[s] + "." : "The " + LABELS[s] + " seating is sold out.");
+    else if (state === "live" && g === 0) msg("Add at least one guest.");
+    else msg("");
+  }
+
+  document.querySelectorAll(".stepper").forEach(st => st.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    const m = st.dataset.menu;
+    q[m] = Math.max(0, q[m] + Number(b.dataset.d));
+    render();
+  }));
+  document.querySelectorAll('input[name="seating"]').forEach(i => i.addEventListener("change", render));
+
+  async function api(path, opts) {
+    const r = await fetch(API + path, opts);
+    let data = {};
+    try { data = await r.json(); } catch (e) {}
+    return { ok: r.ok, status: r.status, data };
+  }
+
+  async function loadConfig() {
+    if (!API) { state = "fallback"; render(); return; }
+    try {
+      const { ok, data } = await api("/api/config");
+      if (!ok || !data.publishableKey || (data.mode !== "live" && !TEST)) { state = "fallback"; render(); return; }
+      pk = data.publishableKey;
+      maxParty = data.maxParty || 12;
+      (data.seatings || []).forEach(x => { left[x.id] = x.remaining; });
+      state = data.salesOpen ? "live" : "closed";
+      if (left[seat()] === 0) {
+        const other = Object.keys(left).find(k => left[k] > 0);
+        if (other) document.querySelector('input[name="seating"][value="' + other + '"]').checked = true;
+      }
+    } catch (e) { state = "fallback"; }
+    render();
+  }
+
+  function loadStripe() {
+    if (window.Stripe) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const sc = document.createElement("script");
+      sc.src = "https://js.stripe.com/v3/";
+      sc.onload = res;
+      sc.onerror = () => rej(new Error("Secure checkout couldn't load. Please check your connection and try again."));
+      document.head.appendChild(sc);
+    });
+  }
+
+  $("payBtn").addEventListener("click", async () => {
+    const s = seat();
+    busy = true; render();
+    $("payBtn").textContent = "Opening secure checkout…";
+    try {
+      const { ok, status, data } = await api("/api/checkout", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ seating: s, tasting: q.tasting, pairing: q.pairing })
+      });
+      if (!ok) {
+        if (status === 409 && typeof data.remaining === "number") left[s] = data.remaining;
+        throw new Error(data.error || "Something went wrong. Please try again.");
+      }
+      sessionId = data.sessionId;
+      await loadStripe();
+      const stripe = window.Stripe(pk);
+      checkout = await stripe.initEmbeddedCheckout({ fetchClientSecret: async () => data.clientSecret });
+      $("coWhat").textContent = "Sun, Dec 6 · " + LABELS[s] + " · " + plural(guests(), "guest") + " · " + $("sumTotal").textContent;
+      $("book").hidden = true;
+      $("checkoutWrap").hidden = false;
+      checkout.mount("#checkout");
+      $("checkoutWrap").scrollIntoView({ behavior: "smooth", block: "start" });
+      busy = false;
+    } catch (e) {
+      busy = false; render();
+      msg(e.message || "Something went wrong. Please try again.");
+    }
+    $("payBtn").textContent = "Continue to payment";
+  });
+
+  $("coBack").addEventListener("click", async () => {
+    if (checkout) { checkout.destroy(); checkout = null; }
+    $("checkoutWrap").hidden = true;
+    $("book").hidden = false;
+    if (sessionId) {
+      try { await api("/api/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId }) }); } catch (e) {}
+      sessionId = null;
+    }
+    loadConfig();
+  });
+
+  async function showReturn(id) {
+    try {
+      const { ok, data } = await api("/api/session?id=" + encodeURIComponent(id));
+      if (ok && data.status === "complete") {
+        const parts = [];
+        if (data.pairing) parts.push(data.pairing + " with wine pairing");
+        if (data.tasting) parts.push(plural(data.tasting, "tasting menu"));
+        $("confText").textContent = plural(data.guests, "guest") + " at the " + data.seating + " seating on Sunday, December 6 (" + parts.join(", ") + "). Paid: $" + Number(data.total).toLocaleString("en-US") + ".";
+        $("confEmail").textContent = data.email ? "Your receipt is on its way to " + data.email + "." : "Your receipt is on its way by email.";
+        $("book").hidden = true;
+        $("confirmed").hidden = false;
+        $("booking").scrollIntoView({ block: "start" });
+        return true;
+      }
+    } catch (e) {}
+    msg("Your payment wasn't completed, so no seats were booked. You can try again below.");
+    return false;
+  }
+
+  // hide the phone's sticky Reserve bar while the booking section is on screen
+  const bar = document.querySelector(".bar");
+  if (bar && "IntersectionObserver" in window) {
+    const barObserver = new IntersectionObserver(es => { bar.classList.toggle("off", es[0].isIntersecting); });
+    barObserver.observe($("booking"));
+  }
+
+  render();
+  const ret = params.get("booking");
+  if (ret && API) {
+    params.delete("booking");
+    const qs = params.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + "#booking");
+    showReturn(ret).then(done => { if (!done) loadConfig(); });
+  } else {
+    loadConfig();
+  }
 }
 </script>
 </body>

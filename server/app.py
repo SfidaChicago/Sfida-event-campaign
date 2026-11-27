@@ -125,6 +125,7 @@ def config():
         return jsonify(error="Booking is temporarily unavailable."), 503
     return jsonify(
         publishableKey=PUBLISHABLE_KEY,
+        mode="live" if stripe.api_key.startswith(("sk_live_", "rk_live_")) else "test",
         salesOpen=sales_open(),
         maxParty=MAX_PARTY,
         policy=POLICY_TEXT,

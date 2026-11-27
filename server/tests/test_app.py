@@ -75,6 +75,13 @@ def test_config_counts_offset(client):
     assert remaining(client) == 4  # capacity 5, 1 taken on OpenTable
 
 
+def test_config_reports_mode(client, monkeypatch):
+    monkeypatch.setattr(appmod.stripe, "api_key", "sk_test_x")
+    assert client.get("/api/config").json["mode"] == "test"
+    monkeypatch.setattr(appmod.stripe, "api_key", "sk_live_x")
+    assert client.get("/api/config").json["mode"] == "live"
+
+
 def test_checkout_creates_embedded_session_and_holds_seats(client):
     r = client.post("/api/checkout", json={"seating": "1700", "tasting": 1, "pairing": 2})
     assert r.status_code == 200

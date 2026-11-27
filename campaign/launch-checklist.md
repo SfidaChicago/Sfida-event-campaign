@@ -15,7 +15,10 @@
 - [x] Fill in the confirmed details and remove the draft banner
 - [x] Collab video launch plan (`campaign/collab-video-launch.md`)
 - [ ] Add the Meta Pixel and Google Analytics
-- [ ] Deploy publicly (GitHub Pages or Netlify), optionally on your own web address
+- [x] Deploy publicly (GitHub Pages)
+- [x] On-page Stripe booking with seat limits (`server/`, guide in `campaign/booking-setup.md`)
+- [ ] Gianni: Stripe account + Render deploy, test with `?test=1`, then switch to live keys
+- [ ] Close or zero out the OpenTable experience once on-page booking is live
 - [ ] Add new photos and video as they come in
 
 ## Gianni: set up

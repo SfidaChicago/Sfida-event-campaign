@@ -9,6 +9,8 @@ Landing page and campaign assets for the Sardinian tasting dinner at Osteria Sfi
 - `campaign/`: OpenTable listing copy, Instagram auto-reply flows, ads and posting schedule, launch checklist
 - `.github/workflows/pages.yml`: publishes the page to GitHub Pages on every push to `main`
 
-All "Reserve" buttons point to the OpenTable experience with `utm_source=sfida_landing` so bookings from this page can be tracked.
+Bookings happen on the page through Stripe, via the small server in `server/` (Flask, deployed on Render with `render.yaml`). Until that server is live with Stripe live keys, the booking box falls back to the OpenTable experience. Setup steps: `campaign/booking-setup.md`.
+
+Server tests: `cd server && pip install -r requirements.txt pytest && python -m pytest`
 
 Before launch: confirm the details highlighted in yellow on the page (deposit terms, seating times, how the balance is paid, what the wine pairing includes, Instagram DM keyword), then remove the draft banner.
