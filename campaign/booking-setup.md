@@ -24,7 +24,7 @@ The plan is "Starter" on purpose. Free Render servers fall asleep and take about
 
 ## 3. Test it yourself
 1. Open https://lossvegasshow.github.io/Sfida-event-campaign/?test=1#booking
-2. Pick a seating and guests, then press **Continue to payment**.
+2. Pick a seating and guests, then press **Pay $40 deposit**.
 3. Pay with Stripe's test card: `4242 4242 4242 4242`, any future date, any 3-digit code, any ZIP.
 4. You should land on "You're booked", showing the $40 deposit and the balance due after the meal, and receive a test receipt by email.
 5. Check the seat count dropped, and look at the booking in your admin export (below).
