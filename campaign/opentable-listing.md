@@ -9,7 +9,7 @@ If OpenTable lets the experience be prepaid with two price options, set it up as
 | Option | Price per guest | What it is |
 |---|---|---|
 | Tasting Menu | $120 | All seven plates |
-| Tasting Menu + Wine Pairing | $170 | All seven plates, plus [a glass matched to each course] |
+| Tasting Menu + Wine Pairing | $170 | All seven courses, each with its own paired wine |
 
 This takes the guest from three decisions and two payments down to one choice and one payment. You also get exact food and wine numbers the moment someone books, so nobody needs chasing.
 
@@ -24,7 +24,7 @@ Sardinian Tasting Dinner · One Night Only · Sunday, December 6
 
 **Description:**
 
-> One night, one menu: seven plates across five courses from Sardinia, cooked by Chef Gianni Secchi.
+> One night, one menu: seven courses from Sardinia, each with an optional paired wine, cooked by Chef Gianni Secchi.
 >
 > **How booking works**
 > 1. **Pick your seating.** There are two seatings of the same dinner, at 5:00 PM and 7:30 PM, with 50 seats at each. Choose the time that suits you.

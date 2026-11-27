@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Sfida December Dinner</title>
-<meta name="description" content="Chef Gianni Secchi trained under his brother Stefano at Rezdora in New York. On Sunday, December 6 he cooks a seven-plate Sardinian tasting menu for Chicago, for one night only.">
+<meta name="description" content="Chef Gianni Secchi trained under his brother Stefano at Rezdora in New York. On Sunday, December 6 he cooks a seven-course Sardinian tasting menu for Chicago, for one night only.">
 <meta property="og:title" content="The Italian dinner Chicago hasn't had yet · Sunday, December 6">
-<meta property="og:description" content="Seven plates from Sardinia by Chef Gianni Secchi, trained at Rezdora NYC. One night, two seatings. $120, or $170 with wine pairing.">
+<meta property="og:description" content="Seven courses from Sardinia by Chef Gianni Secchi, trained at Rezdora NYC. One night, two seatings. $120, or $170 with wine pairing.">
 <meta property="og:image" content="assets/og-image.jpg">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -100,6 +100,9 @@ nav .btn{min-height:42px;padding:0 18px;font-size:16px}
 .dish{font-style:italic;font-size:22px;line-height:1.25}
 .desc{font-style:italic;font-size:17px;color:var(--muted);margin:2px 0 10px}
 .desc:last-child{margin-bottom:0}
+.wine{font-size:15px;color:var(--wine);margin:-4px 0 12px;letter-spacing:.01em}
+.wine::before{content:"with ";font-style:italic}
+.course .wine:last-child{margin-bottom:0}
 /* booking */
 .how{background:var(--card);border-block:1px solid var(--line)}
 .how-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px;align-items:end;margin-bottom:40px}
@@ -176,8 +179,6 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 </head>
 <body>
 
-<div class="draft" id="draft">Draft preview: highlighted details still need confirming before this goes live.<button type="button" id="hideDraft">Hide highlights</button></div>
-
 <nav>
   <a href="#top" aria-label="Osteria Sfida"><img class="logo logo-i" src="assets/logo-ink.png" alt="Osteria Sfida" width="81" height="44"><img class="logo logo-w" src="assets/logo-white.png" alt="Osteria Sfida" width="81" height="44"></a>
   <ul>
@@ -194,7 +195,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     <div class="hero-text">
       <p class="when">Sunday, December 6 · Chicago <span id="countdown"></span></p>
       <h1>The Italian dinner Chicago hasn't had yet</h1>
-      <p class="lede">Chef Gianni Secchi learned to cook in his brother <b>Stefano Secchi's</b> kitchen at <b>Rezdora</b>, New York. Now he's bringing that cooking home to the city his family comes from: a seven-plate Sardinian tasting menu, for one night only.</p>
+      <p class="lede">Chef Gianni Secchi learned to cook in his brother <b>Stefano Secchi's</b> kitchen at <b>Rezdora</b>, New York. Now he's bringing that cooking home to the city his family comes from: a seven-course Sardinian tasting menu, for one night only.</p>
       <div class="prices">
         <div><b>$120</b><span>tasting menu, per guest</span></div>
         <div><b>$170</b><span>with wine pairing, per guest</span></div>
@@ -222,7 +223,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       <div class="body">
         <p>My family is from Chicago, and this city loves Italian food. But most of what it knows is Italian-American: generous and comforting, and a long way from how people actually eat in Italy.</p>
         <p>I learned to cook standing next to my brother Stefano at Rezdora in New York. Stefano is one of the most respected Italian chefs in the world, and what he taught me is that the regional dishes, the ones you'd only find in one corner of Italy, are the ones worth cooking. Every detail matters, and nothing is added just to please a crowd.</p>
-        <p>December 6 is my first chance to show Chicago what I learned. Seven plates from Sardinia, cooked the way they're cooked there. That's the challenge I've set myself. Come and taste it, and tell me how I did.</p>
+        <p>December 6 is my first chance to show Chicago what I learned. Seven courses from Sardinia, cooked the way they're cooked there. That's the challenge I've set myself. Come and taste it, and tell me how I did.</p>
         <p class="sig">Gianni</p>
         <div class="cta-row">
           <a class="btn" data-book href="#">Reserve your seat</a>
@@ -241,8 +242,8 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 <section class="band" id="menu">
   <div class="wrap menu-grid">
     <div class="menu-intro">
-      <h2>Seven plates from Sardinia</h2>
-      <p>Sardinia is the Italy most people never taste: sheep's-milk cheeses, pasta shapes you won't find anywhere else, wild myrtle and Cannonau wine. This menu takes you across the island in five courses, with three pastas at its heart.</p>
+      <h2>Seven courses from Sardinia</h2>
+      <p>Sardinia is the Italy most people never taste: sheep's-milk cheeses, pasta shapes you won't find anywhere else, wild myrtle and Cannonau wine. This menu takes you across the island in seven courses, with three pastas at its heart, and a wine poured with every one.</p>
       <dl class="notes">
         <dt>Loringhittas</dt>
         <dd>Thin strands of pasta braided by hand into rings, a tradition from the village of Morgongiori.</dd>
@@ -252,6 +253,8 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
         <dd>The island's signature red grape. The beef cheek is braised in it.</dd>
         <dt>Myrtle</dt>
         <dd>Mirto grows wild across Sardinia; here it scents the veal jus.</dd>
+        <dt>Lambrusco di Sorbara</dt>
+        <dd>A sparkling red from Modena, in Emilia-Romagna, the region Rezdora cooks from. Poured with the lamb pasta as a nod to where Gianni learned.</dd>
       </dl>
       <div class="cta-row" style="margin-top:32px"><a class="btn" data-book href="#">Reserve your seat</a></div>
     </div>
@@ -260,15 +263,15 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       <img class="logo logo-w" src="assets/logo-white.png" alt="Osteria Sfida" width="133" height="72">
       <div class="rule" aria-hidden="true">◇</div>
       <div class="title">TASTING MENU</div>
-      <div class="course"><h3>ASSAGGINO</h3><div class="desc">Caramelized onion tartlet, Maldon salt</div></div>
-      <div class="course"><h3>SALAD</h3><div class="dish">Gemma Sarda</div><div class="desc">parmigiano reggiano, pecorino sardo, egg yolk emulsion, pancetta marmalade</div></div>
+      <div class="course"><h3>ASSAGGINO</h3><div class="desc">Caramelized onion tartlet, Maldon salt</div><div class="wine">Zenato Lugana Brut</div></div>
+      <div class="course"><h3>SALAD</h3><div class="dish">Gemma Sarda</div><div class="desc">parmigiano reggiano, pecorino sardo, egg yolk emulsion, pancetta marmalade</div><div class="wine">Argiolas Costamolino</div></div>
       <div class="course"><h3>PASTA</h3>
-        <div class="dish">Cassuli ai Funghi</div><div class="desc">porcini mushroom puree</div>
-        <div class="dish">Strozzapreti Brunelli</div><div class="desc">lobster broth, tomato sauce, herb breadcrumb</div>
-        <div class="dish">Loringhittas alla Pastorale</div><div class="desc">white lamb shoulder ragu, toasted almonds</div>
+        <div class="dish">Cassuli ai Funghi</div><div class="desc">porcini mushroom puree</div><div class="wine">Vernaccia di San Gimignano</div>
+        <div class="dish">Strozzapreti Brunelli</div><div class="desc">lobster broth, tomato sauce, herb breadcrumb</div><div class="wine">Argiolas Vermentino</div>
+        <div class="dish">Loringhittas alla Pastorale</div><div class="desc">white lamb shoulder ragu, toasted almonds</div><div class="wine">Cleto Chiarli Vecchia Modena Lambrusco di Sorbara</div>
       </div>
-      <div class="course"><h3>MAIN COURSE</h3><div class="dish">Guancia Brasata al Cannonau</div><div class="desc">braised beef cheek, celeriac puree, myrtle-scented veal jus, sweet-and-sour onion</div></div>
-      <div class="course"><h3>DESSERT</h3><div class="dish">Biancomangiare</div><div class="desc">almond, orange, honey, amaretti crumble</div></div>
+      <div class="course"><h3>MAIN COURSE</h3><div class="dish">Guancia Brasata al Cannonau</div><div class="desc">braised beef cheek, celeriac puree, myrtle-scented veal jus, sweet-and-sour onion</div><div class="wine">Surrau Naracu Cannonau di Sardegna</div></div>
+      <div class="course"><h3>DESSERT</h3><div class="dish">Biancomangiare</div><div class="desc">almond, orange, honey, amaretti crumble</div><div class="wine">Vietti Moscato d’Asti</div></div>
     </article>
   </div>
 </section>
@@ -277,20 +280,20 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   <div class="wrap">
     <div class="how-head">
       <h2>Choose your evening</h2>
-      <p>Same seven plates either way. The pairing adds wine chosen to go with the food.</p>
+      <p>Same seven courses either way. The pairing adds seven Italian wines, one poured with each course, for $50 more.</p>
     </div>
     <div class="offers">
       <div class="offer">
         <h3>Tasting menu</h3>
         <div class="price">$120<small>per guest</small></div>
-        <p>All seven plates across five courses.</p>
+        <p>All seven courses, from the onion tartlet to the biancomangiare.</p>
         <a class="btn ghost" data-book href="#">Reserve</a>
       </div>
       <div class="offer rec">
         <span class="tag">Chef's recommendation</span>
         <h3>Tasting menu with wine pairing</h3>
         <div class="price">$170<small>per guest</small></div>
-        <p>All seven plates, with <span class="confirm">a glass matched to each course</span>. The way the menu was designed to be eaten.</p>
+        <p>All seven courses, each with its own wine: three from Sardinia, a Lambrusco from Modena, and bottles from Tuscany, Lake Garda and Piedmont. The way the menu was designed to be eaten.</p>
         <a class="btn" data-book href="#">Reserve with wine pairing</a>
       </div>
     </div>
@@ -332,7 +335,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       <details><summary>What is the $40 for?</summary><p>It's $40 per booking, not per guest. It holds your table and comes off your bill on the night. It's non-refundable, because the kitchen orders for every confirmed guest.</p></details>
       <details><summary>What will I pay on the night?</summary><p>Your menu total minus the $40, plus gratuity, paid after the meal. For example, two guests with the wine pairing: 2 × $170 = $340, minus $40, is $300 plus gratuity.</p></details>
       <details><summary>Why choose my menu when I book?</summary><p>This is a one-night menu and the kitchen buys for every guest. Knowing who's having the wine pairing means nothing is wasted and nothing runs out.</p></details>
-      <details><summary>Should I get the wine pairing?</summary><p>If you drink wine, yes. <span class="confirm">Each wine is chosen to go with its course</span>, and it's the dinner the way Gianni designed it.</p></details>
+      <details><summary>Should I get the wine pairing?</summary><p>If you drink wine, yes. It's seven wines for $50 more, one with each course, from a sparkling Lugana to finish on a Vietti Moscato d'Asti. It's the dinner the way Gianni designed it.</p></details>
       <details><summary>Can the menu work around allergies?</summary><p>Message @giannisecchi1 on Instagram before you book and say what you need. You'll get an honest answer about what the kitchen can do.</p></details>
     </div>
   </div>
@@ -349,7 +352,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   <div class="wrap list">
     <div>
       <h3>Can't make December 6?</h3>
-      <p>Follow <a href="https://www.instagram.com/giannisecchi1/" rel="noopener"><b>@giannisecchi1</b></a>. <span class="confirm">DM the word <span class="kw">SFIDA</span> and you'll get first access to the next dinner</span> before it's announced.</p>
+      <p>Follow <a href="https://www.instagram.com/giannisecchi1/" rel="noopener"><b>@giannisecchi1</b></a>. Be the first to hear about the next dinner, before it's announced anywhere else.</p>
     </div>
     <a class="btn ghost" href="https://www.instagram.com/giannisecchi1/" rel="noopener">Follow on Instagram</a>
   </div>
@@ -372,11 +375,6 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   if (days > 1) cd.textContent = "· " + days + " days away";
   else if (days === 1) cd.textContent = "· tomorrow";
   else if (days === 0) cd.textContent = "· tonight";
-  const hide = document.getElementById("hideDraft");
-  hide.addEventListener("click", () => {
-    const on = document.body.classList.toggle("clean");
-    hide.textContent = on ? "Show highlights" : "Hide highlights";
-  });
 }
 </script>
 </body>
