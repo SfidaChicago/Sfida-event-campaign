@@ -11,7 +11,7 @@ Goal: anyone who shows interest gets the booking link within seconds and is adde
 
 ## Flow 1: Booking link (fires on any trigger)
 
-> Ciao! Thanks for your interest. On **Sunday, December 6** I'm cooking a seven-plate Sardinian tasting menu for Chicago, the way I learned it in my brother Stefano's kitchen at Rezdora. 🇮🇹
+> Ciao! Thanks for your interest. On **Sunday, December 6** I'm cooking a seven-course tasting menu from Sardinia, my dad's island, the way I learned to cook in my brother Stefano's kitchen at Rezdora. 🇮🇹
 >
 > 5:00 or 7:30 PM, 50 seats each. $120, or $170 with wine pairing.
 >

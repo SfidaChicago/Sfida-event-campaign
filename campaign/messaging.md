@@ -1,14 +1,15 @@
 # Messaging strategy: Sunday, December 6 dinner
 
 ## The one-sentence pitch
-Chef Gianni Secchi trained under his brother Stefano at Rezdora in New York and is bringing real regional Italian cooking home to Chicago for one night: a seven-plate Sardinian tasting menu on Sunday, December 6.
+Chef Gianni Secchi, whose father is from Sardinia and who trained under his brother Stefano at Rezdora in New York, moved to Chicago to cook the traditional regional Italian food the city is missing. His first dinner is a seven-course Sardinian tasting menu on Sunday, December 6.
 
 ## Why this angle sells
-People don't buy a $120 tasting menu for the dishes. They buy the story they'll tell afterwards. Ours has the three things that close seats for one-off chef dinners:
+People don't buy a $120 tasting menu for the dishes. They buy the story they'll tell afterwards. Ours has the four things that close seats for one-off chef dinners:
 
 1. **Borrowed authority.** "Trained under Stefano Secchi at Rezdora" answers "who is this chef?" in five words. Food lovers know Rezdora; everyone else hears "a famous New York restaurant". It goes in the first screen, the ads and the DM opener.
-2. **A homecoming with a challenge.** *Sfida* means challenge. A chef from a Chicago family comes home to show the city what he learned. People root for that, and it makes the dinner feel like an event, not a meal.
-3. **A clear enemy, said respectfully.** Chicago has great Italian-American food. This is something else: Italian cooking as it's done in Italy, from a region (Sardinia) most diners have never tasted. Never knock other restaurants. Position this as the thing that's missing.
+2. **A chef on a mission, with a challenge.** *Sfida* means challenge. A chef from Dallas with a Sardinian father moved to Chicago on purpose, because the traditional, regional Italian cooking he trained in isn't represented here. People root for someone who picked their city, and it makes the dinner feel like an event, not a meal.
+3. **Roots that make the menu credible.** The menu is Sardinian because his father is Sardinian. That answers "why Sardinia?" before anyone asks, and it's more convincing than any adjective.
+4. **A clear enemy, said respectfully.** Chicago has great Italian-American food. This is something else: Italian cooking as it's done in Italy, from a region (Sardinia) most diners have never tasted. Never knock other restaurants. Position this as the thing that's missing.
 
 ## What closes the sale
 - **Scarcity that's true:** one night, two seatings, a menu that won't be repeated. Don't invent seat counts. Once the real number is known, "X seats left" is the strongest line we have.

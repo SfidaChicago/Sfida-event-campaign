@@ -10,7 +10,7 @@ The two videos are the biggest traffic moment this campaign gets. Plan around ma
 ## Caption for the SUSU post (they publish it, you're the collaborator)
 
 **Video 1:**
-> Chef Gianni Secchi trained in his brother Stefano's kitchen at Rezdora in New York. On Sunday, December 6 he's cooking a seven-course Sardinian tasting menu for Chicago, for one night only.
+> Chef Gianni Secchi's father is from Sardinia, and he trained in his brother Stefano's kitchen at Rezdora in New York. He moved to Chicago to cook the regional Italian food the city is missing. On Sunday, December 6 he's cooking a seven-course Sardinian tasting menu, for one night only.
 >
 > 5:00 or 7:30 PM · 50 seats each · $120, or $170 with seven paired wines.
 >

@@ -8,14 +8,14 @@
 **Creative:** (1) the promo reel; (2) the chef portrait; (3) the menu card. Let Meta test all three.
 
 **Primary text, option 1:**
-> I trained in my brother Stefano Secchi's kitchen at Rezdora in New York. On December 6 I'm bringing that cooking home to Chicago: seven plates from Sardinia, for one night only.
+> My dad is from Sardinia. I trained in my brother Stefano Secchi's kitchen at Rezdora in New York. I moved to Chicago to cook the regional Italian food this city is missing, and December 6 is my first dinner: seven courses from my father's island, for one night only.
 > 5:00 or 7:30 PM · 50 seats each · $120, or $170 with wine pairing.
 
 **Primary text, option 2:**
 > Chicago knows Italian-American. This is Italian. A Sardinian tasting menu by Chef Gianni Secchi, trained at Rezdora NYC.
 > Sunday, December 6. 100 seats. $40 holds your table.
 
-**Headline:** Trained at Rezdora. Cooking for Chicago. Dec 6.
+**Headline:** Trained at Rezdora. Sardinian roots. Dec 6.
 **Button:** Book Now
 
 ## Organic posting schedule
