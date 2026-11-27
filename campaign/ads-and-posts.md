@@ -8,7 +8,7 @@
 **Creative:** (1) the promo reel; (2) the chef portrait; (3) the menu card. Let Meta test all three.
 
 **Primary text, option 1:**
-> My family is from Sardinia. I trained under my brother Stefano Secchi at Rezdôra, the Michelin-starred New York restaurant ranked No. 7 among the best Italian restaurants in the world. I moved to Chicago to cook the regional Italian food this city is missing. December 6 is my first dinner: seven courses from Sardinia, made with what I learned of Emilia-Romagna. One night only.
+> My family is from Sardinia. I trained under my brother Stefano Secchi at Rezdôra, the Michelin-starred New York restaurant ranked No. 4 in the world among Italian restaurants outside Italy (50 Top Italy 2026), the highest-ranked in the US. I moved to Chicago to cook the regional Italian food this city is missing. December 6 is my first dinner: seven courses from Sardinia, made with what I learned of Emilia-Romagna. One night only.
 > 5:00 or 7:30 PM · 50 seats each · $120, or $170 with wine pairing.
 
 **Primary text, option 2:**

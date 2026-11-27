@@ -10,7 +10,7 @@ The two videos are the biggest traffic moment this campaign gets. Plan around ma
 ## Caption for the SUSU post (they publish it, you're the collaborator)
 
 **Video 1:**
-> Chef Gianni Secchi trained under his brother Stefano Secchi at Rezdôra, the Michelin-starred New York restaurant ranked among the best Italian restaurants in the world. His family is from Sardinia, and he moved to Chicago to cook the regional Italian food the city is missing. On Sunday, December 6 he's cooking seven courses from Sardinia, made with the Emilia-Romagna cooking he learned at Rezdôra. One night only.
+> Chef Gianni Secchi trained under his brother Stefano Secchi at Rezdôra, the Michelin-starred New York restaurant ranked No. 4 in the world among Italian restaurants outside Italy. His family is from Sardinia, and he moved to Chicago to cook the regional Italian food the city is missing. On Sunday, December 6 he's cooking seven courses from Sardinia, made with the Emilia-Romagna cooking he learned at Rezdôra. One night only.
 >
 > 5:00 or 7:30 PM · 50 seats each · $120, or $170 with seven paired wines.
 >
