@@ -3,7 +3,7 @@
 The two videos are the biggest traffic moment this campaign gets. Plan around making every viewer one tap from the landing page.
 
 ## Before the first video goes up
-1. **Put the landing page live** (GitHub Pages, see README) and **put it in the @giannisecchi1 bio**. Without this, a viewer who's interested has nowhere to go.
+1. **Put tinyurl.com/OsteriaSfida in the @giannisecchi1 bio**. Without this, a viewer who's interested has nowhere to go.
 2. **Accept the collab invite** as soon as SUSU sends it, so the post appears on both profiles and counts toward both audiences.
 3. **Ask SUSU** to (a) put the link in their story with a link sticker the day each video drops, and (b) mention the date and price in the caption. Give them the caption below.
 
@@ -14,12 +14,12 @@ The two videos are the biggest traffic moment this campaign gets. Plan around ma
 >
 > 5:00 or 7:30 PM · 50 seats each · $120, or $170 with seven paired wines.
 >
-> Reserve through the link in @giannisecchi1's bio.
+> Reserve through the link in @giannisecchi1's bio, or go to tinyurl.com/OsteriaSfida
 
 **Video 2** (later in the week, more urgency):
 > Seven courses, seven wines, one night. Chef Gianni Secchi's Sardinian tasting dinner is Sunday, December 6 at Osteria Sfida.
 >
-> Two seatings, 100 seats. Book through the link in @giannisecchi1's bio before they're gone.
+> Two seatings, 100 seats. Book before they're gone: link in @giannisecchi1's bio, or tinyurl.com/OsteriaSfida
 
 ## In the first hour after each video goes up
 - **Gianni comments first from @giannisecchi1** and **asks SUSU to pin it**:

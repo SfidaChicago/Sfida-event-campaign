@@ -1,6 +1,7 @@
 # Osteria Sfida · December 6 dinner campaign
 
 **Live page:** https://lossvegasshow.github.io/Sfida-event-campaign/
+**Share link:** https://tinyurl.com/OsteriaSfida (redirects to the live page)
 
 Landing page and campaign assets for the Sardinian tasting dinner at Osteria Sfida on Sunday, December 6.
 

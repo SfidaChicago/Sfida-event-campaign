@@ -23,7 +23,9 @@
 
 ## Gianni: set up
 - [ ] Update the OpenTable listing (opentable-listing.md)
-- [ ] Put the landing page link in the Instagram bio
+- [ ] Put tinyurl.com/OsteriaSfida in the Instagram bio
+- [ ] Send the press pitch and network messages (`campaign/press-and-outreach.md`)
+- [ ] Ask Stefano to share
 - [ ] Connect ManyChat and build the flows (instagram-dm-flows.md)
 - [ ] Launch Meta ads (ads-and-posts.md)
 - [ ] Follow the posting schedule

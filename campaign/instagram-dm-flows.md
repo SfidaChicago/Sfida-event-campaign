@@ -16,7 +16,7 @@ Goal: anyone who shows interest gets the booking link within seconds and is adde
 > 5:00 or 7:30 PM, 50 seats each. $120, or $170 with wine pairing.
 >
 > Everything you need, including how booking works step by step, is here:
-> [Button: See the menu & reserve] → landing page URL
+> [Button: See the menu & reserve] → tinyurl.com/OsteriaSfida
 
 Then wait 2 seconds:
 
