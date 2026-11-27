@@ -1,5 +1,7 @@
 # Osteria Sfida · December 6 dinner campaign
 
+**Live page:** https://lossvegasshow.github.io/Sfida-event-campaign/
+
 Landing page and campaign assets for the Sardinian tasting dinner at Osteria Sfida on Sunday, December 6.
 
 - `index.html`: standalone landing page (static; host on Netlify, Vercel, GitHub Pages or similar)
