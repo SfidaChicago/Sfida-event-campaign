@@ -1,6 +1,9 @@
 """Booking backend for the Osteria Sfida December 6 dinner.
 
-Sells seats through Stripe Embedded Checkout and enforces a seat cap per seating.
+Takes a $40 deposit per booking through Stripe Embedded Checkout (the rest of the
+bill is paid at the restaurant after the meal) and enforces a seat cap per seating.
+Each booking records the seating and how many guests chose each menu, so the
+kitchen knows exactly what to order.
 Stripe is the only data store: every Checkout Session carries metadata (event,
 seating, guests, tasting, pairing), and seats in use are counted from:
   - completed sessions (paid), and
@@ -42,10 +45,11 @@ SALES_CLOSE = env_int("SALES_CLOSE", 1796590800)
 MAX_PARTY = env_int("MAX_PARTY", 12)
 HOLD_SECONDS = 31 * 60  # Stripe requires at least 30 minutes
 CACHE_SECONDS = 10
+DEPOSIT_CENTS = env_int("DEPOSIT_CENTS", 4000)  # per booking, not per guest
 POLICY_TEXT = os.environ.get(
     "POLICY_TEXT",
-    "Tickets are non-refundable, but you can transfer your seats to someone else. "
-    "Gratuity is added on the night.",
+    "The $40 deposit is non-refundable and comes off your bill on the night. "
+    "The rest of your menu total, plus gratuity, is paid after the meal.",
 )
 
 SEATINGS = {
@@ -128,6 +132,7 @@ def config():
         mode="live" if stripe.api_key.startswith(("sk_live_", "rk_live_")) else "test",
         salesOpen=sales_open(),
         maxParty=MAX_PARTY,
+        deposit=DEPOSIT_CENTS,
         policy=POLICY_TEXT,
         seatings=[{"id": k, "label": v["label"], "remaining": left[k]} for k, v in SEATINGS.items()],
         menus=[{"id": k, "name": v["name"], "amount": v["amount"]} for k, v in MENUS.items()],
@@ -156,21 +161,22 @@ def checkout():
         return jsonify(error="Booking for this dinner has closed."), 410
 
     label = SEATINGS[seating]["label"]
-    line_items = []
-    for key, n in (("tasting", tasting), ("pairing", pairing)):
-        if n:
-            m = MENUS[key]
-            line_items.append({
-                "price_data": {
-                    "currency": "usd",
-                    "unit_amount": m["amount"],
-                    "product_data": {
-                        "name": f"{m['name']} · {EVENT_LABEL}, {label}",
-                        "description": "Osteria Sfida · Sardinian tasting dinner by Chef Gianni Secchi",
-                    },
-                },
-                "quantity": n,
-            })
+    menu_total = tasting * MENUS["tasting"]["amount"] + pairing * MENUS["pairing"]["amount"]
+    choices = ", ".join(
+        f"{n} × {MENUS[k]['name'].lower()}" for k, n in (("tasting", tasting), ("pairing", pairing)) if n
+    )
+    line_items = [{
+        "price_data": {
+            "currency": "usd",
+            "unit_amount": DEPOSIT_CENTS,
+            "product_data": {
+                "name": f"Table deposit · {EVENT_LABEL}, {label} · {guests} guest{'s' if guests != 1 else ''}",
+                "description": (f"{choices}. Menu total ${menu_total / 100:,.0f}; the deposit comes off your bill "
+                                f"and the rest, plus gratuity, is paid after the meal."),
+            },
+        },
+        "quantity": 1,
+    }]
     metadata = {
         "event": EVENT_ID,
         "seating": seating,
@@ -178,6 +184,7 @@ def checkout():
         "guests": str(guests),
         "tasting": str(tasting),
         "pairing": str(pairing),
+        "menu_total": str(menu_total),
     }
 
     with _lock:
@@ -252,7 +259,9 @@ def session_status():
         guests=int(md.get("guests") or 0),
         tasting=int(md.get("tasting") or 0),
         pairing=int(md.get("pairing") or 0),
-        total=(s.get("amount_total") or 0) / 100,
+        deposit=(s.get("amount_total") or 0) / 100,
+        menuTotal=int(md.get("menu_total") or 0) / 100,
+        balance=max(0, int(md.get("menu_total") or 0) - (s.get("amount_total") or 0)) / 100,
     )
 
 
@@ -282,7 +291,9 @@ def admin_bookings():
             "guests": int(md.get("guests") or 0),
             "tasting": int(md.get("tasting") or 0),
             "pairing": int(md.get("pairing") or 0),
-            "paid": (s.get("amount_total") or 0) / 100,
+            "deposit_paid": (s.get("amount_total") or 0) / 100,
+            "menu_total": int(md.get("menu_total") or 0) / 100,
+            "balance_due": max(0, int(md.get("menu_total") or 0) - (s.get("amount_total") or 0)) / 100,
             "dietary": _field(s, "dietary"),
             "payment_status": s.get("payment_status"),
             "session_id": s.get("id"),
@@ -291,7 +302,8 @@ def admin_bookings():
 
     if request.args.get("format") == "csv":
         buf = io.StringIO()
-        fields = ["booked_at", "seating", "name", "email", "phone", "guests", "tasting", "pairing", "paid", "dietary", "payment_status", "session_id"]
+        fields = ["booked_at", "seating", "name", "email", "phone", "guests", "tasting", "pairing",
+                  "deposit_paid", "menu_total", "balance_due", "dietary", "payment_status", "session_id"]
         w = csv.DictWriter(buf, fieldnames=fields)
         w.writeheader()
         w.writerows(rows)
@@ -308,7 +320,10 @@ def admin_bookings():
             "taken_elsewhere": v["taken"],
             "capacity": v["capacity"],
         }
-    return jsonify(summary=summary, revenue=sum(r["paid"] for r in rows), bookings=rows)
+    return jsonify(summary=summary,
+                   deposits_collected=sum(r["deposit_paid"] for r in rows),
+                   balance_due_on_the_night=sum(r["balance_due"] for r in rows),
+                   bookings=rows)
 
 
 if __name__ == "__main__":
