@@ -4,6 +4,8 @@ Landing page and campaign assets for the Sardinian tasting dinner at Osteria Sfi
 
 - `index.html`: standalone landing page (static; host on Netlify, Vercel, GitHub Pages or similar)
 - `assets/`: chef portrait, menu card, logo (white and ink), social share image
+- `campaign/`: OpenTable listing copy, Instagram auto-reply flows, ads and posting schedule, launch checklist
+- `.github/workflows/pages.yml`: publishes the page to GitHub Pages on every push to `main`
 
 All "Reserve" buttons point to the OpenTable experience with `utm_source=sfida_landing` so bookings from this page can be tracked.
 
