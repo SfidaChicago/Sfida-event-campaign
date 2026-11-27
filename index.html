@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Sfida December Dinner</title>
+<meta name="description" content="One night only: a Sardinian tasting dinner at Osteria Sfida on Sunday, December 6. $120 tasting menu, or $170 with wine pairing.">
+<meta property="og:title" content="Osteria Sfida · Sardinian tasting dinner · Sunday, December 6">
+<meta property="og:description" content="Seven plates across five courses. $120, or $170 with wine pairing. Reserve with a $40 deposit.">
+<meta property="og:image" content="assets/og-image.jpg">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: an intimate, formal dinner invitation
+   IDEA the restaurant's own printed tasting-menu card, extended into a page
+   PICTURE the chef portrait at full height beside the invitation, then the menu set as a card
+   COLOUR Sfida ivory ground, ink black, Cannonau wine red for the actions
+   TYPE Bodoni Moda display (echoes the Sfida wordmark) + Crimson Pro text (the menu's italic)
+   LAYOUT laptop: invitation left, portrait right, one screen; phone: logo, title, portrait, prices, button */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#15110e);--card:light-dark(#fbf8f1,#1d1814);--ink:light-dark(#1a1714,#efe6d8);--muted:light-dark(#5e554c,#b5a999);--line:light-dark(#d9cfbf,#3a322b);--wine:light-dark(#7a1f2b,#d16a7b);--wine-ink:light-dark(#fff7f0,#1a0d0f);--night:#15110e;--night-ink:#efe6d8;--hl:light-dark(#f6dd8c,#5c4a12)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Crimson Pro",Georgia,serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:"Bodoni Moda",Didot,"Times New Roman",serif;font-weight:500;line-height:1.05;letter-spacing:-.02em;margin:0}
+h2{font-size:clamp(32px,4.4vw,48px)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;background:var(--wine);color:var(--wine-ink);text-decoration:none;font:600 18px/1 "Crimson Pro",Georgia,serif;letter-spacing:.01em;border-radius:2px;transition:filter .15s}
+.btn:hover{filter:brightness(1.12)}
+.btn:focus-visible,.link:focus-visible{outline:2px solid var(--wine);outline-offset:3px}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+.nw{white-space:nowrap}
+.confirm{background:var(--hl);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 3px;border-radius:2px}
+.draft{background:var(--hl);color:var(--ink);font-size:15px;text-align:center;padding:8px max(5vw,16px)}
+.draft button{font:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;color:inherit;margin-left:8px}
+/* nav */
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line)}
+nav .logo{height:44px;width:auto}
+nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0;font-size:17px}
+nav ul a{text-decoration:none}
+nav ul a:hover{text-decoration:underline}
+nav .btn{min-height:42px;padding:0 18px;font-size:16px}
+.logo-w{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo-i{display:none}:root:not([data-theme=light]) .logo-w{display:block}}
+:root[data-theme=dark] .logo-i{display:none}
+:root[data-theme=dark] .logo-w{display:block}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,4vw,64px);align-items:stretch}
+.hero-text{display:flex;flex-direction:column;justify-content:center;padding-block:clamp(24px,3vw,48px)}
+.when{font-size:20px;color:var(--wine);font-weight:600;margin:0 0 18px}
+.hero h1{font-size:clamp(40px,5.6vw,72px)}
+.lede{font-size:clamp(19px,1.6vw,21px);color:var(--muted);max-width:34em;margin:22px 0 30px}
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:30px}
+.prices div{padding:16px 16px 16px 0}
+.prices div+div{border-left:1px solid var(--line);padding-left:18px}
+.prices b{display:block;font:500 clamp(30px,3vw,40px)/1 "Bodoni Moda",serif;letter-spacing:-.02em;margin-bottom:6px}
+.prices span{font-size:16px;color:var(--muted);line-height:1.3;display:block}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.cta-row small{font-size:16px;color:var(--muted)}
+.portrait{position:relative;min-height:560px;overflow:hidden;border-radius:2px}
+.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.portrait figcaption{position:absolute;left:0;right:0;bottom:0;padding:48px 22px 18px;background:linear-gradient(transparent,rgba(12,9,7,.82));color:#f6efe4;font-size:17px}
+.portrait figcaption b{font:500 24px/1.1 "Bodoni Moda",serif;display:block}
+/* steps */
+.how{background:var(--card);border-block:1px solid var(--line)}
+.how-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px;align-items:end;margin-bottom:44px}
+.how-head p{margin:0;color:var(--muted);font-size:19px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;counter-reset:s}
+.step{padding:0 28px 0 0;position:relative}
+.step+.step{border-left:1px solid var(--line);padding-left:28px}
+.step .n{font:italic 500 64px/1 "Bodoni Moda",serif;color:var(--wine);margin-bottom:14px}
+.step h3{font-size:26px;margin-bottom:12px}
+.step p{margin:0 0 12px}
+.mock{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.mock span{border:1px solid var(--wine);color:var(--wine);padding:8px 14px;font-size:16px;border-radius:2px}
+.choice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:14px 0 6px;font-size:17px}
+.choice b{font:500 22px/1.2 "Bodoni Moda",serif;white-space:nowrap}
+.night{margin-top:44px;padding-top:28px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 40px;align-items:baseline}
+.night h3{font-size:24px}
+.night p{margin:0;flex:1 1 28em}
+/* menu */
+.menu-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,5vw,80px);align-items:start}
+.menu-intro p{color:var(--muted);font-size:19px;margin:18px 0 0}
+.notes{margin-top:32px;border-top:1px solid var(--line)}
+.notes dt{font:italic 500 20px/1.3 "Crimson Pro",serif;margin-top:16px}
+.notes dd{margin:2px 0 0;color:var(--muted);font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);padding:clamp(28px,4vw,56px) clamp(20px,3vw,48px);text-align:center;box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgba(0,0,0,.35)}
+.card .logo{height:72px;width:auto;margin:0 auto 18px}
+.card .rule{display:flex;align-items:center;gap:12px;justify-content:center;margin:0 auto 6px;max-width:420px}
+.card .rule::before,.card .rule::after{content:"";flex:1;border-top:1px solid var(--ink);opacity:.5}
+.card .title{font:500 clamp(18px,2.2vw,26px)/1 "Bodoni Moda",serif;letter-spacing:.32em;margin:6px 0 26px;padding-left:.32em}
+.course{padding:16px 0}
+.course+.course{border-top:1px solid var(--line)}
+.course h3{font:500 17px/1 "Bodoni Moda",serif;letter-spacing:.24em;margin-bottom:10px;padding-left:.24em}
+.dish{font-style:italic;font-size:22px;line-height:1.25}
+.desc{font-style:italic;font-size:17px;color:var(--muted);margin:2px 0 10px}
+.desc:last-child{margin-bottom:0}
+.pair{margin-top:22px;font-size:16px;color:var(--muted)}
+/* chef */
+.chef{background:var(--night);color:var(--night-ink)}
+.chef-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.chef-grid img{width:100%;aspect-ratio:4/5;max-height:620px;object-fit:cover;object-position:50% 15%}
+.chef p{font-size:19px;color:#cfc4b4;margin:18px 0 0}
+.chef .btn{--wine:#c9576a;--wine-ink:#1a0d0f}
+.chef .cta-row{margin-top:28px}
+.ig{margin-top:40px;padding-top:28px;border-top:1px solid #3a322b}
+.ig h3{font-size:26px}
+.ig p{margin-top:10px}
+.kw{font-weight:600;white-space:nowrap}
+.chef .confirm{color:#1a1714}
+.chef .confirm .kw{color:#1a1714}
+/* faq */
+.faq-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,80px)}
+details{border-top:1px solid var(--line);padding:18px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font:500 21px/1.3 "Bodoni Moda",serif;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--wine);font-size:26px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:12px 0 0;color:var(--muted)}
+/* close */
+.close{background:var(--wine);color:var(--wine-ink);text-align:center}
+.close h2{font-size:clamp(36px,5vw,60px)}
+.close p{font-size:20px;margin:16px auto 30px;max-width:30em;opacity:.9}
+.close .btn{background:var(--wine-ink);color:var(--wine)}
+footer{padding-block:32px calc(32px + env(safe-area-inset-bottom,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;font-size:16px;color:var(--muted)}
+footer a{text-decoration:none}
+footer a:hover{text-decoration:underline}
+/* sticky mobile bar */
+.bar{display:none}
+@media(max-width:900px){
+.hero{grid-template-columns:minmax(0,1fr)}
+.portrait{min-height:0;aspect-ratio:1/1;max-height:42svh;order:-1}
+.portrait img{object-position:50% 12%}
+.chef-grid img{aspect-ratio:1/1}
+.hero-text{padding-top:0}
+.how-head,.menu-grid,.chef-grid,.faq-grid{grid-template-columns:minmax(0,1fr)}
+.steps{grid-template-columns:minmax(0,1fr)}
+.step,.step+.step{padding:24px 0;border-left:0}
+.step+.step{border-top:1px solid var(--line)}
+.step .n{font-size:48px}
+}
+@media(max-width:720px){
+nav ul{display:none}
+nav .logo{height:36px}
+.bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.bar span{font-size:16px;line-height:1.25}
+.bar .btn{min-height:46px;padding:0 20px;flex:none}
+footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.prices div+div{padding-left:14px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="draft" id="draft">Draft preview: highlighted details still need confirming before this goes live.<button type="button" id="hideDraft">Hide highlights</button></div>
+
+<nav>
+  <a href="#top" aria-label="Osteria Sfida"><img class="logo logo-i" src="assets/logo-ink.png" alt="Osteria Sfida" width="81" height="44"><img class="logo logo-w" src="assets/logo-white.png" alt="Osteria Sfida" width="81" height="44"></a>
+  <ul>
+    <li><a href="#booking">How booking works</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#chef">The chef</a></li>
+    <li><a href="#faq">Questions</a></li>
+  </ul>
+  <a class="btn" data-book href="#">Reserve</a>
+</nav>
+
+<header class="band" id="top">
+  <div class="wrap hero">
+    <div class="hero-text">
+      <p class="when">Sunday, December 6 <span id="countdown"></span></p>
+      <h1>A Sardinian tasting dinner, for one night only</h1>
+      <p class="lede">Seven plates across five courses, from a caramelized onion tartlet to beef cheek braised in Cannonau, with an optional pairing of wines to match. Cooked by Chef Gianni Secchi at Osteria Sfida.</p>
+      <div class="prices">
+        <div><b>$120</b><span>tasting menu, per guest</span></div>
+        <div><b>$170</b><span>with wine pairing, per guest</span></div>
+        <div><b>$40</b><span>deposit holds your seat <span class="confirm">per guest</span></span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn" data-book href="#">Reserve your seat</a>
+        <a class="link" href="#booking">How booking works, step by step</a>
+      </div>
+    </div>
+    <figure class="portrait" style="margin:0">
+      <img src="assets/chef.webp" alt="Chef Gianni Secchi in chef's whites, leaning on a marble counter in the Osteria Sfida kitchen" width="1122" height="1402">
+      <figcaption><b>Chef Gianni Secchi</b>Osteria Sfida</figcaption>
+    </figure>
+  </div>
+</header>
+
+<section class="band how" id="booking">
+  <div class="wrap">
+    <div class="how-head">
+      <h2>Booking takes three steps and about two minutes</h2>
+      <p>The reservation runs through OpenTable. Here is exactly what you'll see and what you'll be asked for, so there are no surprises.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>Pick your seating</h3>
+        <p>OpenTable shows two time buttons. They're the same dinner at <span class="confirm">two seatings</span>; choose the time that suits you.</p>
+        <div class="mock" aria-hidden="true"><span class="confirm">First seating</span><span class="confirm">Second seating</span></div>
+        <p>If a time is showing, seats are still open at that seating.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>Pay the $40 deposit</h3>
+        <p>This secures your place. It's the only payment taken when you book, and it's <span class="confirm">credited toward your dinner on the night</span>.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>Choose your menu</h3>
+        <p>Tell us which menu each guest would like:</p>
+        <div class="choice"><b>$120</b><span>Tasting menu</span><b>$170</b><span>Tasting menu with wine pairing</span></div>
+        <p>We ask now so we can order exactly the right ingredients and wine for the night.</p>
+      </div>
+    </div>
+    <div class="night">
+      <h3>On the night</h3>
+      <p>Arrive for your seating and sit down. Every course comes to the table, and <span class="confirm">the balance is settled at the end of the meal</span>.</p>
+      <a class="btn" data-book href="#">Reserve your seat</a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="menu">
+  <div class="wrap menu-grid">
+    <div class="menu-intro">
+      <h2>The menu</h2>
+      <p>A dinner built on the island of Sardinia: its sheep's-milk cheeses, its hand-shaped pastas, its myrtle and its Cannonau wine.</p>
+      <dl class="notes">
+        <dt>Loringhittas</dt>
+        <dd>Thin strands of pasta braided by hand into rings, a tradition from the village of Morgongiori.</dd>
+        <dt>Pecorino sardo</dt>
+        <dd>Sardinia's own sheep's-milk cheese, sharper and grassier than its Roman cousin.</dd>
+        <dt>Cannonau</dt>
+        <dd>The island's signature red grape. The beef cheek is braised in it.</dd>
+        <dt>Myrtle</dt>
+        <dd>Mirto grows wild across Sardinia; here it scents the veal jus.</dd>
+      </dl>
+    </div>
+    <article class="card" aria-label="Osteria Sfida tasting menu">
+      <img class="logo logo-i" src="assets/logo-ink.png" alt="Osteria Sfida" width="133" height="72">
+      <img class="logo logo-w" src="assets/logo-white.png" alt="Osteria Sfida" width="133" height="72">
+      <div class="rule" aria-hidden="true">◇</div>
+      <div class="title">TASTING MENU</div>
+      <div class="course"><h3>ASSAGGINO</h3><div class="desc">Caramelized onion tartlet, Maldon salt</div></div>
+      <div class="course"><h3>SALAD</h3><div class="dish">Gemma Sarda</div><div class="desc">parmigiano reggiano, pecorino sardo, egg yolk emulsion, pancetta marmalade</div></div>
+      <div class="course"><h3>PASTA</h3>
+        <div class="dish">Cassuli ai Funghi</div><div class="desc">porcini mushroom puree</div>
+        <div class="dish">Strozzapreti Brunelli</div><div class="desc">lobster broth, tomato sauce, herb breadcrumb</div>
+        <div class="dish">Loringhittas alla Pastorale</div><div class="desc">white lamb shoulder ragu, toasted almonds</div>
+      </div>
+      <div class="course"><h3>MAIN COURSE</h3><div class="dish">Guancia Brasata al Cannonau</div><div class="desc">braised beef cheek, celeriac puree, myrtle-scented veal jus, sweet-and-sour onion</div></div>
+      <div class="course"><h3>DESSERT</h3><div class="dish">Biancomangiare</div><div class="desc">almond, orange, honey, amaretti crumble</div></div>
+      <p class="pair"><span class="nw">$120 per guest</span> · <span class="nw">$170 with wine pairing</span></p>
+    </article>
+  </div>
+</section>
+
+<section class="band chef" id="chef">
+  <div class="wrap chef-grid">
+    <img src="assets/chef.webp" alt="Chef Gianni Secchi" width="1122" height="1402" loading="lazy">
+    <div>
+      <h2>Cooked by Chef Gianni Secchi</h2>
+      <p>Every plate on this menu is cooked and sent out by Chef Gianni for this one evening. Watch the promo to get a feel for the night, then come and taste it.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://www.instagram.com/reel/DgJHzUtN5me/" rel="noopener">Watch the promo reel</a>
+      </div>
+      <div class="ig">
+        <h3>First word on the next dinner</h3>
+        <p>Follow <a href="https://www.instagram.com/giannisecchi1/" rel="noopener"><b>@giannisecchi1</b></a> on Instagram. <span class="confirm">Send a DM with the word <span class="kw">SFIDA</span> and you'll get the booking link straight away</span>, plus first access to future dinners before they're announced.</p>
+        <div class="cta-row" style="margin-top:18px"><a class="btn ghost" href="https://www.instagram.com/giannisecchi1/" rel="noopener">Follow @giannisecchi1</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap faq-grid">
+    <h2>Questions people ask before booking</h2>
+    <div>
+      <details open><summary>Why are there two buttons on OpenTable?</summary><p>They're two seatings of the same dinner, at different times. Both get the full menu. Pick whichever time works for you.</p></details>
+      <details><summary>What is the $40 deposit for?</summary><p>It holds your seat and lets us plan the kitchen and wine order around the exact number of guests. <span class="confirm">It comes off your bill on the night.</span></p></details>
+      <details><summary>Why do you ask which menu I want when I book?</summary><p>Because this is a one-night menu, we buy for each guest. Knowing who's having the wine pairing means nothing is wasted and nothing runs out.</p></details>
+      <details><summary>What's the difference between $120 and $170?</summary><p>The food is identical. The $170 option adds <span class="confirm">a glass of wine chosen to match each course</span>.</p></details>
+      <details><summary>Can the menu accommodate allergies?</summary><p>Message us on Instagram at @giannisecchi1 before you book, and tell us what you need. We'll let you know honestly what we can do.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band close">
+  <h2>Sunday, December 6</h2>
+  <p>One night, one menu, and a limited number of seats at Osteria Sfida.</p>
+  <a class="btn" data-book href="#">Reserve your seat</a>
+</section>
+
+<footer>
+  <span>Osteria Sfida</span>
+  <span><a href="https://www.instagram.com/giannisecchi1/" rel="noopener">Instagram @giannisecchi1</a> · <a data-book href="#">Reserve on OpenTable</a></span>
+</footer>
+
+<div class="bar"><span><b>Sun, Dec 6</b><br>$40 deposit to reserve</span><a class="btn" data-book href="#">Reserve</a></div>
+
+<script>
+{
+  const BOOK = "https://www.opentable.com/booking/experiences-availability?rid=1359181&restref=1359181&experienceId=860359&utm_source=sfida_landing&utm_medium=referral&utm_campaign=dec6_dinner";
+  document.querySelectorAll("[data-book]").forEach(a => { a.href = BOOK; a.rel = "noopener"; });
+  const ev = new Date(2026, 11, 6), now = new Date();
+  const days = Math.ceil((ev - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  const cd = document.getElementById("countdown");
+  if (days > 1) cd.textContent = "· " + days + " days away";
+  else if (days === 1) cd.textContent = "· tomorrow";
+  else if (days === 0) cd.textContent = "· tonight";
+  const hide = document.getElementById("hideDraft");
+  hide.addEventListener("click", () => {
+    const on = document.body.classList.toggle("clean");
+    document.querySelectorAll(".confirm").forEach(e => { e.style.background = on ? "none" : ""; e.style.padding = on ? "0" : ""; });
+    hide.textContent = on ? "Show highlights" : "Hide highlights";
+  });
+}
+</script>
+</body>
+</html>
