@@ -11,7 +11,7 @@
 
 ## Build (Claude)
 - [x] Landing page draft (`index.html`)
-- [x] Sales rewrite around the Rezdora training, Sardinian roots and the move to Chicago (`campaign/messaging.md`)
+- [x] Sales rewrite around the Rezdôra training, Sardinian roots and the move to Chicago (`campaign/messaging.md`)
 - [x] Fill in the confirmed details and remove the draft banner
 - [x] Collab video launch plan (`campaign/collab-video-launch.md`)
 - [ ] Add the Meta Pixel and Google Analytics

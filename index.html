@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Sfida December Dinner</title>
-<meta name="description" content="Chef Gianni Secchi, son of a Sardinian father and trained under his brother Stefano at Rezdora in New York, moved to Chicago to cook the regional Italian food the city is missing. On Sunday, December 6 he serves a seven-course Sardinian tasting menu, for one night only.">
+<meta name="description" content="Chef Gianni Secchi trained under his brother Stefano Secchi at Rezdôra, the Michelin-starred New York restaurant. Sardinian by family, he moved to Chicago to cook the regional Italian food the city is missing. Sunday, December 6: seven courses from Sardinia and Emilia-Romagna, for one night only.">
 <meta property="og:title" content="The Italian dinner Chicago hasn't had yet · Sunday, December 6">
-<meta property="og:description" content="Seven courses from Sardinia by Chef Gianni Secchi, trained at Rezdora NYC. One night, two seatings. $120, or $170 with wine pairing.">
+<meta property="og:description" content="Seven courses from Sardinia and Emilia-Romagna by Chef Gianni Secchi, trained at Michelin-starred Rezdôra NYC. One night, two seatings. $120, or $170 with wine pairing.">
 <meta property="og:image" content="https://lossvegasshow.github.io/Sfida-event-campaign/assets/og-image.jpg">
 <meta property="og:url" content="https://lossvegasshow.github.io/Sfida-event-campaign/">
 <meta name="twitter:card" content="summary_large_image">
@@ -86,6 +86,15 @@ nav .btn{min-height:42px;padding:0 18px;font-size:16px}
 .creds div+div{border-left:1px solid #3a322b;padding-left:18px}
 .creds b{display:block;font:500 22px/1.15 "Bodoni Moda",serif;color:#f6efe4;margin-bottom:4px}
 .creds span{font-size:16px;color:#b5a999;line-height:1.35;display:block}
+/* pedigree */
+.pedigree{background:var(--card);border-bottom:1px solid var(--line)}
+.ped-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.ped-intro p{color:var(--muted);font-size:19px;margin:16px 0 0}
+.awards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
+.awards li{padding:22px 20px 22px 0;border-bottom:1px solid var(--line)}
+.awards li:nth-child(even){padding-left:20px;border-left:1px solid var(--line)}
+.awards b{display:block;font:500 clamp(24px,2.6vw,34px)/1.1 "Bodoni Moda",serif;color:var(--wine);margin-bottom:6px}
+.awards span{font-size:16px;color:var(--muted);line-height:1.35;display:block}
 /* menu */
 .menu-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,5vw,80px);align-items:start}
 .menu-intro p{color:var(--muted);font-size:19px;margin:18px 0 0}
@@ -159,7 +168,7 @@ footer a:hover{text-decoration:underline}
 .portrait{min-height:0;aspect-ratio:1/1;max-height:42svh;order:-1}
 .portrait img{object-position:50% 12%}
 .hero-text{padding-top:0}
-.how-head,.menu-grid,.letter-grid,.faq-grid{grid-template-columns:minmax(0,1fr)}
+.how-head,.menu-grid,.letter-grid,.faq-grid,.ped-grid{grid-template-columns:minmax(0,1fr)}
 .steps{grid-template-columns:minmax(0,1fr)}
 .step,.step+.step{padding:22px 0;border-left:0}
 .step+.step{border-top:1px solid var(--line)}
@@ -185,6 +194,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 <nav>
   <a href="#top" aria-label="Osteria Sfida"><img class="logo logo-i" src="assets/logo-ink.png" alt="Osteria Sfida" width="81" height="44"><img class="logo logo-w" src="assets/logo-white.png" alt="Osteria Sfida" width="81" height="44"></a>
   <ul>
+    <li><a href="#rezdora">Rezdôra</a></li>
     <li><a href="#story">The story</a></li>
     <li><a href="#menu">Menu</a></li>
     <li><a href="#booking">Booking</a></li>
@@ -198,7 +208,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     <div class="hero-text">
       <p class="when">Sunday, December 6 · Chicago <span id="countdown"></span></p>
       <h1>The Italian dinner Chicago hasn't had yet</h1>
-      <p class="lede">Chef Gianni Secchi's father is from Sardinia, and he learned to cook in his brother <b>Stefano Secchi's</b> kitchen at <b>Rezdora</b>, New York. He moved to Chicago to cook the regional Italian food this city is missing. His first dinner here is a seven-course tasting menu from his father's island, for one night only.</p>
+      <p class="lede">Chef Gianni Secchi trained under his brother <b>Stefano Secchi</b> at <b>Rezdôra</b>, the Michelin-starred New York restaurant ranked among the best Italian restaurants in the world. His family is from Sardinia. He moved to Chicago to cook the regional Italian food this city is missing, and December 6 is his first dinner: seven courses from Sardinia, shaped by the Emilia-Romagna cooking he learned at Rezdôra, for one night only.</p>
       <div class="prices">
         <div><b>$120</b><span>tasting menu, per guest</span></div>
         <div><b>$170</b><span>with wine pairing, per guest</span></div>
@@ -211,10 +221,25 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     </div>
     <figure class="portrait">
       <img src="assets/chef.webp" alt="Chef Gianni Secchi in chef's whites, leaning on a marble counter in the Osteria Sfida kitchen" width="1122" height="1402">
-      <figcaption><b>Chef Gianni Secchi</b>Trained at Rezdora, New York</figcaption>
+      <figcaption><b>Chef Gianni Secchi</b>Trained at Rezdôra, New York</figcaption>
     </figure>
   </div>
 </header>
+
+<section class="band pedigree" id="rezdora" aria-label="Rezdôra">
+  <div class="wrap ped-grid">
+    <div class="ped-intro">
+      <h2>Trained at Rezdôra</h2>
+      <p>Rezdôra is Stefano Secchi's restaurant in New York, and one of the most decorated Italian kitchens in America. Stefano trained under Massimo Bottura at the three-Michelin-starred Osteria Francescana in Modena. Gianni trained under Stefano.</p>
+    </div>
+    <ul class="awards">
+      <li><b>Michelin star</b><span>Awarded to Rezdôra in 2021</span></li>
+      <li><b>No. 7 in the world</b><span>50 Top Italy, best Italian restaurants worldwide, 2024</span></li>
+      <li><b>Three stars</b><span>From The New York Times</span></li>
+      <li><b>Best Italian in New York</b><span>Time Out New York</span></li>
+    </ul>
+  </div>
+</section>
 
 <section class="band letter" id="story">
   <div class="wrap">
@@ -224,10 +249,10 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
         <p class="sub">A note from Chef Gianni</p>
       </div>
       <div class="body">
-        <p>I grew up in Dallas, but my dad is from Sardinia. That island is where this menu comes from.</p>
-        <p>I learned to cook standing next to my brother Stefano at Rezdora in New York. Stefano is one of the most respected Italian chefs in the world, and what he taught me is that the regional dishes, the ones you'd only find in one corner of Italy, are the ones worth cooking. Every detail matters, and nothing is added just to please a crowd.</p>
+        <p>I grew up in Dallas, but my dad is from Sardinia. That island is where my family is from, and its food is the heart of this menu.</p>
+        <p>I learned to cook standing next to my brother Stefano at Rezdôra in New York. Stefano is one of the most respected Italian chefs in the world. He trained under Massimo Bottura at Osteria Francescana, and he has built Rezdôra into one of the most celebrated Italian restaurants in the country. In his kitchen I learned the cooking of Emilia-Romagna: fresh pasta made by hand, exactness in every detail, and the belief that the regional dishes, the ones you'd only find in one corner of Italy, are the ones worth cooking.</p>
         <p>I moved to Chicago because this city loves Italian food, but the traditional, regional cooking of Italy isn't represented here the way it deserves to be. Most of what's served is Italian-American: generous and comforting, and a long way from how people actually eat in Italy. I came here to cook the real thing.</p>
-        <p>December 6 is my first chance to show Chicago what I mean. Seven courses from my father's island, cooked the way they're cooked there. That's the challenge I've set myself. Come and taste it, and tell me how I did.</p>
+        <p>My cooking brings those two worlds together: the food of my family's island, made with the best of what I learned from Emilia-Romagna. December 6 is my first chance to show Chicago what I mean. That's the challenge I've set myself. Come and taste it, and tell me how I did.</p>
         <p class="sig">Gianni</p>
         <div class="cta-row">
           <a class="btn" data-book href="#">Reserve your seat</a>
@@ -236,8 +261,8 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       </div>
     </div>
     <div class="creds">
-      <div><b>Trained at Rezdora</b><span>Stefano Secchi's restaurant in New York</span></div>
-      <div><b>Sardinian roots</b><span>His father's island, cooked the way it's cooked there</span></div>
+      <div><b>Sardinian roots</b><span>His family's island, at the heart of the menu</span></div>
+      <div><b>Emilian training</b><span>Fresh pasta and precision, learned at Rezdôra</span></div>
       <div><b>100 seats, one night</b><span>Two seatings of 50, then this menu is gone</span></div>
     </div>
   </div>
@@ -246,19 +271,21 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 <section class="band" id="menu">
   <div class="wrap menu-grid">
     <div class="menu-intro">
-      <h2>Seven courses from Sardinia</h2>
-      <p>Sardinia is the Italy most people never taste: sheep's-milk cheeses, pasta shapes you won't find anywhere else, wild myrtle and Cannonau wine. This menu, from Gianni's father's island, takes you across it in seven courses, with three pastas at its heart, and a wine poured with every one.</p>
+      <h2>Sardinia, with the hands of Emilia-Romagna</h2>
+      <p>Sardinia is the Italy most people never taste: sheep's-milk cheeses, pasta shapes you won't find anywhere else, wild myrtle and Cannonau wine. This menu is built on Gianni's family's island and made with what he learned of Emilia-Romagna, the home of parmigiano reggiano, fresh pasta and Lambrusco. Seven courses, three pastas at its heart, and a wine poured with every one.</p>
       <dl class="notes">
         <dt>Loringhittas</dt>
         <dd>Thin strands of pasta braided by hand into rings, a tradition from the village of Morgongiori.</dd>
         <dt>Pecorino sardo</dt>
         <dd>Sardinia's own sheep's-milk cheese, sharper and grassier than its Roman cousin.</dd>
+        <dt>Strozzapreti</dt>
+        <dd>A hand-rolled pasta from Romagna, here in a lobster broth.</dd>
         <dt>Cannonau</dt>
         <dd>The island's signature red grape. The beef cheek is braised in it.</dd>
         <dt>Myrtle</dt>
         <dd>Mirto grows wild across Sardinia; here it scents the veal jus.</dd>
         <dt>Lambrusco di Sorbara</dt>
-        <dd>A sparkling red from Modena, in Emilia-Romagna, the region Rezdora cooks from. Poured with the lamb pasta as a nod to where Gianni learned.</dd>
+        <dd>A sparkling red from Modena, in Emilia-Romagna, the region Rezdôra cooks from. Poured with the lamb pasta as a nod to where Gianni learned.</dd>
       </dl>
       <div class="cta-row" style="margin-top:32px"><a class="btn" data-book href="#">Reserve your seat</a></div>
     </div>
@@ -334,7 +361,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   <div class="wrap faq-grid">
     <h2>Questions before you book</h2>
     <div>
-      <details open><summary>Is this Italian-American food?</summary><p>No. It's regional Italian cooking, made the way it's made in Italy, which is what Gianni trained in at Rezdora. If you love Italian food and want to taste something new, this is that dinner.</p></details>
+      <details open><summary>Is this Italian-American food?</summary><p>No. It's regional Italian cooking, made the way it's made in Italy: the Sardinian food of Gianni's family, with the Emilia-Romagna cooking he learned at Rezdôra. If you love Italian food and want to taste something new, this is that dinner.</p></details>
       <details><summary>Why are there two buttons on OpenTable?</summary><p>They're the two seatings of the same dinner, at 5:00 PM and 7:30 PM, with 50 seats at each. Both get the full menu. If a time is showing, there are still seats at it.</p></details>
       <details><summary>What is the $40 for?</summary><p>It's $40 per booking, not per guest. It holds your table and comes off your bill on the night. It's non-refundable, because the kitchen orders for every confirmed guest.</p></details>
       <details><summary>What will I pay on the night?</summary><p>Your menu total minus the $40, plus gratuity, paid after the meal. For example, two guests with the wine pairing: 2 × $170 = $340, minus $40, is $300 plus gratuity.</p></details>
@@ -347,7 +374,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
 <section class="band close">
   <h2>One night. Two seatings. Then it's gone.</h2>
-  <p>Sunday, December 6. Chef Gianni's first dinner for Chicago, cooked the way he learned it at Rezdora. 100 seats across two seatings.</p>
+  <p>Sunday, December 6. Chef Gianni's first dinner for Chicago, cooked the way he learned it at Rezdôra. 100 seats across two seatings.</p>
   <a class="btn" data-book href="#">Reserve your seat</a>
   <small>5:00 or 7:30 PM · $40 holds your booking · $120, or $170 with wine pairing</small>
 </section>
