@@ -1,0 +1,127 @@
+"""Tests for the booking backend, with Stripe replaced by an in-memory fake."""
+import os
+import sys
+import time
+
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+os.environ.update(ADMIN_KEY="secret", CAPACITY_1700="5", TAKEN_1700="1", CAPACITY_1930="50")
+
+import app as appmod  # noqa: E402
+
+
+class Obj(dict):
+    __getattr__ = dict.get
+
+
+class FakeList:
+    def __init__(self, items):
+        self.items = items
+
+    def auto_paging_iter(self):
+        return iter(self.items)
+
+
+class FakeSessions:
+    def __init__(self):
+        self.store = {}
+        self.n = 0
+
+    def list(self, **kw):
+        return FakeList(list(self.store.values()))
+
+    def create(self, **kw):
+        self.n += 1
+        sid = f"cs_test_{self.n}"
+        amount = sum(li["price_data"]["unit_amount"] * li["quantity"] for li in kw["line_items"])
+        s = Obj(id=sid, client_secret=sid + "_secret", status="open", expires_at=kw["expires_at"],
+                metadata=kw["metadata"], created=int(time.time()), amount_total=amount,
+                customer_details=None, custom_fields=[], payment_status="unpaid", _kw=kw)
+        self.store[sid] = s
+        return s
+
+    def retrieve(self, sid):
+        return self.store[sid]
+
+    def expire(self, sid):
+        self.store[sid]["status"] = "expired"
+
+    def pay(self, sid, email="guest@example.com"):
+        s = self.store[sid]
+        s.update(status="complete", payment_status="paid",
+                 customer_details={"email": email, "name": "Card Name", "phone": "+15555550100"},
+                 custom_fields=[{"key": "guestname", "text": {"value": "Rossi"}},
+                                {"key": "dietary", "text": {"value": "no nuts"}}])
+
+
+@pytest.fixture
+def client(monkeypatch):
+    fake = FakeSessions()
+    monkeypatch.setattr(appmod.stripe.checkout, "Session", fake)
+    appmod._cache.update(at=0, used=None)
+    monkeypatch.setattr(appmod, "SALES_CLOSE", int(time.time()) + 3600)
+    c = appmod.app.test_client()
+    c.fake = fake
+    return c
+
+
+def remaining(client, sid="1700"):
+    appmod._cache.update(at=0, used=None)
+    return {s["id"]: s["remaining"] for s in client.get("/api/config").json["seatings"]}[sid]
+
+
+def test_config_counts_offset(client):
+    assert remaining(client) == 4  # capacity 5, 1 taken on OpenTable
+
+
+def test_checkout_creates_embedded_session_and_holds_seats(client):
+    r = client.post("/api/checkout", json={"seating": "1700", "tasting": 1, "pairing": 2})
+    assert r.status_code == 200
+    s = client.fake.store[r.json["sessionId"]]
+    assert s._kw["ui_mode"] == "embedded"
+    assert s.amount_total == 12000 + 2 * 17000
+    assert s.metadata["guests"] == "3"
+    assert remaining(client) == 1
+
+
+def test_oversell_blocked(client):
+    assert client.post("/api/checkout", json={"seating": "1700", "tasting": 3}).status_code == 200
+    r = client.post("/api/checkout", json={"seating": "1700", "pairing": 2})
+    assert r.status_code == 409 and r.json["remaining"] == 1
+
+
+def test_cancel_releases_hold_and_expired_holds_free_seats(client):
+    sid = client.post("/api/checkout", json={"seating": "1700", "tasting": 4}).json["sessionId"]
+    assert remaining(client) == 0
+    client.post("/api/cancel", json={"sessionId": sid})
+    assert remaining(client) == 4
+    sid2 = client.post("/api/checkout", json={"seating": "1700", "tasting": 2}).json["sessionId"]
+    client.fake.store[sid2]["expires_at"] = time.time() - 1
+    assert remaining(client) == 4
+
+
+def test_paid_sessions_count_and_admin_export(client):
+    sid = client.post("/api/checkout", json={"seating": "1700", "tasting": 1, "pairing": 1}).json["sessionId"]
+    client.fake.pay(sid)
+    assert remaining(client) == 2
+    assert client.get("/api/admin/bookings?key=wrong").status_code == 401
+    data = client.get("/api/admin/bookings?key=secret").json
+    assert data["summary"]["5:00 PM"] == {"guests": 2, "tasting": 1, "pairing": 1, "taken_elsewhere": 1, "capacity": 5}
+    assert data["bookings"][0]["name"] == "Rossi" and data["bookings"][0]["dietary"] == "no nuts"
+    csv = client.get("/api/admin/bookings?key=secret&format=csv").data.decode()
+    assert "Rossi" in csv and csv.startswith("booked_at,")
+    st = client.get(f"/api/session?id={sid}").json
+    assert st["status"] == "complete" and st["guests"] == 2 and st["seating"] == "5:00 PM"
+
+
+def test_validation(client):
+    assert client.post("/api/checkout", json={"seating": "9999", "tasting": 1}).status_code == 400
+    assert client.post("/api/checkout", json={"seating": "1700"}).status_code == 400
+    assert client.post("/api/checkout", json={"seating": "1930", "tasting": 13}).status_code == 400
+    assert client.get("/api/session?id=nope").status_code == 404
+
+
+def test_sales_close(client, monkeypatch):
+    monkeypatch.setattr(appmod, "SALES_CLOSE", int(time.time()) - 1)
+    assert client.post("/api/checkout", json={"seating": "1930", "tasting": 1}).status_code == 410

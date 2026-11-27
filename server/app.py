@@ -1,0 +1,314 @@
+"""Booking backend for the Osteria Sfida December 6 dinner.
+
+Sells seats through Stripe Embedded Checkout and enforces a seat cap per seating.
+Stripe is the only data store: every Checkout Session carries metadata (event,
+seating, guests, tasting, pairing), and seats in use are counted from:
+  - completed sessions (paid), and
+  - open sessions that have not expired yet (a 30-minute hold while paying).
+
+Run a single instance (one gunicorn worker) so the in-process lock serializes
+seat checks and session creation.
+"""
+import csv
+import io
+import os
+import threading
+import time
+from datetime import datetime, timezone
+
+import stripe
+from flask import Flask, Response, jsonify, request
+from flask_cors import CORS
+
+
+def env_int(name, default):
+    try:
+        return int(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return default
+
+
+stripe.api_key = os.environ.get("STRIPE_SECRET_KEY", "")
+PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "")
+SITE_URL = os.environ.get("SITE_URL", "https://lossvegasshow.github.io/Sfida-event-campaign/")
+ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "https://lossvegasshow.github.io").split(",") if o.strip()]
+ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
+EVENT_ID = os.environ.get("EVENT_ID", "sfida-2026-12-06")
+EVENT_LABEL = os.environ.get("EVENT_LABEL", "Sun, Dec 6")
+# Sessions created before this Unix time are ignored when counting (default: Nov 1, 2026 UTC).
+LIST_SINCE = env_int("LIST_SINCE", 1793491200)
+# Sales stop at this Unix time (default: Dec 6, 2026 3:00 PM Chicago = 21:00 UTC).
+SALES_CLOSE = env_int("SALES_CLOSE", 1796590800)
+MAX_PARTY = env_int("MAX_PARTY", 12)
+HOLD_SECONDS = 31 * 60  # Stripe requires at least 30 minutes
+CACHE_SECONDS = 10
+POLICY_TEXT = os.environ.get(
+    "POLICY_TEXT",
+    "Tickets are non-refundable, but you can transfer your seats to someone else. "
+    "Gratuity is added on the night.",
+)
+
+SEATINGS = {
+    "1700": {
+        "label": "5:00 PM",
+        "capacity": env_int("CAPACITY_1700", 50),
+        "taken": env_int("TAKEN_1700", 0),  # seats already sold elsewhere (e.g. OpenTable)
+    },
+    "1930": {
+        "label": "7:30 PM",
+        "capacity": env_int("CAPACITY_1930", 50),
+        "taken": env_int("TAKEN_1930", 0),
+    },
+}
+MENUS = {
+    "tasting": {"name": "Tasting menu", "amount": env_int("PRICE_TASTING_CENTS", 12000)},
+    "pairing": {"name": "Tasting menu with wine pairing", "amount": env_int("PRICE_PAIRING_CENTS", 17000)},
+}
+
+app = Flask(__name__)
+CORS(app, resources={r"/api/*": {"origins": ALLOWED_ORIGINS}})
+
+_lock = threading.Lock()
+_cache = {"at": 0.0, "used": None}
+
+
+def _event_sessions():
+    sessions = stripe.checkout.Session.list(limit=100, created={"gte": LIST_SINCE})
+    for s in sessions.auto_paging_iter():
+        md = s.get("metadata") or {}
+        if md.get("event") == EVENT_ID:
+            yield s
+
+
+def _count_used():
+    used = {k: 0 for k in SEATINGS}
+    now = time.time()
+    for s in _event_sessions():
+        md = s.get("metadata") or {}
+        seating = md.get("seating")
+        if seating not in used:
+            continue
+        guests = int(md.get("guests") or 0)
+        status = s.get("status")
+        if status == "complete":
+            used[seating] += guests
+        elif status == "open" and (s.get("expires_at") or 0) > now:
+            used[seating] += guests
+    return used
+
+
+def seats_used(fresh=False):
+    if fresh or _cache["used"] is None or time.time() - _cache["at"] > CACHE_SECONDS:
+        _cache["used"] = _count_used()
+        _cache["at"] = time.time()
+    return dict(_cache["used"])
+
+
+def remaining(used):
+    return {k: max(0, v["capacity"] - v["taken"] - used.get(k, 0)) for k, v in SEATINGS.items()}
+
+
+def sales_open():
+    return time.time() < SALES_CLOSE
+
+
+@app.get("/healthz")
+def healthz():
+    return {"ok": True}
+
+
+@app.get("/api/config")
+def config():
+    try:
+        left = remaining(seats_used())
+    except stripe.error.StripeError:
+        return jsonify(error="Booking is temporarily unavailable."), 503
+    return jsonify(
+        publishableKey=PUBLISHABLE_KEY,
+        salesOpen=sales_open(),
+        maxParty=MAX_PARTY,
+        policy=POLICY_TEXT,
+        seatings=[{"id": k, "label": v["label"], "remaining": left[k]} for k, v in SEATINGS.items()],
+        menus=[{"id": k, "name": v["name"], "amount": v["amount"]} for k, v in MENUS.items()],
+    )
+
+
+def _qty(body, key):
+    try:
+        n = int(body.get(key, 0))
+    except (TypeError, ValueError):
+        return None
+    return n if 0 <= n <= MAX_PARTY else None
+
+
+@app.post("/api/checkout")
+def checkout():
+    body = request.get_json(silent=True) or {}
+    seating = body.get("seating")
+    tasting, pairing = _qty(body, "tasting"), _qty(body, "pairing")
+    if seating not in SEATINGS or tasting is None or pairing is None:
+        return jsonify(error="Please choose a seating and at least one guest."), 400
+    guests = tasting + pairing
+    if guests < 1 or guests > MAX_PARTY:
+        return jsonify(error=f"Bookings are for 1 to {MAX_PARTY} guests."), 400
+    if not sales_open():
+        return jsonify(error="Booking for this dinner has closed."), 410
+
+    label = SEATINGS[seating]["label"]
+    line_items = []
+    for key, n in (("tasting", tasting), ("pairing", pairing)):
+        if n:
+            m = MENUS[key]
+            line_items.append({
+                "price_data": {
+                    "currency": "usd",
+                    "unit_amount": m["amount"],
+                    "product_data": {
+                        "name": f"{m['name']} · {EVENT_LABEL}, {label}",
+                        "description": "Osteria Sfida · Sardinian tasting dinner by Chef Gianni Secchi",
+                    },
+                },
+                "quantity": n,
+            })
+    metadata = {
+        "event": EVENT_ID,
+        "seating": seating,
+        "seating_label": label,
+        "guests": str(guests),
+        "tasting": str(tasting),
+        "pairing": str(pairing),
+    }
+
+    with _lock:
+        try:
+            left = remaining(seats_used(fresh=True))[seating]
+            if guests > left:
+                msg = (f"Only {left} seat{'s' if left != 1 else ''} left at {label}."
+                       if left else f"The {label} seating is sold out.")
+                return jsonify(error=msg, remaining=left), 409
+            session = stripe.checkout.Session.create(
+                ui_mode="embedded",
+                mode="payment",
+                line_items=line_items,
+                return_url=SITE_URL + "?booking={CHECKOUT_SESSION_ID}#booking",
+                expires_at=int(time.time()) + HOLD_SECONDS,
+                phone_number_collection={"enabled": True},
+                custom_fields=[
+                    {"key": "guestname", "label": {"type": "custom", "custom": "Name for the reservation"}, "type": "text"},
+                    {"key": "dietary", "label": {"type": "custom", "custom": "Allergies or dietary needs"}, "type": "text", "optional": True},
+                ],
+                custom_text={"submit": {"message": POLICY_TEXT}},
+                submit_type="book",
+                metadata=metadata,
+                payment_intent_data={
+                    "metadata": metadata,
+                    "description": f"Osteria Sfida dinner · {EVENT_LABEL}, {label} · {guests} guest{'s' if guests != 1 else ''}",
+                },
+            )
+        except stripe.error.StripeError:
+            app.logger.exception("Stripe error creating checkout session")
+            return jsonify(error="Payment is temporarily unavailable. Please try again in a minute."), 502
+        _cache["used"] = None  # the new hold counts on the next read
+    return jsonify(clientSecret=session.client_secret, sessionId=session.id)
+
+
+def _own_session(session_id):
+    if not session_id or not str(session_id).startswith("cs_"):
+        return None
+    try:
+        s = stripe.checkout.Session.retrieve(session_id)
+    except stripe.error.StripeError:
+        return None
+    return s if (s.get("metadata") or {}).get("event") == EVENT_ID else None
+
+
+@app.post("/api/cancel")
+def cancel():
+    """Release a seat hold when the guest closes checkout without paying."""
+    body = request.get_json(silent=True, force=True) or {}
+    s = _own_session(body.get("sessionId"))
+    if s and s.get("status") == "open":
+        try:
+            stripe.checkout.Session.expire(s.id)
+            _cache["used"] = None
+        except stripe.error.StripeError:
+            pass
+    return jsonify(ok=True)
+
+
+@app.get("/api/session")
+def session_status():
+    s = _own_session(request.args.get("id"))
+    if not s:
+        return jsonify(error="Booking not found."), 404
+    md = s.get("metadata") or {}
+    details = s.get("customer_details") or {}
+    return jsonify(
+        status=s.get("status"),
+        paymentStatus=s.get("payment_status"),
+        email=details.get("email"),
+        seating=md.get("seating_label"),
+        guests=int(md.get("guests") or 0),
+        tasting=int(md.get("tasting") or 0),
+        pairing=int(md.get("pairing") or 0),
+        total=(s.get("amount_total") or 0) / 100,
+    )
+
+
+def _field(s, key):
+    for f in s.get("custom_fields") or []:
+        if f.get("key") == key:
+            return (f.get("text") or {}).get("value") or ""
+    return ""
+
+
+@app.get("/api/admin/bookings")
+def admin_bookings():
+    if not ADMIN_KEY or request.args.get("key") != ADMIN_KEY:
+        return jsonify(error="Unauthorized"), 401
+    rows = []
+    for s in _event_sessions():
+        if s.get("status") != "complete":
+            continue
+        md = s.get("metadata") or {}
+        d = s.get("customer_details") or {}
+        rows.append({
+            "booked_at": datetime.fromtimestamp(s.get("created") or 0, tz=timezone.utc).isoformat(),
+            "seating": md.get("seating_label"),
+            "name": _field(s, "guestname") or d.get("name") or "",
+            "email": d.get("email") or "",
+            "phone": d.get("phone") or "",
+            "guests": int(md.get("guests") or 0),
+            "tasting": int(md.get("tasting") or 0),
+            "pairing": int(md.get("pairing") or 0),
+            "paid": (s.get("amount_total") or 0) / 100,
+            "dietary": _field(s, "dietary"),
+            "payment_status": s.get("payment_status"),
+            "session_id": s.get("id"),
+        })
+    rows.sort(key=lambda r: (r["seating"] or "", r["booked_at"]))
+
+    if request.args.get("format") == "csv":
+        buf = io.StringIO()
+        fields = ["booked_at", "seating", "name", "email", "phone", "guests", "tasting", "pairing", "paid", "dietary", "payment_status", "session_id"]
+        w = csv.DictWriter(buf, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
+        return Response(buf.getvalue(), mimetype="text/csv",
+                        headers={"Content-Disposition": "attachment; filename=sfida-bookings.csv"})
+
+    summary = {}
+    for k, v in SEATINGS.items():
+        rs = [r for r in rows if r["seating"] == v["label"]]
+        summary[v["label"]] = {
+            "guests": sum(r["guests"] for r in rs),
+            "tasting": sum(r["tasting"] for r in rs),
+            "pairing": sum(r["pairing"] for r in rs),
+            "taken_elsewhere": v["taken"],
+            "capacity": v["capacity"],
+        }
+    return jsonify(summary=summary, revenue=sum(r["paid"] for r in rows), bookings=rows)
+
+
+if __name__ == "__main__":
+    app.run(port=env_int("PORT", 5000), debug=True)

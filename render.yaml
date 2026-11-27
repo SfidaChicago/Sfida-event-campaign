@@ -1,0 +1,24 @@
+# Render Blueprint for the booking backend (Dashboard → New → Blueprint → pick this repo).
+services:
+  - type: web
+    name: sfida-booking
+    runtime: python
+    rootDir: server
+    region: ohio
+    plan: starter            # free instances sleep and take ~1 min to wake: too slow for buyers
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 1 --threads 8 -b 0.0.0.0:$PORT app:app   # keep ONE worker: the seat lock is in-process
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: STRIPE_SECRET_KEY
+        sync: false          # paste from Stripe Dashboard → Developers → API keys
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: ADMIN_KEY
+        generateValue: true  # password for the bookings export
+      - key: TAKEN_1700
+        value: "0"           # seats at 5:00 PM already booked on OpenTable
+      - key: TAKEN_1930
+        value: "0"           # seats at 7:30 PM already booked on OpenTable
