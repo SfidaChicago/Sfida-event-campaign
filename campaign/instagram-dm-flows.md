@@ -11,9 +11,9 @@ Goal: anyone who shows interest gets the booking link within seconds and is adde
 
 ## Flow 1: Booking link (fires on any trigger)
 
-> Ciao! Thanks for your interest in the Sardinian tasting dinner at Osteria Sfida, **Sunday, December 6**. 🇮🇹
+> Ciao! Thanks for your interest. On **Sunday, December 6** I'm cooking a seven-plate Sardinian tasting menu for Chicago, the way I learned it in my brother Stefano's kitchen at Rezdora. 🇮🇹
 >
-> Seven plates across five courses, $120, or $170 with wine pairing.
+> 5:00 or 7:30 PM, 50 seats each. $120, or $170 with wine pairing.
 >
 > Everything you need, including how booking works step by step, is here:
 > [Button: See the menu & reserve] → landing page URL
@@ -24,10 +24,10 @@ Then wait 2 seconds:
 > [Button: Why two seatings?] [Button: What's the $40 deposit?] [Button: Allergies]
 
 **Why two seatings?**
-> They're two seatings of the same dinner: [6:00 PM] and [8:30 PM]. Both get the full menu, so pick whichever time works for you.
+> They're two seatings of the same dinner: 5:00 PM and 7:30 PM, with 50 seats at each. Both get the full menu, so pick whichever time works for you.
 
 **What's the $40 deposit?**
-> It holds your seat [per guest] and [comes off your bill on the night]. After that you choose $120 or $170 with wine, so we can order exactly what's needed.
+> It's $40 per booking, not per guest. It holds your table, comes off your bill on the night, and is non-refundable. After that you choose $120 or $170 with wine, so we can order exactly what's needed.
 
 **Allergies**
 > Tell me what you need here and Chef Gianni will reply personally. → (hand off to a human)

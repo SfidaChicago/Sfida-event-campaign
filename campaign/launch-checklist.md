@@ -1,16 +1,17 @@
 # Launch checklist: Sunday, December 6 dinner
 
 ## Gianni: confirm today
-- [ ] Seating times for the two buttons
-- [ ] Is the $40 deposit per guest or per booking? Is it credited to the bill? Refundable?
-- [ ] Is the rest of the bill paid on the night?
+- [x] Seating times for the two buttons
+- [x] Is the $40 deposit per guest or per booking? Is it credited to the bill? Refundable?
+- [x] Is the rest of the bill paid on the night?
 - [ ] What the wine pairing includes
 - [ ] Restaurant address
-- [ ] Total seats, and whether to show how many are left
+- [x] Total seats, and whether to show how many are left
 - [ ] Can the OpenTable experience be prepaid at $120 / $170? (see opentable-listing.md, Option A)
 
 ## Build (Claude)
 - [x] Landing page draft (`index.html`)
+- [x] Sales rewrite around the Rezdora / Chicago homecoming story (`campaign/messaging.md`)
 - [ ] Fill in the confirmed details and remove the draft banner
 - [ ] Add the Meta Pixel and Google Analytics
 - [ ] Deploy publicly (GitHub Pages or Netlify), optionally on your own web address

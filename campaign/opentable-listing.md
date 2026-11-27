@@ -16,8 +16,8 @@ This takes the guest from three decisions and two payments down to one choice an
 ## Option B: keep the $40 deposit, but make it clear
 
 **Seating names** (replace the two unlabeled time buttons):
-- `First seating · [6:00 PM]`
-- `Second seating · [8:30 PM]`
+- `5:00 PM seating`
+- `7:30 PM seating`
 
 **Title:**
 Sardinian Tasting Dinner · One Night Only · Sunday, December 6
@@ -27,11 +27,11 @@ Sardinian Tasting Dinner · One Night Only · Sunday, December 6
 > One night, one menu: seven plates across five courses from Sardinia, cooked by Chef Gianni Secchi.
 >
 > **How booking works**
-> 1. **Pick your seating.** There are two seatings of the same dinner. Choose the time that suits you.
-> 2. **Pay a $40 deposit [per guest]** to hold your seat. [It comes off your bill on the night.]
+> 1. **Pick your seating.** There are two seatings of the same dinner, at 5:00 PM and 7:30 PM, with 50 seats at each. Choose the time that suits you.
+> 2. **Pay a $40 deposit per booking** (not per guest) to hold your table. It comes off your bill on the night and is non-refundable.
 > 3. **Choose your menu for each guest:** $120 tasting menu, or $170 with wine pairing. We ask now because we buy for every guest; this way nothing is wasted and nothing runs out.
 >
-> On the night, arrive for your seating and every course comes to the table. [The balance is paid at the end of the meal.]
+> On the night, arrive for your seating and every course comes to the table. After the meal you pay the balance, minus your $40, plus gratuity.
 >
 > **Menu:** caramelized onion tartlet · Gemma Sarda salad · Cassuli ai Funghi · Strozzapreti Brunelli · Loringhittas alla Pastorale · Guancia Brasata al Cannonau · Biancomangiare
 >

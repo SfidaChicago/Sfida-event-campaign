@@ -8,14 +8,14 @@
 **Creative:** (1) the promo reel; (2) the chef portrait; (3) the menu card. Let Meta test all three.
 
 **Primary text, option 1:**
-> One night only. A Sardinian tasting dinner at Osteria Sfida: seven plates across five courses, from hand-braided loringhittas to beef cheek braised in Cannonau.
-> Sunday, December 6 · $120, or $170 with wine pairing.
+> I trained in my brother Stefano Secchi's kitchen at Rezdora in New York. On December 6 I'm bringing that cooking home to Chicago: seven plates from Sardinia, for one night only.
+> 5:00 or 7:30 PM · 50 seats each · $120, or $170 with wine pairing.
 
 **Primary text, option 2:**
-> Chef Gianni Secchi is cooking Sardinia for one night. Two seatings, one menu, limited seats.
-> Sunday, December 6. Reserve with a $40 deposit.
+> Chicago knows Italian-American. This is Italian. A Sardinian tasting menu by Chef Gianni Secchi, trained at Rezdora NYC.
+> Sunday, December 6. 100 seats. $40 holds your table.
 
-**Headline:** Sardinian Tasting Dinner · Dec 6
+**Headline:** Trained at Rezdora. Cooking for Chicago. Dec 6.
 **Button:** Book Now
 
 ## Organic posting schedule
