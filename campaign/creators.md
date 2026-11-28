@@ -18,31 +18,59 @@ Offer **$15 per guest** who books through their link (for example, $60 for a tab
 ### 3. Paid post (only for a creator whose audience you know is local diners)
 Use **Collabstr**: filter **Chicago** → **Food**. Food creators there typically charge **$75–$900 per post**; Collabstr adds a 10% fee. Book by **Monday** so it posts by **Wednesday**. Ask for **a story with your link sticker plus a Reel**, not a feed photo alone. Budget: **$300–600** for two creators at most. Choose by: Chicago audience, posts restaurants regularly, real comments (not just emojis), recent posts.
 
-## Who to reach out to
-Start with **local, mid-sized food accounts (10K–200K followers)** that post Chicago restaurants every week. They reply to DMs, their followers are local, and they're realistic for this week. The very large names (chefs, TV hosts, 1M+ accounts) rarely say yes on a week's notice.
+## Who to reach out to (researched Nov 28)
+Picked for fit, not size: people whose followers book **date nights, Italian food, wine and tasting menus in Chicago**. **Open each profile before messaging:** check it's active and Chicago-based, look for a business email in the bio, and note current follower counts (the figures below come from articles and may be out of date).
 
-The handles below come from 2026 creator rankings (Modash, influData, Yoloco, sup.co, Collabstr). **Open each profile before messaging:** check it's active, Chicago-based and posting restaurants, and look for a business email in the bio.
-
-| Handle | Where it was listed | Note |
+### A. Best fit: start here (DM tonight)
+| Who | Why they fit | Offer |
 |---|---|---|
-| @chicityeating | Collabstr | Chicago food reviews, Instagram + TikTok, about 50K |
-| @chicagofoodguide / @chicago.food.guide | influData, sup.co | Check whether these are the same account |
-| @keninchicago | sup.co | |
-| @messyeatsblog | Yoloco | |
-| @jovanapproved | Modash | |
-| @tommyjoochoi | Modash | |
-| @catchinphils | Modash | |
-| @grubgladiator | Modash | |
-| @josephohofficial | Modash | |
-| @zo2marc | influData (fast-growing) | |
-| @explorechicago | influData | City account. Worth a DM as an "event this week" tip, not a paid ask |
-| @thejoshelkin | Yoloco (about 1.3M) | Long shot |
+| **@bestdatefood**, Michael Loumeau & Aly Bainbridge | A Chicago couple who review date-night restaurants on Instagram and TikTok (165K+ TikTok followers, per Medill). They accept disclosed paid partnerships. A chef's one-night dinner for two is exactly their format. | Creator table for 2 + commission; paid if they quote a reasonable rate |
+| **@thechicagogoodlife**, Christine Zwolinski | Chicago food blogger ("your mom friend around town") with an OpenTable list of her favourite Chicago spots, including Italian (Piccolo Sogno) | Creator table for 2 |
+| **@chicityeating**, Phaithe Norman | Chicago food reviews on Instagram and TikTok, about 50K, and an Infatuation contributor. **Bookable on Collabstr today**, the fastest paid route. | Paid story + Reel via Collabstr, or creator table |
+| **@312food**, Erin Byrne | Chicago food and city guide, about 130K | Creator table for 2; ask for a story with the link |
+| **@chicagofoodauthority**, Sam Roby | One of the largest Chicago food accounts | Likely paid; ask for their rate for a story + link this week |
+| **@eatwithneroni** | Posts "Chicago's best Italian restaurants" roundups on TikTok | Creator table for 2: Italian is their beat |
+| **@yuni_exploringchicago** | TikTok on Italian and date-night spots in Chicago, "owners born and raised in Italy" angle | Creator table |
+| **@megansbubble** | TikTok on handmade pasta in Chicago | Creator table |
 
-**Also ask these people, who can bring creators with them:**
-- **SUSU's owners:** restaurants keep a list of the creators who've covered them. Ask for 3–5 names and an intro.
-- **Stefano and Rezdôra:** a story from them, or an intro to any Chicago creators who've covered Rezdôra.
-- **Your wine distributor rep:** reps work with local wine creators.
-- **@infatuation_chi:** a publication. Send it the press pitch, not a creator DM.
+### B. Wine voices: the pairing, Sardinian wines and credibility
+| Who | Why | Offer |
+|---|---|---|
+| **@niquesomm**, Philippe André | Chicago sommelier who goes live on Instagram with other wine pros | Seats + the Sardinian pairing; a story or Live about Cannonau and Vermentino |
+| **Chasity Cooper** (Wine With Chas) | Chicago wine writer and Instagram creator | Seats + pairing |
+| **Derrick C. Westbrook** | Chicago sommelier, natural wine | Seats + pairing |
+| **Belinda Chang** | James Beard Award-winning sommelier based in Chicago | Long shot; an invite as a guest of honour |
+
+### C. Big reach (long shots, worth one DM each)
+- **Kiara Jones:** Chicago chef-creator with about 700K followers across Instagram and TikTok (Time Out, WTTW). Find her handle from the Time Out profile.
+- **@thejoshelkin:** about 1.3M; best approached with a paid offer.
+
+### D. Audiences that aren't influencers but fill tables
+| Who | Ask |
+|---|---|
+| **"Yes, Chef! Chicago", the Bear-inspired food tour** (Chicago Food & City Tours) | Its tour guests are Bear fans, and Choose Chicago lists a tour on **Sat Dec 5**. Ask the guide to tell guests about Sunday's dinner in the former Grace space, or to share the link. Offer them a commission link. |
+| **Fra Noi**, Chicago's Italian-American magazine | It covers Italian community events and has written about Sardinian cooking in Chicago. Send the press pitch and ask for its events calendar. |
+| **Italian Cultural Institute of Chicago** | Has hosted Sardinian wine and culture events. Ask them to share the dinner with their members and list. |
+| **Chicagoland Italian American Professionals (CIAP, a UNICO chapter)** | Networking group: pitch a group table |
+| **Alcentro Trattoria** (Bloomingdale; Sardinian-born owner and chef, featured in Fra Noi) | A peer, not a competitor, on a Sunday: ask them to share it with their Sardinian regulars |
+| **Food newsletters:** The Hunger (Mike Nagrant), SAVOR with Andrew, Carole's Chicago Newsletter, The Kittchen, City Cast Chicago | Short pitch, "one-night dinner this Sunday", with the press link |
+| **Event listings:** do312, Choose Chicago events calendar, ChicagoAfterFive, AllEvents, Eventbrite | Submit the event (free) with the booking link. These are where people search "things to do this weekend". |
+| **Sobremesa Supper Club** and other Chicago supper clubs | Their members already pay for one-off dinners. Offer to swap posts with them. |
+
+### Paste into the team list
+In `/team` → **Add people → Paste a whole list instead**, set **Type for everyone in this list** to **Creator / influencer**, then paste:
+```
+bestdatefood, @bestdatefood
+Christine (Chicago Good Life), @thechicagogoodlife
+Phaithe (Chi City Eating), @chicityeating
+Erin (312 Food), @312food
+Sam (Chicago Food Authority), @chicagofoodauthority
+Neroni, @eatwithneroni
+Yuni, @yuni_exploringchicago
+Megan, @megansbubble
+Philippe André, @niquesomm
+```
+Each gets the creator DM with one tap. Check each profile before you send.
 
 ## How to run it from the team dashboard (`/team`)
 1. **Add each creator as a contact**: **Add people** → name, their **Instagram** handle → **Type: Creator / influencer**. They get the creator message, not the dinner invite.
@@ -88,6 +116,16 @@ The handles below come from 2026 creator rankings (Modash, influData, Yoloco, su
 | **Mon after** | Pay commissions from `/admin` → Where bookings came from |
 
 ## Sources
+- [Medill: Chicago couple behind @bestdatefood](https://news.medill.northwestern.edu/chicago/chicago-couple-gives-followers-delicious-date-recommendations/)
+- [OpenTable: Christine Zwolinski's Chicago list](https://www.opentable.com/lists/christine-zwolinski) · [IZEA: Chicago food influencers](https://izea.com/resources/chicago-food-influencers/)
+- [Collabstr: @chicityeating](https://collabstr.com/chicityeating) · [The Infatuation: Phaithe Norman](https://www.theinfatuation.com/contributor/phaithe-norman)
+- [TikTok: @eatwithneroni, Chicago's best Italian restaurants](https://www.tiktok.com/@eatwithneroni/video/7291081857465060639) · [TikTok: @yuni_exploringchicago](https://www.tiktok.com/@yuni_exploringchicago/video/7325083539370757419) · [TikTok: @megansbubble](https://www.tiktok.com/@megansbubble/video/7518574064047246605)
+- [VinePair: wine experts on Instagram (@niquesomm)](https://vinepair.com/articles/15-wine-experts-instagram/) · [Chicago Today: Derrick C. Westbrook](https://nationaltoday.com/us/il/chicago/news/2026/04/13/sommelier-derrick-c-westbrook-explores-natural-wines/) · [Belinda Chang](https://en.wikipedia.org/wiki/Belinda_Chang_(sommelier))
+- [Time Out: Kiara Jones](https://www.timeout.com/chicago/things-to-do/kiara-jones-is-becoming-a-star-in-chicagos-food-scene)
+- [Choose Chicago: Yes, Chef! Bear-inspired food tour, Dec 5](https://www.choosechicago.com/event/yes-chef-chicago-a-bear-inspired-food-tour/2026-12-05/) · [Sun-Times: The Bear still drawing crowds](https://chicago.suntimes.com/food-drink/2026/06/25/the-bear-series-finale-chicago-restaurants-food-tour-yes-chef)
+- [Fra Noi: Alcentro Trattoria's Sardinian roots](https://franoi.com/dining/alcentro-celebrates-its-sardinian-roots/) · [Italian Cultural Institute of Chicago](https://iicchicago.esteri.it/en/?p=11432) · [Chicago Italian organizations](https://heritageweb.com/us/illinois/chicago-organizations-italian)
+- [The Hunger](https://thehunger.substack.com/about) · [SAVOR with Andrew](https://muckrack.com/media-outlet/future3733substack) · [Carole's Chicago Newsletter](https://caroleschicagoo.substack.com) · [City Cast Chicago](https://chicago.citycast.fm/food-drink/chicago-illinois-new-restaurants-bars-openings) · [do312](https://do312.com/)
+- [Sobremesa and other Chicago supper clubs](https://bookacookingclass.com/magazine/best-supper-clubs-chicago)
 - [Modash: Chicago food influencers](https://www.modash.io/find-influencers/united-states/chicago/food)
 - [influData: Chicago food & drink TikTok](https://infludata.com/rankings/top-20-influencer-united-states-of-america-chicago-food-tiktok)
 - [Yoloco: Chicago food influencers](https://yoloco.io/food-influencers-chicago)

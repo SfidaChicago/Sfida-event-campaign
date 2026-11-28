@@ -161,6 +161,8 @@ details.panel[open]>summary::after{content:"–"}
         <summary>Paste a whole list instead</summary>
         <p class="hint" style="margin:8px 0">One person per line: name, then phone and/or email and/or @instagram, separated by commas. Duplicates are skipped.</p>
         <textarea id="bulkText" placeholder="Maria Rossi, 312-555-0100, maria@example.com&#10;Tom Becker, @tombecker"></textarea>
+        <label class="f" style="margin-top:8px"><span>Type for everyone in this list</span>
+          <select id="bulkTier"><option value="regular">Guest</option><option value="captain">Table captain</option><option value="vip">VIP</option><option value="creator">Creator / influencer</option></select></label>
         <label class="f" data-admin hidden style="margin-top:8px"><span>Message from</span><select id="bulkOwner" class="ownerPick"></select></label>
         <label class="check" style="margin-top:8px"><input type="checkbox" id="bulkAuto"> <span>OK to send these people automatic email follow-ups</span></label>
         <button class="btn" id="bulkBtn" type="button" style="margin-top:8px">Add these people</button>
@@ -505,7 +507,7 @@ details.panel[open]>summary::after{content:"–"}
     else { msg.className = "msg"; msg.textContent = ""; }
   });
   $("bulkBtn").addEventListener("click", async () => {
-    const r = await api("/api/team/contacts/bulk", { method: "POST", body: JSON.stringify({ text: $("bulkText").value, auto_email: $("bulkAuto").checked, owner_id: $("bulkOwner").value }) });
+    const r = await api("/api/team/contacts/bulk", { method: "POST", body: JSON.stringify({ text: $("bulkText").value, auto_email: $("bulkAuto").checked, owner_id: $("bulkOwner").value, tier: $("bulkTier").value }) });
     const msg = $("bulkMsg");
     if (r.ok) { msg.className = "msg ok"; msg.textContent = r.data.added + " added." + (r.data.skipped.length ? " Skipped: " + r.data.skipped.join("; ") : ""); $("bulkText").value = ""; load(); }
     else { msg.className = "msg err"; msg.textContent = r.data.error || "Couldn't add."; }
