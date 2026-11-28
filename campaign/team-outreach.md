@@ -5,8 +5,9 @@
 One shared list for Gianni and every partner to invite people to the Dec 6 dinner. Each person on the list is checked against the paid Stripe bookings, so anyone who books shows as **Booked** and drops off everyone's follow-up list without anyone touching it.
 
 ## How it works
-- **Gianni** signs in with the `ADMIN_KEY` (the same password as the guest list) and sees everyone's contacts.
-- **Each partner** gets their own private link (created under **Partners and their access codes**). They see and message only the people they added. If two people add the same person, the second gets a warning saying who already has them.
+- **No sign-in: everyone opens it from a private link.** The device remembers it afterwards, so `/team` opens straight away.
+  - **Gianni:** `https://sfida-booking.onrender.com/team#key=` followed by your `ADMIN_KEY`. Or simply open `/team` on a phone or computer where the guest list has already opened. Once inside, **Copy my link** copies your exact link to keep or bookmark.
+  - **Each partner:** a short link like `https://sfida-booking.onrender.com/team/mG4sFuyNyVVN`, created under **Partners and their access codes**. They see and message only the people they added. Removing a partner turns their link off. If two people add the same person, the second gets a warning saying who already has them.
 - **Add people** one at a time, or paste a whole list (one per line: `Name, phone, email, @instagram`).
 - **Message today** shows who to contact today: new people first, then anyone whose follow-up date has come and who still hasn't booked. Table captains come first.
 - **One tap to send:** **Text**, **WhatsApp**, **Email** and **Instagram DM** open the partner's own phone with the message already written and personalized: first name, plus a booking link that tracks which partner sent it. Tapping marks them as messaged and schedules a follow-up in 2 days. **Mark messaged** does the same if you reached them another way.

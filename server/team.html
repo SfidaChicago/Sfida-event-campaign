@@ -112,12 +112,14 @@ details.panel[open]>summary::after{content:"–"}
 <div class="gate" id="gate" hidden>
   <p class="eyebrow">Osteria Sfida · team</p>
   <h1>Outreach list</h1>
-  <p>Enter your access code. Gianni sends each partner their own.</p>
-  <form id="gateForm">
-    <label class="f"><span>Access code</span><input id="keyIn" type="password" autocomplete="current-password" required></label>
-    <p class="msg err" id="gateErr" hidden>That code didn't work. Check it and try again.</p>
-    <button class="btn primary" type="submit" style="margin-top:12px">Open the list</button>
-  </form>
+  <p id="gateText">This page opens from your personal link. Ask Gianni to send you yours.</p>
+  <details class="more">
+    <summary>I have a code instead</summary>
+    <form id="gateForm" style="margin-top:10px">
+      <input id="keyIn" type="password" autocomplete="off" aria-label="Code" required>
+      <button class="btn primary" type="submit" style="margin-top:10px">Open the list</button>
+    </form>
+  </details>
 </div>
 
 <div id="app" hidden>
@@ -130,7 +132,7 @@ details.panel[open]>summary::after{content:"–"}
     </div>
     <div class="actions">
       <button class="btn" id="refresh" type="button">Refresh</button>
-      <button class="btn" id="logout" type="button">Sign out</button>
+      <button class="btn" id="myLink" type="button" hidden>Copy my link</button>
     </div>
   </div>
 </header>
@@ -222,9 +224,12 @@ details.panel[open]>summary::after{content:"–"}
   const fmtDay = iso => iso ? new Date(iso + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "";
 
   let key = null;
+  // Access comes from the link: /team/<partner code>, or /team#key=<admin key>. The device then remembers it.
+  const pm = location.pathname.match(/^\/team\/([A-Za-z0-9_-]+)\/?$/);
+  if (pm) { key = pm[1]; history.replaceState(null, "", "/team"); }
   const m = location.hash.match(/(?:^#|&)(?:code|key)=([^&]*)/);
   if (m) { try { key = decodeURIComponent(m[1]).trim(); } catch (e) { key = m[1]; } history.replaceState(null, "", location.pathname); }
-  key = key || get(STORE);
+  key = key || get(STORE) || get("sfida-admin-key"); // the guest list's saved password works here too
 
   let me = null, contacts = [], partners = [], view = "due", ownerFilter = "";
 
@@ -235,9 +240,13 @@ details.panel[open]>summary::after{content:"–"}
     return { ok: r.ok, status: r.status, data };
   }
 
-  function showGate(failed) { $("app").hidden = true; $("gate").hidden = false; $("gateErr").hidden = !failed; $("keyIn").value = ""; $("keyIn").focus(); }
+  function showGate(failed) {
+    $("app").hidden = true; $("gate").hidden = false;
+    $("gateText").textContent = failed ? "That link didn't work, or it was replaced. Ask Gianni for a fresh one." : "This page opens from your personal link. Ask Gianni to send you yours.";
+  }
   $("gateForm").addEventListener("submit", e => { e.preventDefault(); key = $("keyIn").value.trim(); start(); });
-  $("logout").addEventListener("click", () => { set(STORE, null); key = null; showGate(false); });
+  const myLink = () => me && me.role === "admin" ? location.origin + "/team#key=" + encodeURIComponent(key) : location.origin + "/team/" + key;
+  $("myLink").addEventListener("click", () => { navigator.clipboard.writeText(myLink()).then(() => toast("Your private link is copied. Bookmark it or keep it in your notes.")); });
 
   async function start() {
     if (!key) return showGate(false);
@@ -245,7 +254,7 @@ details.panel[open]>summary::after{content:"–"}
       const r = await api("/api/team/me");
       if (!r.ok) return;
       me = r.data; set(STORE, key);
-      $("gate").hidden = true; $("app").hidden = false;
+      $("gate").hidden = true; $("app").hidden = false; $("myLink").hidden = false;
       $("hello").textContent = me.role === "admin" ? "Everyone's list" : "Ciao " + me.name;
       ["adminSec", "autoSec", "tplSec"].forEach(id => { $(id).hidden = me.role !== "admin"; });
       banners();
@@ -432,7 +441,7 @@ details.panel[open]>summary::after{content:"–"}
     t.append(hr);
     r.data.partners.forEach(p => {
       const tr = el("tr");
-      const link = location.origin + "/team#code=" + p.code;
+      const link = location.origin + "/team/" + p.code;
       tr.append(el("td", null, p.name + (p.email ? " (" + p.email + ")" : "")), el("td", null, String(p.contacts)));
       const td = el("td"); td.append(el("div", "code", link));
       const cp = el("button", "btn small", "Copy link"); cp.type = "button"; cp.style.marginTop = "6px";

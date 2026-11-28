@@ -110,3 +110,8 @@ def test_optout(c):
     assert c.get(f"/optout/{token}").status_code == 200
     e = c.get("/api/team/contacts", headers=ADMIN).json["contacts"][0]
     assert e["opted_out"] and not e["auto_email"] and not e["due"]
+
+
+def test_partner_link_path_serves_page(c):
+    ph, pid = partner(c)
+    assert c.get("/team/" + ph["X-Team-Key"]).status_code == 200

@@ -244,7 +244,8 @@ def _contact_json(c, names, idx, tpls):
 # ---------- pages ----------
 
 @bp.get("/team")
-def team_page():
+@bp.get("/team/<code>")
+def team_page(code=None):
     resp = send_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), "team.html"))
     resp.headers.update({"Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer"})
     return resp
