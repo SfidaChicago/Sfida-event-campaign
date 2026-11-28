@@ -6,9 +6,9 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="sfida-api" content="https://sfida-booking.onrender.com">
 <title>Sfida December Dinner</title>
-<meta name="description" content="Chef Gianni Secchi trained under his brother Stefano Secchi at Rezdôra, the Michelin-starred New York restaurant. Sardinian by family, he moved to Chicago to cook the regional Italian food the city is missing. Sunday, December 6: seven courses from Sardinia and Emilia-Romagna, for one night only.">
+<meta name="description" content="Chef Gianni Secchi trained under his brother Stefano Secchi at Rezdôra, the Michelin-starred New York restaurant. Sardinian by family, he moved to Chicago to cook the regional Italian food the city is missing. Sunday, December 6 at SUSU in the West Loop: seven courses from Sardinia and Emilia-Romagna, for one night only.">
 <meta property="og:title" content="The Italian dinner Chicago hasn't had yet · Sunday, December 6">
-<meta property="og:description" content="Seven courses from Sardinia and Emilia-Romagna by Chef Gianni Secchi, trained at Michelin-starred Rezdôra NYC. One night, two seatings. $120, or $170 with wine pairing.">
+<meta property="og:description" content="Seven courses from Sardinia and Emilia-Romagna by Chef Gianni Secchi, trained at Michelin-starred Rezdôra NYC. One night at SUSU, West Loop, two seatings. $120, or $170 with wine pairing.">
 <meta property="og:image" content="https://sfidachicago.github.io/Sfida-event-campaign/assets/og-image.jpg">
 <meta property="og:url" content="https://sfidachicago.github.io/Sfida-event-campaign/">
 <meta name="twitter:card" content="summary_large_image">
@@ -239,6 +239,24 @@ nav .logo{height:36px}
 footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .prices div+div{padding-left:14px}
 }
+/* venue */
+.venue{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.venue-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,5vw,80px);align-items:center}
+.eyebrow{font-size:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--wine);font-weight:600;margin:0 0 14px}
+.venue p{font-size:clamp(19px,1.5vw,21px);color:var(--muted);margin:18px 0 0;max-width:34em}
+.venue p b{color:var(--ink);font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0;border-top:1px solid var(--line);margin-top:30px}
+.facts div{padding:16px 16px 0 0}
+.facts b{display:block;font:500 22px/1.15 "Bodoni Moda",serif;margin-bottom:4px}
+.facts span{font-size:16px;color:var(--muted);line-height:1.35;display:block}
+.address{border:1px solid var(--line);background:var(--bg);padding:clamp(28px,4vw,44px);text-align:center;border-radius:2px}
+.address .rule{color:var(--wine);margin:0 0 14px}
+.address .at{font-size:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0}
+.address h3{font-size:clamp(44px,5vw,60px);letter-spacing:.04em;margin:8px 0 14px}
+.address address{font-style:normal;font-size:21px;line-height:1.45}
+.address .when2{color:var(--muted);font-size:17px;margin:14px 0 24px}
+.address .btn{width:100%}
+@media(max-width:860px){.venue-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 </style>
 </head>
@@ -250,6 +268,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     <li><a href="#rezdora">Rezdôra</a></li>
     <li><a href="#story">The story</a></li>
     <li><a href="#menu">Menu</a></li>
+    <li><a href="#venue">SUSU</a></li>
     <li><a href="#booking">Booking</a></li>
     <li><a href="#faq">Questions</a></li>
   </ul>
@@ -259,7 +278,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 <header class="band" id="top">
   <div class="wrap hero">
     <div class="hero-text">
-      <p class="when">Sunday, December 6 · Chicago <span id="countdown"></span></p>
+      <p class="when">Sunday, December 6 · at SUSU, West Loop <span id="countdown"></span></p>
       <h1>The Italian dinner Chicago hasn't had yet</h1>
       <p class="lede">Chef Gianni Secchi trained under his brother <b>Stefano Secchi</b> at <b>Rezdôra</b>, the Michelin-starred New York restaurant ranked No. 4 in the world among Italian restaurants outside Italy. His family is from Sardinia. He moved to Chicago to cook the regional Italian food this city is missing, and December 6 is his first dinner: seven courses from Sardinia, shaped by the Emilia-Romagna cooking he learned at Rezdôra, for one night only.</p>
       <div class="prices">
@@ -360,6 +379,30 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   </div>
 </section>
 
+<section class="band venue" id="venue">
+  <div class="wrap venue-grid">
+    <div>
+      <p class="eyebrow">A one-night collaboration</p>
+      <h2>Cooked in SUSU's kitchen</h2>
+      <p>Gianni's first Chicago dinner is a collaboration with <b>SUSU</b>, the West Loop restaurant whose owners have become his friends. For one night they're handing him their kitchen.</p>
+      <p>It's a kitchen with a story. SUSU sits at 652 W. Randolph, the former home of <b>Grace</b>, Chicago's three-Michelin-star tasting room, whose kitchen appeared in <b>The Bear</b>. A storied room for a first dinner.</p>
+      <div class="facts">
+        <div><b>West Loop</b><span>On Randolph Street, Chicago's restaurant row</span></div>
+        <div><b>Two seatings</b><span>5:00 and 7:30 PM, 50 guests each</span></div>
+        <div><b>One night</b><span>Sunday, December 6, then the menu is gone</span></div>
+      </div>
+    </div>
+    <div class="address">
+      <div class="rule" aria-hidden="true">◇</div>
+      <p class="at">Osteria Sfida at</p>
+      <h3>SUSU</h3>
+      <address>652 W. Randolph St.<br>Chicago, IL 60661</address>
+      <p class="when2">Sunday, December 6 · 5:00 or 7:30 PM</p>
+      <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=SUSU%2C+652+W+Randolph+St%2C+Chicago%2C+IL+60661" rel="noopener">Get directions</a>
+    </div>
+  </div>
+</section>
+
 <section class="band how" id="booking">
   <div class="wrap">
     <div class="how-head">
@@ -417,7 +460,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       <h3>You're booked</h3>
       <p id="confText"></p>
       <p id="confEmail"></p>
-      <p>See you on Sunday, December 6 at Osteria Sfida.</p>
+      <p>See you on Sunday, December 6 at SUSU, 652 W. Randolph St., Chicago.</p>
     </div>
 
     <div class="night">
@@ -432,6 +475,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     <h2>Questions before you book</h2>
     <div>
       <details open><summary>Is this Italian-American food?</summary><p>No. It's regional Italian cooking, made the way it's made in Italy: the Sardinian food of Gianni's family, with the Emilia-Romagna cooking he learned at Rezdôra. If you love Italian food and want to taste something new, this is that dinner.</p></details>
+      <details><summary>Where is the dinner?</summary><p>At SUSU, 652 W. Randolph St. in the West Loop. Gianni is cooking in SUSU's kitchen for the night, as a one-night collaboration with the restaurant. <a href="https://www.google.com/maps/search/?api=1&amp;query=SUSU%2C+652+W+Randolph+St%2C+Chicago%2C+IL+60661" rel="noopener">Get directions</a>.</p></details>
       <details><summary>Is there a difference between the two seatings?</summary><p>No. It's the same dinner and the same seven courses at 5:00 PM or 7:30 PM, with 50 seats at each.</p></details>
       <details><summary>What do I pay, and when?</summary><p>A $40 deposit per guest when you book, and it comes off your bill. After the meal you pay the rest of your menu total plus gratuity. For example, two guests with the wine pairing: 2 × $170 = $340, minus your $80 deposit, is $260 plus gratuity.</p></details>
       <details><summary>Is the deposit refundable?</summary><p>No. The kitchen buys for every confirmed guest, so the $40-per-guest deposit is non-refundable.</p></details>
@@ -446,7 +490,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
 <section class="band close">
   <h2>One night. Two seatings. Then it's gone.</h2>
-  <p>Sunday, December 6. Chef Gianni's first dinner for Chicago, cooked the way he learned it at Rezdôra. 100 seats across two seatings.</p>
+  <p>Sunday, December 6, at SUSU in the West Loop. Chef Gianni's first dinner for Chicago, cooked the way he learned it at Rezdôra. 100 seats across two seatings.</p>
   <a class="btn" href="#booking">Reserve your seat</a>
   <small>5:00 or 7:30 PM · $120, or $170 with wine pairing · $40 deposit per guest holds your seats</small>
 </section>
@@ -462,7 +506,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 </section>
 
 <footer>
-  <span>Osteria Sfida · Chicago</span>
+  <span>Osteria Sfida at SUSU · 652 W. Randolph St., Chicago</span>
   <span><a href="https://www.instagram.com/giannisecchi1/" rel="noopener">Instagram @giannisecchi1</a> · <a href="#booking">Reserve your seats</a></span>
 </footer>
 
