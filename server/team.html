@@ -180,7 +180,11 @@ details.panel[open]>summary::after{content:"–"}
         <button class="tab" type="button" data-v="later" aria-pressed="false">Later / no<span class="c" id="c-later"></span></button>
       </div>
       <select id="ownerF" hidden aria-label="Whose contacts"></select>
-      <input id="q" type="search" placeholder="Search names" aria-label="Search">
+      <select id="typeF" aria-label="Type">
+        <option value="">All types</option><option value="creator">Creators / influencers</option>
+        <option value="captain">Table captains</option><option value="vip">VIP</option><option value="regular">Guests</option>
+      </select>
+      <input id="q" type="search" placeholder="Search names, @handles, notes" aria-label="Search">
       <button class="btn small" type="button" id="dlCsv" title="Download the list as a spreadsheet">Download list</button>
       <button class="btn small" type="button" id="dlVcf" title="Contacts file you can import into your phone">Save to phone contacts</button>
     </div>
@@ -253,7 +257,7 @@ details.panel[open]>summary::after{content:"–"}
   if (m) { try { key = decodeURIComponent(m[1]).trim(); } catch (e) { key = m[1]; } history.replaceState(null, "", location.pathname); }
   key = key || get(STORE) || get("sfida-admin-key"); // the guest list's saved password works here too
 
-  let me = null, contacts = [], partners = [], view = "due", ownerFilter = "";
+  let me = null, contacts = [], partners = [], view = "due", ownerFilter = "", typeFilter = "";
 
   async function api(path, opts = {}) {
     const r = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", "X-Team-Key": key || "", ...(opts.headers || {}) }, cache: "no-store" });
@@ -344,7 +348,10 @@ details.panel[open]>summary::after{content:"–"}
 
   function kpi(label, value) { const d = el("div", "kpi"); d.append(el("span", null, label), el("b", null, String(value))); return d; }
 
-  function scope() { return contacts.filter(c => !ownerFilter || String(c.owner_id) === ownerFilter); }
+  function scope() {
+    return contacts.filter(c => (!ownerFilter || String(c.owner_id) === ownerFilter) && (!typeFilter || c.tier === typeFilter));
+  }
+  const TYPE_WORDS = { creator: "creator influencer", captain: "table captain", vip: "vip", regular: "guest" };
 
   function renderAll() {
     const cs = scope();
@@ -364,7 +371,7 @@ details.panel[open]>summary::after{content:"–"}
 
   function renderList() {
     const q = $("q").value.trim().toLowerCase();
-    let cs = scope().filter(c => !q || (c.name + " " + c.notes + " " + c.owner).toLowerCase().includes(q));
+    let cs = scope().filter(c => !q || [c.name, c.notes, c.owner, c.instagram, "@" + c.instagram, c.phone, c.email, TYPE_WORDS[c.tier]].join(" ").toLowerCase().includes(q));
     cs = cs.filter(c => view === "all" ? true : view === "due" ? c.due : view === "booked" ? c.booked === "booked" : (!c.booked && !c.due));
     if (view === "due") cs.sort((a, b) => (a.status === "new") - (b.status === "new") || (a.tier === "captain" ? -1 : 0) - (b.tier === "captain" ? -1 : 0));
     const list = $("list");
@@ -480,6 +487,7 @@ details.panel[open]>summary::after{content:"–"}
     view = t.dataset.v; document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-pressed", x === t)); renderList();
   }));
   $("q").addEventListener("input", renderList);
+  $("typeF").addEventListener("change", e => { typeFilter = e.target.value; renderAll(); });
   async function download(format) {
     const owner = me.role === "admin" && ownerFilter ? "&owner=" + (ownerFilter === "null" ? "gianni" : ownerFilter) : "";
     try {
