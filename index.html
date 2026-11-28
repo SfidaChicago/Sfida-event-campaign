@@ -577,6 +577,14 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   const API = ((document.querySelector('meta[name="sfida-api"]') || {}).content || "").replace(/\/$/, "");
   const params = new URLSearchParams(location.search);
   const TEST = params.get("test") === "1";
+  // Whose link brought this visitor (?ref=susu, ?ref=some-creator). Kept 30 days so a booking made later still counts.
+  let REF = "";
+  try {
+    const fromUrl = (params.get("ref") || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
+    if (fromUrl) localStorage.setItem("sfida-ref", JSON.stringify({ ref: fromUrl, at: Date.now() }));
+    const saved = JSON.parse(localStorage.getItem("sfida-ref") || "null");
+    if (saved && Date.now() - saved.at < 30 * 864e5) REF = saved.ref;
+  } catch (e) { REF = (params.get("ref") || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40); }
 
   // Analytics: loads only when a GA4 Measurement ID is set in <meta name="ga4-id">.
   const GA = ((document.querySelector('meta[name="ga4-id"]') || {}).content || "").trim();
@@ -589,7 +597,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     sc.async = true; sc.src = "https://www.googletagmanager.com/gtag/js?id=" + GA;
     document.head.appendChild(sc);
   }
-  const track = (name, p) => { try { if (window.gtag) gtag("event", name, Object.assign({ test_mode: TEST }, p || {})); } catch (e) {} };
+  const track = (name, p) => { try { if (window.gtag) gtag("event", name, Object.assign({ test_mode: TEST, ref: REF || "direct" }, p || {})); } catch (e) {} };
   document.addEventListener("click", e => {
     const a = e.target.closest("a");
     if (!a) return;
@@ -756,7 +764,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     try {
       const { ok, status, data } = await api("/api/checkout", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ seating: s, tasting: q.tasting, pairing: q.pairing })
+        body: JSON.stringify({ seating: s, tasting: q.tasting, pairing: q.pairing, ref: REF })
       });
       if (!ok) {
         if (status === 409 && typeof data.remaining === "number") left[s] = data.remaining;

@@ -207,6 +207,11 @@ tfoot td{font-weight:600;background:var(--soft);border-top:1px solid var(--line)
     <div class="seats" id="seats"></div>
   </section>
 
+  <section id="refSec">
+    <div class="sec-head"><h2>Where bookings came from</h2><p class="hint">By booking link: each partner and creator has their own (?ref=…). "Direct" = no link (bio, search, shared without it).</p></div>
+    <div class="kpis" id="refs"></div>
+  </section>
+
   <section id="dietSec">
     <div class="sec-head"><h2>Allergies &amp; dietary notes</h2><p class="hint">For the kitchen. Online bookings only; check OpenTable notes separately.</p></div>
     <div id="diet"></div>
@@ -355,6 +360,11 @@ tfoot td{font-weight:600;background:var(--soft);border-top:1px solid var(--line)
       card.append(top, m, lg, k);
       return card;
     }));
+
+    // bookings per link (partners, creators, direct)
+    const refs = Object.entries(data.by_ref || {}).sort((a, b) => b[1].guests - a[1].guests);
+    $("refs").replaceChildren(...(refs.length ? refs : [["direct", { guests: 0, bookings: 0 }]]).map(([k, v]) =>
+      kpi(k === "direct" ? "Direct" : k.replace(/-/g, " "), [String(v.guests), v.guests === 1 ? " guest" : " guests"], v.bookings + (v.bookings === 1 ? " booking" : " bookings"))));
 
     // dietary notes
     const notes = data.bookings.filter(b => (b.dietary || "").trim());

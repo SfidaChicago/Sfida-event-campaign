@@ -184,3 +184,14 @@ def test_seats_booked_elsewhere_set_from_dashboard(client):
     assert remaining(client) == 2 and remaining(client, "1930") == 48
     assert client.put("/api/team/seats", json={"1700": 99}, headers=H).status_code == 400
     client.put("/api/team/seats", json={"1700": 1, "1930": 0}, headers=H)  # back to the test defaults
+
+
+def test_booking_link_credit(client):
+    r = client.post("/api/checkout", json={"seating": "1930", "pairing": 2, "ref": "Chi-Food Guide!"})
+    sid = r.json["sessionId"]
+    assert client.fake.store[sid].metadata["ref"] == "chi-foodguide"
+    client.fake.pay(sid)
+    data = client.get("/api/admin/bookings?key=secret").json
+    assert data["by_ref"]["chi-foodguide"] == {"bookings": 1, "guests": 2, "deposits": 80}
+    sid2 = client.post("/api/checkout", json={"seating": "1930", "tasting": 1}).json["sessionId"]
+    assert "ref" not in client.fake.store[sid2].metadata

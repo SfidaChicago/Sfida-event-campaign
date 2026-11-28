@@ -36,7 +36,7 @@ EVENT_DAY = date(2026, 12, 6)
 LAST_CALL_FROM = date(2026, 12, 4)
 ADMIN_NAME = os.environ.get("ADMIN_NAME", "Gianni")
 STATUSES = ("new", "contacted", "maybe", "yes", "declined")
-TIERS = ("captain", "vip", "regular")
+TIERS = ("captain", "vip", "creator", "regular")
 FOLLOW_UP_DAYS = 2
 MAX_AUTO_EMAILS = 2
 
@@ -69,6 +69,24 @@ DEFAULT_TEMPLATES = {
     "last_call_partner": (
         "{first}, last call for Chef Gianni's Sardinian dinner at SUSU this Sunday. Booking closes Sunday at 3 PM, or "
         "sooner if the seats go. {link}"),
+    "creator": (
+        "Hi {first}! I'm Gianni Secchi. I trained under my brother Stefano at Rezdôra in New York (Michelin star, "
+        "No. 4 Italian restaurant outside Italy on 50 Top Italy). On Sunday Dec 6 I'm cooking my first Chicago dinner: "
+        "one night at SUSU on Randolph, in the old Grace space (its kitchen was in The Bear). Seven Sardinian courses. "
+        "I'd love to host you and a guest at the 5:00 seating, on me. All I'd ask is a story this week that you're "
+        "coming, with your link, and whatever you feel like sharing on the night (marked as a gifted meal). Interested? "
+        "{link}"),
+    "creator_follow_up": (
+        "Hi {first}, following up on Sunday Dec 6 at SUSU: I'd love to have you and a guest at the 5:00 seating as my "
+        "guests. Happy to answer anything, and I can send photos and the menu. {link}"),
+    "creator_partner": (
+        "Hi {first}! Our friend Chef Gianni Secchi (trained at Rezdôra in New York) is cooking a one-night Sardinian "
+        "dinner here at SUSU on Sunday Dec 6. We'd love to host you and a guest at the 5:00 seating. All we'd ask is a "
+        "story this week that you're coming, with the link, and whatever you'd like to share on the night (marked as "
+        "a gifted meal). Interested? {link}"),
+    "creator_follow_up_partner": (
+        "Hi {first}, following up on Chef Gianni's dinner at SUSU on Sunday Dec 6: we'd love to host you and a guest "
+        "at the 5:00 seating. {link}"),
     "email_subject": "Sunday, Dec 6: Chef Gianni Secchi's Sardinian dinner at SUSU",
     "email_follow_up": (
         "Hi {first},\n\n{intro}On Sunday, December 6, I'm cooking my first Chicago dinner at SUSU (652 W. Randolph): "
@@ -133,10 +151,12 @@ def _set_setting(con, key, value):
                 (key, json.dumps(value)))
 
 
-STAGES = ("invite", "captain", "follow_up", "last_call")
-GIANNI_KEYS = {"invite": "invite_gianni", "captain": "captain", "follow_up": "follow_up", "last_call": "last_call"}
+STAGES = ("invite", "captain", "follow_up", "last_call", "creator", "creator_follow_up")
+GIANNI_KEYS = {"invite": "invite_gianni", "captain": "captain", "follow_up": "follow_up", "last_call": "last_call",
+               "creator": "creator", "creator_follow_up": "creator_follow_up"}
 PARTNER_KEYS = {"invite": "invite_partner", "captain": "captain_partner", "follow_up": "follow_up_partner",
-                "last_call": "last_call_partner"}
+                "last_call": "last_call_partner", "creator": "creator_partner",
+                "creator_follow_up": "creator_follow_up_partner"}
 EMAIL_KEYS = ("email_subject", "email_follow_up", "email_last_call")
 
 
@@ -193,9 +213,32 @@ def first_name(name):
     return (name or "").strip().split(" ")[0] or "there"
 
 
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", (name or "team").lower()).strip("-")[:40] or "team"
+
+
 def link_for(owner_name):
-    slug = re.sub(r"[^a-z0-9]+", "-", (owner_name or "team").lower()).strip("-") or "team"
-    return f"{SITE}?utm_source=team&utm_medium={slug}"
+    """Booking link that credits the sender: GA4 sees utm_medium, and the booking itself records ref."""
+    s = slug(owner_name)
+    return f"{SITE}?ref={s}&utm_source=team&utm_medium={s}"
+
+
+def public_link(owner_name):
+    """Short link a partner or creator can post anywhere (stories, bio); bookings through it are credited to them."""
+    return f"{SITE}?ref={slug(owner_name)}"
+
+
+def ref_stats(fresh=False):
+    """Guests and bookings per ref, from paid Stripe bookings."""
+    out = {}
+    try:
+        for b in (_bookings_source() if _bookings_source else []):
+            r = out.setdefault(b.get("ref") or "", {"bookings": 0, "guests": 0})
+            r["bookings"] += 1
+            r["guests"] += int(b.get("guests") or 0)
+    except Exception:
+        pass
+    return out
 
 
 def render(tpl, contact, owner_name):
@@ -280,7 +323,9 @@ def _contact_json(c, names, idx, tpls, texts=frozenset(), sets=None):
     booked, b = match(c, idx)
     due = (not booked and not c["opted_out"] and c["status"] not in ("declined",)
            and (c["status"] == "new" or (c["next_follow_up"] or "9999") <= today().isoformat()))
-    if c["status"] == "new":
+    if c["tier"] == "creator":
+        key = "creator" if c["status"] == "new" else "creator_follow_up"
+    elif c["status"] == "new":
         key = "captain" if c["tier"] == "captain" else "invite"
     else:
         key = "last_call" if today() >= LAST_CALL_FROM else "follow_up"
@@ -343,7 +388,10 @@ def me():
     if not a:
         return _deny()
     role, p = a
-    return jsonify(role=role, name=ADMIN_NAME if role == "admin" else p["name"],
+    name = ADMIN_NAME if role == "admin" else p["name"]
+    mine = ref_stats().get(slug(name), {"bookings": 0, "guests": 0})
+    return jsonify(role=role, name=name, my_link=public_link(name), my_guests=mine["guests"],
+                   my_bookings=mine["bookings"],
                    storage_persistent=storage_persistent(), storage=db_path() if role == "admin" else None,
                    email_enabled=smtp_configured(),
                    automation=_automation_on(), event_day=EVENT_DAY.isoformat(), today=today().isoformat())
@@ -656,8 +704,14 @@ def partners():
         rows = con.execute(
             "SELECT p.*, (SELECT COUNT(*) FROM contacts c WHERE c.owner_id=p.id) AS contacts FROM partners p "
             "ORDER BY name COLLATE NOCASE").fetchall()
+    stats = ref_stats()
     return jsonify(partners=[{"id": r["id"], "name": r["name"], "email": r["email"] or "", "code": r["code"],
-                              "contacts": r["contacts"]} for r in rows])
+                              "contacts": r["contacts"], "public_link": public_link(r["name"]),
+                              "guests": stats.get(slug(r["name"]), {}).get("guests", 0),
+                              "bookings": stats.get(slug(r["name"]), {}).get("bookings", 0)} for r in rows],
+                   gianni={"public_link": public_link(ADMIN_NAME),
+                           "guests": stats.get(slug(ADMIN_NAME), {}).get("guests", 0)},
+                   direct={"guests": stats.get("", {}).get("guests", 0)})
 
 
 @bp.post("/api/team/partners")

@@ -26,6 +26,7 @@ def c(monkeypatch):
     monkeypatch.setenv("TWILIO_AUTH_TOKEN", "tok")
     monkeypatch.setenv("TWILIO_FROM", "+18335550100")
     sms._recent_optins.clear()
+    monkeypatch.setattr(appmod, "seats_used", lambda fresh=False: {"1700": 0, "1930": 0})  # no Stripe in these tests
     sent = []
     monkeypatch.setattr(sms, "_send", lambda to, body: sent.append((to, body)) or "SM1")
     bookings = []

@@ -16,6 +16,7 @@ import csv
 import hmac
 import io
 import os
+import re
 import threading
 import time
 from datetime import datetime, timezone
@@ -174,6 +175,7 @@ def _qty(body, key):
 def checkout():
     body = request.get_json(silent=True) or {}
     seating = body.get("seating")
+    ref = re.sub(r"[^a-z0-9-]", "", str(body.get("ref") or "").lower())[:40]  # whose link brought them
     tasting, pairing = _qty(body, "tasting"), _qty(body, "pairing")
     if seating not in SEATINGS or tasting is None or pairing is None:
         return jsonify(error="Please choose a seating and at least one guest."), 400
@@ -209,6 +211,7 @@ def checkout():
         "tasting": str(tasting),
         "pairing": str(pairing),
         "menu_total": str(menu_total),
+        **({"ref": ref} if ref else {}),
     }
 
     with _lock:
@@ -343,13 +346,14 @@ def admin_bookings():
             "dietary": _field(s, "dietary"),
             "payment_status": s.get("payment_status"),
             "session_id": s.get("id"),
+            "ref": md.get("ref") or "",
         })
     rows.sort(key=lambda r: (r["seating"] or "", r["booked_at"]))
 
     if request.args.get("format") == "csv":
         buf = io.StringIO()
         fields = ["booked_at", "seating", "name", "email", "phone", "guests", "tasting", "pairing",
-                  "deposit_paid", "menu_total", "balance_due", "dietary", "payment_status", "session_id"]
+                  "deposit_paid", "menu_total", "balance_due", "dietary", "payment_status", "session_id", "ref"]
         w = csv.DictWriter(buf, fieldnames=fields)
         w.writeheader()
         w.writerows(rows)
@@ -369,7 +373,11 @@ def admin_bookings():
             "held": held[k],
             "remaining": max(0, v["capacity"] - taken(k) - sum(r["guests"] for r in rs) - held[k]),
         }
-    resp = jsonify(summary=summary,
+    by_ref = {}
+    for r in rows:
+        b = by_ref.setdefault(r["ref"] or "direct", {"bookings": 0, "guests": 0, "deposits": 0})
+        b["bookings"] += 1; b["guests"] += r["guests"]; b["deposits"] += r["deposit_paid"]
+    resp = jsonify(summary=summary, by_ref=by_ref,
                    deposits_collected=sum(r["deposit_paid"] for r in rows),
                    balance_due_on_the_night=sum(r["balance_due"] for r in rows),
                    menu_total=sum(r["menu_total"] for r in rows),
@@ -419,7 +427,8 @@ def _bookings_for_outreach():
             continue
         md, d = s.get("metadata") or {}, s.get("customer_details") or {}
         out.append({"email": d.get("email"), "phone": d.get("phone"), "name": _field(s, "guestname") or d.get("name"),
-                    "guests": int(md.get("guests") or 0), "seating": md.get("seating_label")})
+                    "guests": int(md.get("guests") or 0), "seating": md.get("seating_label"),
+                    "ref": md.get("ref") or ""})
     return out
 
 

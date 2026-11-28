@@ -189,3 +189,18 @@ def test_refuses_to_save_off_the_disk(c, monkeypatch):
     r = c.post("/api/team/contacts", json={"name": "Zed", "phone": "3125550111"}, headers=ADMIN)
     assert r.status_code == 503 and "disk" in r.json["error"]
     assert c.post("/api/team/contacts/bulk", json={"text": "Zed, 3125550111"}, headers=ADMIN).status_code == 503
+
+
+def test_partner_link_credit_and_creator_messages(c):
+    ph, pid = partner(c)
+    c.bookings.append({"email": "x@x.com", "guests": 3, "seating": "5:00 PM", "ref": "susu"})
+    me = c.get("/api/team/me", headers=ph).json
+    assert me["my_link"].endswith("?ref=susu") and me["my_guests"] == 3
+    p = [x for x in c.get("/api/team/partners", headers=ADMIN).json["partners"] if x["name"] == "SUSU"][0]
+    assert p["guests"] == 3 and p["public_link"].endswith("?ref=susu")
+    c.post("/api/team/contacts", json={"name": "Ken Lee", "instagram": "@kenlee", "tier": "creator"}, headers=ADMIN)
+    k = c.get("/api/team/contacts", headers=ADMIN).json["contacts"][0]
+    assert k["message_key"] == "creator" and "5:00 seating, on me" in k["message"] and "ref=gianni" in k["message"]
+    c.post(f"/api/team/contacts/{k['id']}/touch", json={"channel": "instagram"}, headers=ADMIN)
+    k = c.get("/api/team/contacts", headers=ADMIN).json["contacts"][0]
+    assert k["message_key"] == "creator_follow_up"

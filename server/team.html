@@ -151,7 +151,7 @@ details.panel[open]>summary::after{content:"–"}
         <label class="f"><span>Email</span><input name="email" type="email" autocomplete="off"></label>
         <label class="f"><span>Instagram</span><input name="instagram" autocomplete="off" placeholder="@handle"></label>
         <label class="f"><span>Type</span>
-          <select name="tier"><option value="regular">Guest</option><option value="captain">Table captain (brings a group)</option><option value="vip">VIP</option></select></label>
+          <select name="tier"><option value="regular">Guest</option><option value="captain">Table captain (brings a group)</option><option value="vip">VIP</option><option value="creator">Creator / influencer</option></select></label>
         <label class="f"><span>Note (only the team sees it)</span><input name="notes" autocomplete="off" placeholder="e.g. loves wine, bringing partner"></label>
         <label class="f full" data-admin hidden><span>Message from (who reaches out, and so which wording they get)</span><select name="owner_id" class="ownerPick"></select></label>
         <label class="check full"><input type="checkbox" name="auto_email"> <span>They know me: OK to send automatic email follow-ups if they haven't booked (needs an email)</span></label>
@@ -195,12 +195,12 @@ details.panel[open]>summary::after{content:"–"}
 
   <section id="adminSec" hidden>
     <details class="panel">
-      <summary>Partners and their access codes</summary>
+      <summary>Partners, creators and their links</summary>
       <p class="hint" style="margin-top:8px">Each partner sees and messages only their own contacts. You see everyone's. Send each partner their link; it opens their list directly.</p>
       <form id="partnerForm" class="grid">
-        <label class="f"><span>Partner name</span><input name="name" required placeholder="e.g. SUSU"></label>
+        <label class="f"><span>Partner or creator name</span><input name="name" required placeholder="e.g. SUSU, or a creator's handle"></label>
         <label class="f"><span>Their email (for the 9 AM reminder)</span><input name="email" type="email"></label>
-        <div class="full"><button class="btn primary" type="submit">Add partner</button></div>
+        <div class="full"><button class="btn primary" type="submit">Add partner or creator</button></div>
       </form>
       <div id="partners"></div>
     </details>
@@ -276,6 +276,9 @@ details.panel[open]>summary::after{content:"–"}
       me = r.data; set(STORE, key);
       $("gate").hidden = true; $("app").hidden = false; $("myLink").hidden = false;
       $("hello").textContent = me.role === "admin" ? "Everyone's list" : "Ciao " + me.name;
+      if (me.role !== "admin") {
+        $("subline").textContent = "Your booking link: " + me.my_link + " · " + me.my_guests + " guests have booked through it so far. Put it in your stories and bio; every booking through it is credited to you.";
+      }
       ["adminSec", "autoSec", "smsSec", "seatSec"].forEach(id => { $(id).hidden = me.role !== "admin"; });
       $("tplTitle").textContent = me.role === "admin" ? "Message wording (yours and each partner's)" : "Your message wording";
       banners();
@@ -394,6 +397,7 @@ details.panel[open]>summary::after{content:"–"}
     const nm = el("div", "name", c.name);
     if (c.tier === "captain") nm.append(el("span", "badge cap", "Table captain"));
     if (c.tier === "vip") nm.append(el("span", "badge vip", "VIP"));
+    if (c.tier === "creator") nm.append(el("span", "badge vip", "Creator"));
     if (c.texts_on) nm.append(el("span", "badge", "Texts on"));
     left.append(nm);
     const meta = [c.phone, c.email, c.instagram && "@" + c.instagram].filter(Boolean).join(" · ");
@@ -513,15 +517,24 @@ details.panel[open]>summary::after{content:"–"}
     const box = $("partners");
     if (!r.data.partners.length) { box.replaceChildren(el("p", "hint", "No partners yet.")); return; }
     const t = el("table", "ptable");
-    const hr = el("tr"); ["Partner", "Contacts", "Their link (send it to them privately)", ""].forEach(h => hr.append(el("th", null, h)));
+    const hr = el("tr"); ["Partner / creator", "Booked via their link", "Links", ""].forEach(h => hr.append(el("th", null, h)));
     t.append(hr);
+    const mine = el("tr");
+    mine.append(el("td", null, "Gianni (you)"), el("td", null, r.data.gianni.guests + " guests"));
+    const mtd = el("td"); mtd.append(el("div", "code", r.data.gianni.public_link)); mine.append(mtd, el("td"));
+    t.append(mine);
     r.data.partners.forEach(p => {
       const tr = el("tr");
       const link = location.origin + "/team/" + p.code;
-      tr.append(el("td", null, p.name + (p.email ? " (" + p.email + ")" : "")), el("td", null, String(p.contacts)));
-      const td = el("td"); td.append(el("div", "code", link));
-      const cp = el("button", "btn small", "Copy link"); cp.type = "button"; cp.style.marginTop = "6px";
-      cp.addEventListener("click", () => { navigator.clipboard.writeText(link).then(() => toast("Link copied")); });
+      tr.append(el("td", null, p.name + (p.email ? " (" + p.email + ")" : "") + " · " + p.contacts + " on their list"),
+        el("td", null, p.guests + " guests" + (p.bookings ? " (" + p.bookings + (p.bookings === 1 ? " booking)" : " bookings)") : "")));
+      const td = el("td");
+      td.append(el("div", "hint", "Public booking link (for their stories and bio):"), el("div", "code", p.public_link));
+      const cpp = el("button", "btn small", "Copy booking link"); cpp.type = "button"; cpp.style.margin = "6px 6px 10px 0";
+      cpp.addEventListener("click", () => { navigator.clipboard.writeText(p.public_link).then(() => toast("Booking link copied")); });
+      td.append(cpp, el("div", "hint", "Private team-list link (send privately):"), el("div", "code", link));
+      const cp = el("button", "btn small", "Copy team link"); cp.type = "button"; cp.style.marginTop = "6px";
+      cp.addEventListener("click", () => { navigator.clipboard.writeText(link).then(() => toast("Team link copied")); });
       td.append(cp); tr.append(td);
       const em = el("button", "btn small", p.email ? "Change email" : "Add email"); em.type = "button"; em.style.marginBottom = "6px";
       em.addEventListener("click", async () => {
@@ -544,7 +557,8 @@ details.panel[open]>summary::after{content:"–"}
 
   const STAGE_LABELS = {
     invite: "First message", captain: "First message to a table captain",
-    follow_up: "Follow-up (2 days later, if not booked)", last_call: "Last call (from Friday Dec 4)"
+    follow_up: "Follow-up (2 days later, if not booked)", last_call: "Last call (from Friday Dec 4)",
+    creator: "First message to a creator / influencer (Instagram DM)", creator_follow_up: "Follow-up to a creator"
   };
   const EMAIL_LABELS = { email_subject: "Automatic email: subject", email_follow_up: "Automatic email: follow-up", email_last_call: "Automatic email: last call" };
   let tplSender = "gianni";
