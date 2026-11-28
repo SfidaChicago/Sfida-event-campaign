@@ -52,7 +52,8 @@ CACHE_SECONDS = 10
 DEPOSIT_CENTS = env_int("DEPOSIT_CENTS", 4000)  # per guest
 POLICY_TEXT = os.environ.get(
     "POLICY_TEXT",
-    "The deposit is $40 per guest, non-refundable, and comes off your bill on the night. "
+    "The deposit is $40 per guest and comes off your bill on the night. It isn't refundable, "
+    "but your seats are transferable: if you can't make it, send someone in your place. "
     "The rest of your menu total, plus gratuity, is paid after the meal.",
 )
 

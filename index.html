@@ -10,7 +10,7 @@
 <title>Sfida December Dinner</title>
 <meta name="description" content="Chef Gianni Secchi trained under his brother Stefano Secchi at Rezdôra, the Michelin-starred New York restaurant. Sardinian by family, he moved to Chicago to cook the regional Italian food the city is missing. Sunday, December 6 at SUSU in the West Loop: seven courses from Sardinia and Emilia-Romagna, for one night only.">
 <meta property="og:title" content="The Italian dinner Chicago hasn't had yet · Sunday, December 6">
-<meta property="og:description" content="Seven courses from Sardinia and Emilia-Romagna by Chef Gianni Secchi, trained at Michelin-starred Rezdôra NYC. One night at SUSU, West Loop, two seatings. $120, or $170 with wine pairing.">
+<meta property="og:description" content="Chef Gianni Secchi, trained at Michelin-starred Rezdôra NYC, cooks seven courses from Sardinia for one night at SUSU in the West Loop, the former Grace space seen in The Bear. Sunday, Dec 6 · 100 seats · $120, or $170 with wine pairing.">
 <meta property="og:image" content="https://sfidachicago.github.io/Sfida-event-campaign/assets/og-image.jpg">
 <meta property="og:url" content="https://sfidachicago.github.io/Sfida-event-campaign/">
 <meta name="twitter:card" content="summary_large_image">
@@ -197,6 +197,10 @@ legend .n{font-style:italic;color:var(--wine);margin-right:12px}
 .confirmed{border:2px solid var(--wine);background:var(--bg);padding:clamp(24px,4vw,40px);border-radius:2px}
 .confirmed h3{font-size:clamp(32px,4vw,44px);color:var(--wine);margin-bottom:14px}
 .confirmed p{margin:0 0 10px;font-size:19px}
+.conf-actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 14px}
+.conf-actions .btn{font-size:17px}
+.share-row{margin-top:18px}
+.close .share-btn{background:none;border:1px solid currentColor;color:inherit}
 /* faq */
 .faq-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,80px)}
 details{border-top:1px solid var(--line);padding:18px 0}
@@ -452,7 +456,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
         <button class="btn" id="payBtn" type="button" disabled>Pay $80 deposit</button>
         <a class="btn" id="otBtn" href="https://www.opentable.com/booking/experiences-availability?rid=1359181&amp;restref=1359181&amp;experienceId=860359&amp;utm_source=sfida_landing&amp;utm_medium=referral&amp;utm_campaign=dec6_dinner" rel="noopener" hidden>Reserve on OpenTable</a>
         <p class="msg" id="bookMsg" role="status"></p>
-        <p class="fine" id="policy">Secure payment by Stripe. The deposit is $40 per guest and is non-refundable.</p>
+        <p class="fine" id="policy">Secure payment by Stripe. The deposit is $40 per guest. It isn't refundable, but your seats are transferable: can't make it, send a friend.</p>
       </aside>
     </div>
 
@@ -469,6 +473,11 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       <p id="confText"></p>
       <p id="confEmail"></p>
       <p>See you on Sunday, December 6 at SUSU, 652 W. Randolph St., Chicago.</p>
+      <div class="conf-actions">
+        <a class="btn" id="calBtn" href="#" download="sfida-dinner.ics">Add to calendar</a>
+        <button class="btn ghost" type="button" data-share="I just booked Chef Gianni Secchi's Sardinian dinner at SUSU on Sunday, Dec 6. 100 seats, one night. Come with me?">Tell a friend</button>
+      </div>
+      <p class="fine">Plans change? Your seats are transferable. Message @giannisecchi1 with the new name.</p>
     </div>
 
     <div class="night">
@@ -488,7 +497,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       <details><summary>What do I pay, and when?</summary><p>A $40 deposit per guest when you book, and it comes off your bill. After the meal you pay the rest of your menu total plus gratuity. For example, two guests with the wine pairing: 2 × $170 = $340, minus your $80 deposit, is $260 plus gratuity.</p></details>
       <details><summary>Can I book for someone else, or as a gift?</summary><p>Yes. Pay the deposit and put their name on the reservation in the booking form. A seat at Gianni's first Chicago dinner makes a good December gift.</p></details>
       <details><summary>We're a group of more than 12.</summary><p>Book up to 12 guests in one booking, or message <a href="https://www.instagram.com/giannisecchi1/" rel="noopener">@giannisecchi1</a> on Instagram and we'll work out the best way to seat your group.</p></details>
-      <details><summary>Is the deposit refundable?</summary><p>No. The kitchen buys for every confirmed guest, so the $40-per-guest deposit is non-refundable.</p></details>
+      <details><summary>What if I can't make it?</summary><p>Send someone in your place. Your seats are transferable: message <a href="https://www.instagram.com/giannisecchi1/" rel="noopener">@giannisecchi1</a> on Instagram with the new name before the dinner and your deposit goes with them. The deposit itself isn't refundable, because the kitchen buys for every confirmed guest.</p></details>
       <details><summary>Is payment secure?</summary><p>Yes. Payment is handled by Stripe, and your card details never touch our site. You'll get a receipt for your deposit by email straight away.</p></details>
       <details><summary>I already booked on OpenTable. Do I need to do anything?</summary><p>No. Your OpenTable reservation stands, and nothing changes.</p></details>
       <details><summary>Why choose my menu when I book?</summary><p>This is a one-night menu and the kitchen buys for every guest. Knowing who's having the wine pairing means nothing is wasted and nothing runs out.</p></details>
@@ -505,6 +514,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   <small>5:00 or 7:30 PM · $120, or $170 with wine pairing · $40 deposit per guest holds your seats</small>
   <p class="avail" data-avail hidden></p>
   <p class="deadline" data-deadline hidden></p>
+  <div class="share-row"><button class="btn share-btn" type="button" data-share="Sunday, Dec 6: Chef Gianni Secchi (trained at Rezdôra NYC) is cooking seven Sardinian courses at SUSU, one night only. Want to go?">Send this to who you'd bring</button></div>
 </section>
 
 <section class="band">
@@ -763,6 +773,15 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
         $("confEmail").textContent = data.email ? "Your deposit receipt is on its way to " + data.email + "." : "Your deposit receipt is on its way by email.";
         $("book").hidden = true;
         $("confirmed").hidden = false;
+        const start = data.seating && data.seating.startsWith("7") ? "20261207T013000Z" : "20261206T230000Z";
+        const end = data.seating && data.seating.startsWith("7") ? "20261207T043000Z" : "20261207T020000Z";
+        const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Osteria Sfida//Dec 6//EN", "BEGIN:VEVENT", "UID:" + id + "@sfida",
+          "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", "DTSTART:" + start, "DTEND:" + end,
+          "SUMMARY:Osteria Sfida dinner (" + plural(data.guests, "guest") + ")",
+          "LOCATION:SUSU\\, 652 W. Randolph St.\\, Chicago\\, IL 60661",
+          "DESCRIPTION:Chef Gianni Secchi's Sardinian tasting dinner. " + (data.seating || "") + " seating. Balance after the meal.",
+          "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+        $("calBtn").href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
         let seen = false;
         try { seen = sessionStorage.getItem("sfida-tx-" + id) === "1"; sessionStorage.setItem("sfida-tx-" + id, "1"); } catch (e) {}
         if (!seen) track("purchase", { transaction_id: id, currency: "USD", value: Number(data.deposit), seating: data.seating,
@@ -776,6 +795,18 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     msg("Your payment wasn't completed, so no seats were booked. You can try again below.");
     return false;
   }
+
+  // share buttons: native share sheet on phones, copy the link elsewhere
+  const SHARE_URL = "https://tinyurl.com/OsteriaSfida";
+  document.querySelectorAll("[data-share]").forEach(b => b.addEventListener("click", async () => {
+    const text = b.dataset.share;
+    track("share_click", { location: (b.closest("section,.confirmed") || {}).id || "page" });
+    try {
+      if (navigator.share) { await navigator.share({ title: "Osteria Sfida · Sunday, Dec 6", text, url: SHARE_URL }); return; }
+      await navigator.clipboard.writeText(text + " " + SHARE_URL);
+      const t = b.textContent; b.textContent = "Link copied"; setTimeout(() => { b.textContent = t; }, 1600);
+    } catch (e) {}
+  }));
 
   // hide the phone's sticky Reserve bar while the booking section is on screen
   const bar = document.querySelector(".bar");
