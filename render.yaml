@@ -9,6 +9,10 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn -w 1 --threads 8 -b 0.0.0.0:$PORT app:app   # keep ONE worker: the seat lock is in-process
     healthCheckPath: /healthz
+    disk:                    # keeps the team outreach list (SQLite) across deploys
+      name: outreach-data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.7"
@@ -22,3 +26,5 @@ services:
         value: "0"           # seats at 5:00 PM already booked on OpenTable
       - key: TAKEN_1930
         value: "0"           # seats at 7:30 PM already booked on OpenTable
+      - key: OUTREACH_DB
+        value: /var/data/outreach.db

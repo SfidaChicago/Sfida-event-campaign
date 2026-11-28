@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Sfida Outreach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Team outreach list: same ivory / ink / wine palette as the guest list. Phone first: partners text from here. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f1e7,#15110e);--card:light-dark(#fbf8f1,#1d1814);--ink:light-dark(#1a1714,#efe6d8);
+  --muted:light-dark(#5e554c,#b5a999);--line:light-dark(#d9cfbf,#3a322b);--soft:light-dark(#efe7da,#241e19);
+  --wine:light-dark(#7a1f2b,#d16a7b);--wine-ink:light-dark(#fff7f0,#1a0d0f);
+  --ok:light-dark(#1f6b3a,#7fd19b);--ok-bg:light-dark(#e3f1e6,#1d2e22);
+  --note:light-dark(#f6dd8c,#5c4a12);--note-ink:light-dark(#3d2f05,#f8ecc4);--bad:light-dark(#a1261b,#f08a7e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Bodoni Moda",Didot,serif;font-weight:500;letter-spacing:-.02em;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding-inline:max(4vw,16px)}
+.btn{color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer;text-decoration:none;font-weight:500;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--wine);color:var(--wine-ink)!important;border-color:var(--wine)}
+.btn.small{min-height:34px;padding:0 10px;font-size:13px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+input,select,textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 11px;min-height:40px;width:100%}
+textarea{min-height:110px;resize:vertical}
+label.f{display:block;font-size:13px;color:var(--muted)}
+label.f>span{display:block;margin-bottom:4px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.check input{width:auto;min-height:0;margin-top:3px}
+
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-block:18px}
+.eyebrow{font:600 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--wine);margin:0 0 8px}
+h1{font-size:clamp(26px,4vw,36px)}
+.sub{color:var(--muted);margin:4px 0 0;font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+main{padding-block:20px 80px}
+section{margin-bottom:26px}
+h2{font-size:22px;margin-bottom:10px}
+.hint{color:var(--muted);font-size:13px;margin:0}
+.banner{padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:14px;background:var(--note);color:var(--note-ink)}
+.banner.bad{background:color-mix(in srgb,var(--bad) 16%,var(--card));color:var(--ink);border:1px solid var(--bad)}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi span{display:block;color:var(--muted);font-size:12px}
+.kpi b{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:620px){.kpis{grid-template-columns:repeat(2,1fr)}}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+details.panel>summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.panel>summary::after{content:"+";font-size:20px;color:var(--muted)}
+details.panel[open]>summary::after{content:"–"}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.grid .full{grid-column:1/-1}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+.msg{font-size:14px;margin:8px 0 0}
+.msg.err{color:var(--bad)}
+.msg.ok{color:var(--ok)}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 10px}
+.tabs{display:inline-flex;background:var(--soft);border-radius:8px;padding:3px;flex-wrap:wrap}
+.tab{border:0;background:none;padding:7px 12px;border-radius:6px;cursor:pointer;font-weight:500;font-size:14px;color:var(--muted)}
+.tab[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.tab .c{opacity:.7;margin-left:3px;font-variant-numeric:tabular-nums}
+.tools input,.tools select{width:auto;flex:1 1 180px;max-width:280px}
+
+.list{display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card.booked{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.row1{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.name{font-weight:600;font-size:16px}
+.meta{color:var(--muted);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:2px;background:var(--soft);color:var(--muted)}
+.badge.cap{background:var(--note);color:var(--note-ink)}
+.badge.vip{background:color-mix(in srgb,var(--wine) 18%,transparent);color:var(--wine)}
+.state{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.state.booked{background:var(--ok-bg);color:var(--ok)}
+.state.due{background:color-mix(in srgb,var(--wine) 16%,transparent);color:var(--wine)}
+.state.later{background:var(--soft);color:var(--muted)}
+.state.out{background:var(--soft);color:var(--muted);text-decoration:line-through}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.preview{margin-top:10px;font-size:13px;color:var(--muted);background:var(--soft);border-radius:8px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ctl label{font-size:12px;color:var(--muted)}
+.more{margin-top:10px;font-size:13px}
+.more summary{cursor:pointer;color:var(--muted)}
+.more .grid{margin-top:8px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:22px;color:var(--muted);text-align:center}
+.ptable{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.ptable td,.ptable th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ptable th{font-size:12px;color:var(--muted);font-weight:500}
+.code{font:12px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+
+.gate{max-width:420px;margin:12vh auto;padding:28px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.gate h1{margin-bottom:8px}
+.gate p{color:var(--muted);margin:0 0 16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:9;box-shadow:0 6px 24px rgb(0 0 0/.25)}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate" hidden>
+  <p class="eyebrow">Osteria Sfida · team</p>
+  <h1>Outreach list</h1>
+  <p>Enter your access code. Gianni sends each partner their own.</p>
+  <form id="gateForm">
+    <label class="f"><span>Access code</span><input id="keyIn" type="password" autocomplete="current-password" required></label>
+    <p class="msg err" id="gateErr" hidden>That code didn't work. Check it and try again.</p>
+    <button class="btn primary" type="submit" style="margin-top:12px">Open the list</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+<header>
+  <div class="wrap top">
+    <div>
+      <p class="eyebrow">Osteria Sfida · Dec 6 · Outreach</p>
+      <h1 id="hello">Your list</h1>
+      <p class="sub" id="subline">Add the people you'll invite. Anyone who books drops off the list by themselves.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="refresh" type="button">Refresh</button>
+      <button class="btn" id="logout" type="button">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="banners"></div>
+
+  <section class="kpis" id="kpis" aria-label="Totals"></section>
+
+  <section>
+    <details class="panel" id="addPanel">
+      <summary>Add people</summary>
+      <form id="addForm" class="grid">
+        <label class="f"><span>Name</span><input name="name" required autocomplete="off"></label>
+        <label class="f"><span>Phone</span><input name="phone" type="tel" autocomplete="off" placeholder="(312) 555-0100"></label>
+        <label class="f"><span>Email</span><input name="email" type="email" autocomplete="off"></label>
+        <label class="f"><span>Instagram</span><input name="instagram" autocomplete="off" placeholder="@handle"></label>
+        <label class="f"><span>Type</span>
+          <select name="tier"><option value="regular">Guest</option><option value="captain">Table captain (brings a group)</option><option value="vip">VIP</option></select></label>
+        <label class="f"><span>Note (only the team sees it)</span><input name="notes" autocomplete="off" placeholder="e.g. loves wine, bringing partner"></label>
+        <label class="check full"><input type="checkbox" name="auto_email"> <span>They know me: OK to send automatic email follow-ups if they haven't booked (needs an email)</span></label>
+        <div class="full"><button class="btn primary" type="submit">Add to list</button> <p class="msg" id="addMsg" role="status"></p></div>
+      </form>
+      <details class="more" style="margin-top:14px">
+        <summary>Paste a whole list instead</summary>
+        <p class="hint" style="margin:8px 0">One person per line: name, then phone and/or email and/or @instagram, separated by commas. Duplicates are skipped.</p>
+        <textarea id="bulkText" placeholder="Maria Rossi, 312-555-0100, maria@example.com&#10;Tom Becker, @tombecker"></textarea>
+        <label class="check" style="margin-top:8px"><input type="checkbox" id="bulkAuto"> <span>OK to send these people automatic email follow-ups</span></label>
+        <button class="btn" id="bulkBtn" type="button" style="margin-top:8px">Add these people</button>
+        <p class="msg" id="bulkMsg" role="status"></p>
+      </details>
+    </details>
+  </section>
+
+  <section>
+    <div class="tools">
+      <div class="tabs" role="group" aria-label="Show">
+        <button class="tab" type="button" data-v="due" aria-pressed="true">Message today<span class="c" id="c-due"></span></button>
+        <button class="tab" type="button" data-v="all" aria-pressed="false">Everyone<span class="c" id="c-all"></span></button>
+        <button class="tab" type="button" data-v="booked" aria-pressed="false">Booked<span class="c" id="c-booked"></span></button>
+        <button class="tab" type="button" data-v="later" aria-pressed="false">Later / no<span class="c" id="c-later"></span></button>
+      </div>
+      <select id="ownerF" hidden aria-label="Whose contacts"></select>
+      <input id="q" type="search" placeholder="Search names" aria-label="Search">
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="adminSec" hidden>
+    <details class="panel">
+      <summary>Partners and their access codes</summary>
+      <p class="hint" style="margin-top:8px">Each partner sees and messages only their own contacts. You see everyone's. Send each partner their link; it opens their list directly.</p>
+      <form id="partnerForm" class="grid">
+        <label class="f"><span>Partner name</span><input name="name" required placeholder="e.g. SUSU"></label>
+        <label class="f"><span>Their email (for the 9 AM reminder)</span><input name="email" type="email"></label>
+        <div class="full"><button class="btn primary" type="submit">Add partner</button></div>
+      </form>
+      <div id="partners"></div>
+    </details>
+  </section>
+
+  <section id="autoSec" hidden>
+    <details class="panel">
+      <summary>Automatic emails and reminders</summary>
+      <div id="autoBody"></div>
+    </details>
+  </section>
+
+  <section id="tplSec" hidden>
+    <details class="panel">
+      <summary>Message wording</summary>
+      <p class="hint" style="margin-top:8px">{first} becomes the person's first name, {link} the booking link (tracked per partner). Texts and WhatsApp messages are sent by each partner from their own phone; emails go from Gianni's address.</p>
+      <form id="tplForm"></form>
+    </details>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const STORE = "sfida-team-key";
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+  const toast = t => { const x = $("toast"); x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { x.hidden = true; }, 2200); };
+  const digits = p => { const d = (p || "").replace(/\D/g, ""); return d.length === 10 ? "1" + d : d; };
+  const fmtDay = iso => iso ? new Date(iso + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "";
+
+  let key = null;
+  const m = location.hash.match(/(?:^#|&)(?:code|key)=([^&]*)/);
+  if (m) { try { key = decodeURIComponent(m[1]).trim(); } catch (e) { key = m[1]; } history.replaceState(null, "", location.pathname); }
+  key = key || get(STORE);
+
+  let me = null, contacts = [], partners = [], view = "due", ownerFilter = "";
+
+  async function api(path, opts = {}) {
+    const r = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", "X-Team-Key": key || "", ...(opts.headers || {}) }, cache: "no-store" });
+    let data = {}; try { data = await r.json(); } catch (e) {}
+    if (r.status === 401) { set(STORE, null); key = null; showGate(true); throw new Error("unauthorized"); }
+    return { ok: r.ok, status: r.status, data };
+  }
+
+  function showGate(failed) { $("app").hidden = true; $("gate").hidden = false; $("gateErr").hidden = !failed; $("keyIn").value = ""; $("keyIn").focus(); }
+  $("gateForm").addEventListener("submit", e => { e.preventDefault(); key = $("keyIn").value.trim(); start(); });
+  $("logout").addEventListener("click", () => { set(STORE, null); key = null; showGate(false); });
+
+  async function start() {
+    if (!key) return showGate(false);
+    try {
+      const r = await api("/api/team/me");
+      if (!r.ok) return;
+      me = r.data; set(STORE, key);
+      $("gate").hidden = true; $("app").hidden = false;
+      $("hello").textContent = me.role === "admin" ? "Everyone's list" : "Ciao " + me.name;
+      ["adminSec", "autoSec", "tplSec"].forEach(id => { $(id).hidden = me.role !== "admin"; });
+      banners();
+      await load();
+      if (me.role === "admin") { loadPartners(); loadTemplates(); renderAuto(); }
+    } catch (e) {}
+  }
+
+  function banners() {
+    const b = $("banners"); b.replaceChildren();
+    if (!me.storage_persistent) b.append(el("p", "banner bad", "Storage isn't on a persistent disk yet: contacts would be lost on the next deploy. Add the disk in Render (see the setup notes) before adding people."));
+  }
+
+  async function load(fresh) {
+    $("refresh").disabled = true;
+    try {
+      const r = await api("/api/team/contacts" + (fresh ? "?fresh=1" : ""));
+      contacts = r.data.contacts || [];
+      if (me.role === "admin") {
+        partners = r.data.partners || [];
+        const sel = $("ownerF"); sel.hidden = false;
+        const cur = sel.value;
+        sel.replaceChildren(new Option("Everyone's contacts", ""), ...partners.map(p => new Option(p.name, String(p.id))));
+        sel.value = cur;
+      }
+      renderAll();
+    } catch (e) {} finally { $("refresh").disabled = false; }
+  }
+  $("refresh").addEventListener("click", () => load(true));
+
+  function kpi(label, value) { const d = el("div", "kpi"); d.append(el("span", null, label), el("b", null, String(value))); return d; }
+
+  function scope() { return contacts.filter(c => !ownerFilter || String(c.owner_id) === ownerFilter); }
+
+  function renderAll() {
+    const cs = scope();
+    const booked = cs.filter(c => c.booked === "booked");
+    const due = cs.filter(c => c.due);
+    $("kpis").replaceChildren(
+      kpi("On the list", cs.length),
+      kpi("Messaged", cs.filter(c => c.touches > 0 || c.status !== "new").length),
+      kpi("Booked", booked.length + (booked.length ? " · " + booked.reduce((a, c) => a + (c.booking && c.booking.guests || 0), 0) + " seats" : "")),
+      kpi("Message today", due.length));
+    $("c-due").textContent = due.length;
+    $("c-all").textContent = cs.length;
+    $("c-booked").textContent = booked.length;
+    $("c-later").textContent = cs.filter(c => !c.booked && !c.due).length;
+    renderList();
+  }
+
+  function renderList() {
+    const q = $("q").value.trim().toLowerCase();
+    let cs = scope().filter(c => !q || (c.name + " " + c.notes + " " + c.owner).toLowerCase().includes(q));
+    cs = cs.filter(c => view === "all" ? true : view === "due" ? c.due : view === "booked" ? c.booked === "booked" : (!c.booked && !c.due));
+    if (view === "due") cs.sort((a, b) => (a.status === "new") - (b.status === "new") || (a.tier === "captain" ? -1 : 0) - (b.tier === "captain" ? -1 : 0));
+    const list = $("list");
+    if (!cs.length) {
+      const msg = !contacts.length ? "No one on your list yet. Tap \"Add people\" above to start."
+        : view === "due" ? "Nobody to message today. Nice work." : "No one here.";
+      list.replaceChildren(el("div", "empty", msg));
+      return;
+    }
+    list.replaceChildren(...cs.map(card));
+  }
+
+  function stateChip(c) {
+    if (c.booked === "booked") return el("span", "state booked", "Booked" + (c.booking ? " · " + c.booking.guests + " at " + c.booking.seating : ""));
+    if (c.opted_out) return el("span", "state out", "Unsubscribed");
+    if (c.status === "declined") return el("span", "state later", "Can't make it");
+    if (c.due) return el("span", "state due", c.status === "new" ? "First message" : "Follow up today");
+    return el("span", "state later", c.next_follow_up ? "Next: " + fmtDay(c.next_follow_up) : "Waiting");
+  }
+
+  async function touch(c, channel) {
+    try {
+      const r = await api("/api/team/contacts/" + c.id + "/touch", { method: "POST", body: JSON.stringify({ channel }) });
+      if (r.ok) { c.status = r.data.status; c.touches++; c.next_follow_up = r.data.next_follow_up; c.due = false; setTimeout(renderAll, 400); }
+    } catch (e) {}
+  }
+
+  function card(c) {
+    const d = el("article", "card" + (c.booked === "booked" ? " booked" : ""));
+    const r1 = el("div", "row1");
+    const left = el("div");
+    const nm = el("div", "name", c.name);
+    if (c.tier === "captain") nm.append(el("span", "badge cap", "Table captain"));
+    if (c.tier === "vip") nm.append(el("span", "badge vip", "VIP"));
+    left.append(nm);
+    const meta = [c.phone, c.email, c.instagram && "@" + c.instagram].filter(Boolean).join(" · ");
+    left.append(el("div", "meta", (me.role === "admin" ? "Added by " + c.owner + (meta ? " · " : "") : "") + meta));
+    if (c.notes) left.append(el("div", "meta", "Note: " + c.notes));
+    if (c.booked === "possible") left.append(el("div", "meta", "A booking came in under this name, probably them. If so, add the email they booked with and they'll show as Booked."));
+    r1.append(left, stateChip(c));
+    d.append(r1);
+
+    if (c.booked !== "booked" && !c.opted_out && c.status !== "declined") {
+      const msg = c.message;
+      const qk = el("div", "quick");
+      if (c.phone) {
+        const a = el("a", "btn primary small", "Text"); a.href = "sms:" + c.phone.replace(/[^\d+]/g, "") + "?&body=" + encodeURIComponent(msg);
+        a.addEventListener("click", () => touch(c, "text")); qk.append(a);
+        const w = el("a", "btn small", "WhatsApp"); w.href = "https://wa.me/" + digits(c.phone) + "?text=" + encodeURIComponent(msg); w.target = "_blank"; w.rel = "noopener";
+        w.addEventListener("click", () => touch(c, "whatsapp")); qk.append(w);
+      }
+      if (c.email) {
+        const e = el("a", "btn small", "Email");
+        e.href = "mailto:" + c.email + "?subject=" + encodeURIComponent(c.email_subject) + "&body=" + encodeURIComponent(msg);
+        e.addEventListener("click", () => touch(c, "email")); qk.append(e);
+      }
+      if (c.instagram) {
+        const i = el("a", "btn small", "Instagram DM"); i.href = "https://ig.me/m/" + c.instagram; i.target = "_blank"; i.rel = "noopener";
+        i.addEventListener("click", () => { try { navigator.clipboard.writeText(msg); toast("Message copied: paste it in the DM"); } catch (e) {} touch(c, "instagram"); });
+        qk.append(i);
+      }
+      const done = el("button", "btn small", "Mark messaged"); done.type = "button";
+      done.addEventListener("click", () => { touch(c, "other"); toast("Next follow-up in 2 days"); });
+      qk.append(done);
+      d.append(qk);
+      d.append(el("div", "preview", msg));
+    }
+
+    const more = el("details", "more");
+    more.append(el("summary", null, "Status, follow-up date and details"));
+    const ctl = el("div", "ctl");
+    const st = el("select"); st.setAttribute("aria-label", "Status");
+    [["new", "Not messaged yet"], ["contacted", "Messaged"], ["maybe", "Maybe"], ["yes", "Said yes (not booked yet)"], ["declined", "Can't make it"]].forEach(([v, t]) => st.append(new Option(t, v)));
+    st.value = c.status;
+    st.addEventListener("change", async () => { await api("/api/team/contacts/" + c.id, { method: "PATCH", body: JSON.stringify({ status: st.value }) }); toast("Saved"); load(); });
+    const dt = el("input"); dt.type = "date"; dt.value = c.next_follow_up || ""; dt.setAttribute("aria-label", "Next follow-up");
+    dt.addEventListener("change", async () => { await api("/api/team/contacts/" + c.id, { method: "PATCH", body: JSON.stringify({ next_follow_up: dt.value }) }); toast("Follow-up set"); load(); });
+    const l1 = el("label"); l1.append("Status", st); const l2 = el("label"); l2.append("Next follow-up", dt);
+    ctl.append(l1, l2);
+    more.append(ctl);
+    const ae = el("label", "check"); ae.style.marginTop = "10px";
+    const cb = el("input"); cb.type = "checkbox"; cb.checked = c.auto_email; cb.disabled = !c.email || c.opted_out;
+    cb.addEventListener("change", async () => { await api("/api/team/contacts/" + c.id, { method: "PATCH", body: JSON.stringify({ auto_email: cb.checked }) }); toast("Saved"); });
+    ae.append(cb, el("span", null, c.email ? "Automatic email follow-ups (" + c.auto_sent + " sent)" : "Automatic email follow-ups (add an email first)"));
+    more.append(ae);
+    const g = el("div", "grid");
+    [["name", "Name"], ["phone", "Phone"], ["email", "Email"], ["instagram", "Instagram"], ["notes", "Note"]].forEach(([k, t]) => {
+      const lb = el("label", "f" + (k === "notes" ? " full" : "")); const s = el("span", null, t); const i = el("input"); i.value = c[k] || "";
+      i.addEventListener("change", async () => { const r = await api("/api/team/contacts/" + c.id, { method: "PATCH", body: JSON.stringify({ [k]: i.value }) }); toast(r.ok ? "Saved" : "Couldn't save"); load(); });
+      lb.append(s, i); g.append(lb);
+    });
+    more.append(g);
+    const del = el("button", "btn small", "Remove from list"); del.type = "button"; del.style.marginTop = "10px";
+    del.addEventListener("click", async () => { if (!confirm("Remove " + c.name + " from the list?")) return; await api("/api/team/contacts/" + c.id, { method: "DELETE" }); load(); });
+    more.append(del);
+    d.append(more);
+    return d;
+  }
+
+  document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+    view = t.dataset.v; document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-pressed", x === t)); renderList();
+  }));
+  $("q").addEventListener("input", renderList);
+  $("ownerF").addEventListener("change", e => { ownerFilter = e.target.value; renderAll(); });
+
+  $("addForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = new FormData(e.target), body = Object.fromEntries(f.entries()); body.auto_email = f.get("auto_email") === "on";
+    const send = async force => api("/api/team/contacts", { method: "POST", body: JSON.stringify({ ...body, force }) });
+    let r = await send(false);
+    if (r.status === 409 && r.data.duplicate && confirm(r.data.error + " Add them anyway?")) r = await send(true);
+    const msg = $("addMsg");
+    if (r.ok) { msg.className = "msg ok"; msg.textContent = body.name + " added."; e.target.reset(); e.target.name.focus(); load(); }
+    else if (r.status !== 409) { msg.className = "msg err"; msg.textContent = r.data.error || "Couldn't add."; }
+    else { msg.className = "msg"; msg.textContent = ""; }
+  });
+  $("bulkBtn").addEventListener("click", async () => {
+    const r = await api("/api/team/contacts/bulk", { method: "POST", body: JSON.stringify({ text: $("bulkText").value, auto_email: $("bulkAuto").checked }) });
+    const msg = $("bulkMsg");
+    if (r.ok) { msg.className = "msg ok"; msg.textContent = r.data.added + " added." + (r.data.skipped.length ? " Skipped: " + r.data.skipped.join("; ") : ""); $("bulkText").value = ""; load(); }
+    else { msg.className = "msg err"; msg.textContent = r.data.error || "Couldn't add."; }
+  });
+
+  // ---- admin ----
+  async function loadPartners() {
+    const r = await api("/api/team/partners");
+    const box = $("partners");
+    if (!r.data.partners.length) { box.replaceChildren(el("p", "hint", "No partners yet.")); return; }
+    const t = el("table", "ptable");
+    const hr = el("tr"); ["Partner", "Contacts", "Their link (send it to them privately)", ""].forEach(h => hr.append(el("th", null, h)));
+    t.append(hr);
+    r.data.partners.forEach(p => {
+      const tr = el("tr");
+      const link = location.origin + "/team#code=" + p.code;
+      tr.append(el("td", null, p.name + (p.email ? " (" + p.email + ")" : "")), el("td", null, String(p.contacts)));
+      const td = el("td"); td.append(el("div", "code", link));
+      const cp = el("button", "btn small", "Copy link"); cp.type = "button"; cp.style.marginTop = "6px";
+      cp.addEventListener("click", () => { navigator.clipboard.writeText(link).then(() => toast("Link copied")); });
+      td.append(cp); tr.append(td);
+      const dl = el("button", "btn small", "Remove"); dl.type = "button";
+      dl.addEventListener("click", async () => { if (!confirm("Remove " + p.name + "? Their contacts move to your list.")) return; await api("/api/team/partners/" + p.id, { method: "DELETE" }); loadPartners(); load(); });
+      const tdd = el("td"); tdd.append(dl); tr.append(tdd);
+      t.append(tr);
+    });
+    box.replaceChildren(t);
+  }
+  $("partnerForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const body = Object.fromEntries(new FormData(e.target).entries());
+    const r = await api("/api/team/partners", { method: "POST", body: JSON.stringify(body) });
+    if (r.ok) { e.target.reset(); toast("Partner added: copy their link below"); loadPartners(); load(); }
+  });
+
+  const TPL_LABELS = {
+    invite_gianni: "First message from Gianni (text / WhatsApp)", invite_partner: "First message from a partner (text / WhatsApp)",
+    captain: "First message to a table captain", follow_up: "Follow-up (2 days after, if not booked)",
+    last_call: "Last call (from Friday Dec 4)", email_subject: "Email subject",
+    email_follow_up: "Automatic email: follow-up", email_last_call: "Automatic email: last call"
+  };
+  async function loadTemplates() {
+    const r = await api("/api/team/templates");
+    const f = $("tplForm"); f.replaceChildren();
+    Object.entries(TPL_LABELS).forEach(([k, label]) => {
+      const lb = el("label", "f"); lb.style.marginTop = "12px";
+      const s = el("span", null, label);
+      const ta = el(k === "email_subject" ? "input" : "textarea"); ta.name = k; ta.value = r.data.templates[k] || "";
+      lb.append(s, ta); f.append(lb);
+    });
+    const b = el("button", "btn primary", "Save wording"); b.type = "submit"; b.style.marginTop = "12px"; f.append(b);
+  }
+  $("tplForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const r = await api("/api/team/templates", { method: "PUT", body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
+    toast(r.ok ? "Saved" : "Couldn't save"); load();
+  });
+
+  function renderAuto() {
+    const b = $("autoBody"); b.replaceChildren();
+    b.append(el("p", "hint", "Every morning at 9 AM Chicago time: (1) each partner with an email, and you, get a reminder of who to message today; (2) if automatic emails are on, people who agreed to email follow-ups, were messaged at least 2 days ago and still haven't booked get one email (at most two each, the second becomes a last call from Friday). Everyone who books is skipped automatically. Every email has an unsubscribe link."));
+    if (!me.email_enabled) {
+      b.append(el("p", "banner", "Email isn't set up yet, so nothing is sent. Add SMTP_USER, SMTP_PASS and SMTP_FROM in Render (setup notes in campaign/team-outreach.md). The rest of the list works without it."));
+      return;
+    }
+    const lab = el("label", "check"); lab.style.marginTop = "12px";
+    const cb = el("input"); cb.type = "checkbox"; cb.checked = me.automation;
+    cb.addEventListener("change", async () => { const r = await api("/api/team/automation", { method: "PUT", body: JSON.stringify({ on: cb.checked }) }); me.automation = r.data.automation; toast(me.automation ? "Automatic emails on" : "Automatic emails off"); });
+    lab.append(cb, el("span", null, "Send automatic follow-up emails (reminders to the team are always sent)"));
+    b.append(lab);
+    const run = el("button", "btn", "Run today's emails now"); run.type = "button"; run.style.marginTop = "12px";
+    const out = el("p", "msg");
+    run.addEventListener("click", async () => {
+      if (!confirm("Send today's follow-up emails and team reminders now?")) return;
+      const r = await api("/api/team/run-now", { method: "POST" });
+      out.textContent = r.data.skipped ? r.data.skipped : r.data.followups + " follow-up emails and " + r.data.digests + " team reminders sent.";
+      load();
+    });
+    b.append(run, out);
+  }
+
+  setInterval(() => { if (!document.hidden && me) load(); }, 180000);
+  start();
+})();
+</script>
+</body>
+</html>

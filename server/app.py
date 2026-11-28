@@ -24,6 +24,8 @@ import stripe
 from flask import Flask, Response, jsonify, request, send_file
 from flask_cors import CORS
 
+import outreach
+
 
 def env_int(name, default):
     try:
@@ -366,6 +368,20 @@ def admin_bookings():
                    bookings=rows)
     resp.headers["Cache-Control"] = "no-store"
     return resp
+
+
+def _bookings_for_outreach():
+    out = []
+    for s in _event_sessions():
+        if s.get("status") != "complete":
+            continue
+        md, d = s.get("metadata") or {}, s.get("customer_details") or {}
+        out.append({"email": d.get("email"), "phone": d.get("phone"), "name": _field(s, "guestname") or d.get("name"),
+                    "guests": int(md.get("guests") or 0), "seating": md.get("seating_label")})
+    return out
+
+
+outreach.init(app, _bookings_for_outreach)
 
 
 if __name__ == "__main__":
