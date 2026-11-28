@@ -7,7 +7,8 @@
 - [x] Is the rest of the bill paid on the night?
 - [x] What the wine pairing includes (seven wines, one per course)
 - [x] Venue: SUSU, 652 W. Randolph St., Chicago, IL 60661 (one-night collaboration; added to the page)
-- [ ] Google Analytics: send Claude the GA4 Measurement ID (G-…) to switch tracking on; mark `purchase` as a key event in GA4
+- [x] Google Analytics on (G-BK6J44WYDW, account "Osteria Sfida")
+- [ ] In GA4, mark `purchase` as a key event after the first real booking
 - [ ] Photos of SUSU (room and kitchen) from the owners, with their OK to use them on the page and in ads
 - [x] Total seats, and whether to show how many are left
 - [ ] Can the OpenTable experience be prepaid at $120 / $170? (see opentable-listing.md, Option A)
