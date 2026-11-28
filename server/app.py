@@ -25,6 +25,7 @@ from flask import Flask, Response, jsonify, request, send_file
 from flask_cors import CORS
 
 import outreach
+import sms
 
 
 def env_int(name, default):
@@ -143,6 +144,8 @@ def config():
         mode="live" if stripe.api_key.startswith(("sk_live_", "rk_live_")) else "test",
         salesOpen=sales_open(),
         salesClose=SALES_CLOSE,
+        smsNumber=sms.pretty(os.environ.get("TWILIO_FROM", "")[-10:]) if sms.configured() else "",
+        smsKeyword=sms.KEYWORD,
         bookedLast24h=_cache["recent"],
         maxParty=MAX_PARTY,
         deposit=DEPOSIT_CENTS,
@@ -382,6 +385,7 @@ def _bookings_for_outreach():
 
 
 outreach.init(app, _bookings_for_outreach)
+sms.init(app)
 
 
 if __name__ == "__main__":

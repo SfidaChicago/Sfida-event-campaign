@@ -211,6 +211,18 @@ summary::after{content:"+";color:var(--wine);font-size:26px;line-height:1}
 details[open] summary::after{content:"–"}
 details p{margin:12px 0 0;color:var(--muted)}
 /* close */
+.remind{background:var(--card);border-top:1px solid var(--line)}
+.remind-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.remind h2{font-size:clamp(30px,4vw,44px)}
+.remind p{color:var(--muted);font-size:19px;margin:14px 0 0}
+.remind .kw{color:var(--ink);font-weight:600}
+.remind .fl{display:block;font-weight:600;margin-bottom:6px}
+.remind input[type=tel]{width:100%;min-height:52px;font:inherit;font-size:20px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:2px}
+.remind .consent{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4;color:var(--muted);margin:14px 0 16px}
+.remind .consent input{margin-top:4px;width:18px;height:18px;flex:none}
+.remind .fine{min-height:1.4em}
+.remind .btn{border:0;cursor:pointer}
+@media(max-width:860px){.remind-grid{grid-template-columns:1fr}}
 .close{background:var(--wine);color:var(--wine-ink);text-align:center}
 .close h2{font-size:clamp(36px,5vw,60px)}
 .close p{font-size:20px;margin:16px auto 30px;max-width:32em;opacity:.92}
@@ -507,6 +519,23 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   </div>
 </section>
 
+<section class="band remind" id="remind">
+  <div class="wrap remind-grid">
+    <div>
+      <h2>Not ready to book yet?</h2>
+      <p>Get a text before the seats run out: a reminder, then the last call. No more than 4 texts, and they stop the moment you book.</p>
+      <p class="kw" id="smsKeyword" hidden></p>
+    </div>
+    <form id="smsForm" novalidate>
+      <label class="fl" for="smsPhone">Mobile number</label>
+      <input id="smsPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(312) 555-0100" required>
+      <label class="consent"><input id="smsConsent" type="checkbox" required> <span>Yes, text me about Chef Gianni Secchi's Dec 6 dinner at SUSU: up to 4 messages. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent isn't a condition of purchase. <a href="privacy.html">Privacy</a> · <a href="sms-terms.html">Text terms</a></span></label>
+      <button class="btn" type="submit" id="smsBtn">Text me</button>
+      <p class="fine" id="smsMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
 <section class="band close">
   <h2>One night. 100 seats. Then this menu is gone.</h2>
   <p>Sunday, December 6, at SUSU in the West Loop. Chef Gianni's first dinner for Chicago, cooked the way he learned it at Rezdôra. 100 seats across two seatings.</p>
@@ -529,7 +558,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
 <footer>
   <span>Osteria Sfida at SUSU · 652 W. Randolph St., Chicago</span>
-  <span><a href="https://www.instagram.com/giannisecchi1/" rel="noopener">Instagram @giannisecchi1</a> · <a href="#booking">Reserve your seats</a></span>
+  <span><a href="https://www.instagram.com/giannisecchi1/" rel="noopener">Instagram @giannisecchi1</a> · <a href="#booking">Reserve your seats</a> · <a href="privacy.html">Privacy</a> · <a href="sms-terms.html">Text terms</a></span>
 </footer>
 
 <div class="bar"><span><b>Sun, Dec 6 · one night</b><br><span id="barSub">$40 per guest deposit</span></span><a class="btn" href="#booking">Reserve</a></div>
@@ -697,6 +726,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       if (data.deposit) DEPOSIT = data.deposit / 100;
       (data.seatings || []).forEach(x => { left[x.id] = x.remaining; });
       recent = data.bookedLast24h || 0;
+      if (data.smsNumber) { $("smsKeyword").textContent = "Or text " + (data.smsKeyword || "SFIDA") + " to " + data.smsNumber + "."; $("smsKeyword").hidden = false; }
       if (data.salesClose) closeAt = data.salesClose;
       state = data.salesOpen ? "live" : "closed";
       if (left[seat()] === 0) {
@@ -795,6 +825,24 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     msg("Your payment wasn't completed, so no seats were booked. You can try again below.");
     return false;
   }
+
+  // text reminders sign-up
+  $("smsForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const m = $("smsMsg"), d = $("smsPhone").value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+    if (d.length !== 10) { m.textContent = "Enter a 10-digit US mobile number."; return; }
+    if (!$("smsConsent").checked) { m.textContent = "Tick the box to agree to the texts."; return; }
+    if (!API) { m.textContent = "Text sign-up isn't available right now. Follow @giannisecchi1 instead."; return; }
+    $("smsBtn").disabled = true;
+    try {
+      const { ok, data } = await api("/api/sms/optin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: d, consent: true }) });
+      if (!ok) throw new Error(data.error || "Something went wrong. Please try again.");
+      m.textContent = "You're in. We'll text you before the seats run out. Reply STOP any time.";
+      $("smsPhone").value = ""; $("smsConsent").checked = false;
+      track("sms_optin");
+    } catch (err) { m.textContent = err.message; }
+    $("smsBtn").disabled = false;
+  });
 
   // share buttons: native share sheet on phones, copy the link elsewhere
   const SHARE_URL = "https://tinyurl.com/OsteriaSfida";

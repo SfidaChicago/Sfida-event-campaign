@@ -201,6 +201,13 @@ details.panel[open]>summary::after{content:"–"}
     </details>
   </section>
 
+  <section id="smsSec" hidden>
+    <details class="panel">
+      <summary>Text messages (automatic)</summary>
+      <div id="smsBody"></div>
+    </details>
+  </section>
+
   <section id="tplSec" hidden>
     <details class="panel">
       <summary>Message wording</summary>
@@ -256,10 +263,10 @@ details.panel[open]>summary::after{content:"–"}
       me = r.data; set(STORE, key);
       $("gate").hidden = true; $("app").hidden = false; $("myLink").hidden = false;
       $("hello").textContent = me.role === "admin" ? "Everyone's list" : "Ciao " + me.name;
-      ["adminSec", "autoSec", "tplSec"].forEach(id => { $(id).hidden = me.role !== "admin"; });
+      ["adminSec", "autoSec", "tplSec", "smsSec"].forEach(id => { $(id).hidden = me.role !== "admin"; });
       banners();
       await load();
-      if (me.role === "admin") { loadPartners(); loadTemplates(); renderAuto(); }
+      if (me.role === "admin") { loadPartners(); loadTemplates(); renderAuto(); loadSms(); }
     } catch (e) {}
   }
 
@@ -342,6 +349,7 @@ details.panel[open]>summary::after{content:"–"}
     const nm = el("div", "name", c.name);
     if (c.tier === "captain") nm.append(el("span", "badge cap", "Table captain"));
     if (c.tier === "vip") nm.append(el("span", "badge vip", "VIP"));
+    if (c.texts_on) nm.append(el("span", "badge", "Texts on"));
     left.append(nm);
     const meta = [c.phone, c.email, c.instagram && "@" + c.instagram].filter(Boolean).join(" · ");
     left.append(el("div", "meta", (me.role === "admin" ? "Added by " + c.owner + (meta ? " · " : "") : "") + meta));
@@ -505,6 +513,45 @@ details.panel[open]>summary::after{content:"–"}
       load();
     });
     b.append(run, out);
+  }
+
+  async function loadSms() {
+    const r = await api("/api/sms/status");
+    const b = $("smsBody"); b.replaceChildren();
+    const d = r.data;
+    b.append(el("p", "hint", "Texts go only to people who signed up on the page or texted " + d.keyword + " to the number, never to contacts typed in here (the law requires their written consent first). " + d.schedule));
+    const k = el("div", "kpis"); k.style.marginTop = "12px";
+    k.append(kpi("Signed up", d.active), kpi("Stopped", d.stopped), kpi("Texts sent", Object.values(d.sent).reduce((a, n) => a + n, 0)), kpi("Failed", d.errors));
+    b.append(k);
+    if (!d.configured) {
+      b.append(el("p", "banner", "Texting isn't connected yet. Sign-ups are being saved and will get their confirmation once it is. Steps: campaign/sms-setup.md (Twilio number, approval, then three settings in Render)."));
+    } else {
+      b.append(el("p", "hint", "Sending from " + d.number + ". Text-to-join keyword: " + d.keyword + "."));
+      const lab = el("label", "check"); lab.style.marginTop = "12px";
+      const cb = el("input"); cb.type = "checkbox"; cb.checked = d.automation;
+      cb.addEventListener("change", async () => { const x = await api("/api/sms/automation", { method: "PUT", body: JSON.stringify({ on: cb.checked }) }); toast(x.data.automation ? "Automatic texts on" : "Automatic texts off"); });
+      lab.append(cb, el("span", null, "Send automatic texts on the schedule above (turn on once Twilio has approved the number)"));
+      b.append(lab);
+      const row = el("div", "quick");
+      const ph = el("input"); ph.type = "tel"; ph.placeholder = "Your mobile, for a test"; ph.style.maxWidth = "220px";
+      const t = el("button", "btn small", "Send test text"); t.type = "button";
+      t.addEventListener("click", async () => { const x = await api("/api/sms/test", { method: "POST", body: JSON.stringify({ phone: ph.value }) }); toast(x.ok ? "Test sent" : (x.data.error || "Failed")); loadSms(); });
+      const run = el("button", "btn small", "Send what's due now"); run.type = "button";
+      run.addEventListener("click", async () => { if (!confirm("Send any texts that are due right now?")) return; const x = await api("/api/sms/run-now", { method: "POST" }); toast(x.data.skipped || x.data.sent + " sent"); loadSms(); });
+      row.append(ph, t, run); b.append(row);
+    }
+    if (d.replies.length) {
+      b.append(el("h3", null, "Replies")); b.lastChild.style.cssText = "font-size:18px;margin:16px 0 6px";
+      const t = el("table", "ptable");
+      d.replies.forEach(x => { const tr = el("tr"); tr.append(el("td", null, x.phone), el("td", null, x.body), el("td", "hint", new Date(x.at).toLocaleString())); t.append(tr); });
+      b.append(t, el("p", "hint", "Reply to these from your own phone."));
+    }
+    if (d.subscribers.length) {
+      const det = el("details", "more"); det.append(el("summary", null, "Everyone signed up (" + d.subscribers.length + ")"));
+      const t = el("table", "ptable");
+      d.subscribers.forEach(x => { const tr = el("tr"); tr.append(el("td", null, x.phone), el("td", null, x.source === "page" ? "Website" : "Texted " + d.keyword), el("td", null, x.status === "active" ? "Active" : "Stopped"), el("td", "hint", new Date(x.consent_at).toLocaleString())); t.append(tr); });
+      det.append(t); b.append(det);
+    }
   }
 
   setInterval(() => { if (!document.hidden && me) load(); }, 180000);

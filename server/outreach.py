@@ -194,6 +194,14 @@ def set_bookings_source(fn):
     _bookings_source = fn
 
 
+_sms_source = None  # callable -> set of 10-digit phones opted in to texts (set by sms.py)
+
+
+def set_sms_source(fn):
+    global _sms_source
+    _sms_source = fn
+
+
 def booking_index(fresh=False):
     if fresh or _match_cache["data"] is None or time.time() - _match_cache["at"] > 60:
         idx = {"email": {}, "phone": {}, "name": {}}
@@ -220,7 +228,7 @@ def match(contact, idx):
     return None, None
 
 
-def _contact_json(c, names, idx, tpls):
+def _contact_json(c, names, idx, tpls, texts=frozenset()):
     owner = names.get(c["owner_id"], "?")
     booked, b = match(c, idx)
     due = (not booked and not c["opted_out"] and c["status"] not in ("declined",)
@@ -234,6 +242,7 @@ def _contact_json(c, names, idx, tpls):
         "instagram": c["instagram"] or "", "tier": c["tier"], "notes": c["notes"] or "", "status": c["status"],
         "next_follow_up": c["next_follow_up"], "last_contacted_at": c["last_contacted_at"], "touches": c["touches"],
         "auto_email": bool(c["auto_email"]), "auto_sent": c["auto_sent"], "opted_out": bool(c["opted_out"]),
+        "texts_on": digits(c["phone"]) in texts,
         "owner": owner, "owner_id": c["owner_id"],
         "booked": booked, "booking": {"guests": b.get("guests"), "seating": b.get("seating")} if b else None,
         "due": due, "message_key": key, "message": render(tpls[key], c, owner),
@@ -296,7 +305,8 @@ def list_contacts():
         names, tpls = _owner_names(con), templates(con)
         q = "SELECT * FROM contacts" + ("" if role == "admin" else " WHERE owner_id=?") + " ORDER BY name COLLATE NOCASE"
         rows = con.execute(q, () if role == "admin" else (p["id"],)).fetchall()
-    out = [_contact_json(c, names, idx, tpls) for c in rows]
+    texts = _sms_source() if _sms_source else set()
+    out = [_contact_json(c, names, idx, tpls, texts) for c in rows]
     resp = jsonify(contacts=out, partners=[{"id": k, "name": v} for k, v in names.items()] if role == "admin" else [])
     resp.headers["Cache-Control"] = "no-store"
     return resp
