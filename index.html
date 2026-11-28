@@ -73,6 +73,8 @@ nav .btn{min-height:42px;padding:0 18px;font-size:16px}
 .prices span{font-size:16px;color:var(--muted);line-height:1.3;display:block}
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
 .cta-row small{font-size:16px;color:var(--muted)}
+.avail{font-weight:600;color:var(--wine);font-size:17px;margin:14px 0 0}
+.close .avail{color:inherit;margin:14px 0 0}
 .portrait{position:relative;min-height:560px;overflow:hidden;border-radius:2px;margin:0}
 .portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .portrait figcaption{position:absolute;left:0;right:0;bottom:0;padding:56px 22px 18px;background:linear-gradient(transparent,rgba(12,9,7,.85));color:#f6efe4;font-size:17px}
@@ -292,6 +294,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
         <a class="btn" href="#booking">Reserve your seat</a>
         <small>Seatings at 5:00 and 7:30 PM. Book right here in about two minutes.</small>
       </div>
+      <p class="avail" data-avail hidden></p>
     </div>
     <figure class="portrait">
       <img src="assets/chef.webp" alt="Chef Gianni Secchi in chef's whites, leaning on a marble counter in the Osteria Sfida kitchen" width="1122" height="1402">
@@ -480,6 +483,8 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       <details><summary>Where is the dinner?</summary><p>At SUSU, 652 W. Randolph St. in the West Loop. Gianni is cooking in SUSU's kitchen for the night, as a one-night collaboration with the restaurant. <a href="https://www.google.com/maps/search/?api=1&amp;query=SUSU%2C+652+W+Randolph+St%2C+Chicago%2C+IL+60661" rel="noopener">Get directions</a>.</p></details>
       <details><summary>Is there a difference between the two seatings?</summary><p>No. It's the same dinner and the same seven courses at 5:00 PM or 7:30 PM, with 50 seats at each.</p></details>
       <details><summary>What do I pay, and when?</summary><p>A $40 deposit per guest when you book, and it comes off your bill. After the meal you pay the rest of your menu total plus gratuity. For example, two guests with the wine pairing: 2 × $170 = $340, minus your $80 deposit, is $260 plus gratuity.</p></details>
+      <details><summary>Can I book for someone else, or as a gift?</summary><p>Yes. Pay the deposit and put their name on the reservation in the booking form. A seat at Gianni's first Chicago dinner makes a good December gift.</p></details>
+      <details><summary>We're a group of more than 12.</summary><p>Book up to 12 guests in one booking, or message <a href="https://www.instagram.com/giannisecchi1/" rel="noopener">@giannisecchi1</a> on Instagram and we'll work out the best way to seat your group.</p></details>
       <details><summary>Is the deposit refundable?</summary><p>No. The kitchen buys for every confirmed guest, so the $40-per-guest deposit is non-refundable.</p></details>
       <details><summary>Is payment secure?</summary><p>Yes. Payment is handled by Stripe, and your card details never touch our site. You'll get a receipt for your deposit by email straight away.</p></details>
       <details><summary>I already booked on OpenTable. Do I need to do anything?</summary><p>No. Your OpenTable reservation stands, and nothing changes.</p></details>
@@ -495,6 +500,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   <p>Sunday, December 6, at SUSU in the West Loop. Chef Gianni's first dinner for Chicago, cooked the way he learned it at Rezdôra. 100 seats across two seatings.</p>
   <a class="btn" href="#booking">Reserve your seat</a>
   <small>5:00 or 7:30 PM · $120, or $170 with wine pairing · $40 deposit per guest holds your seats</small>
+  <p class="avail" data-avail hidden></p>
 </section>
 
 <section class="band">
@@ -512,7 +518,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   <span><a href="https://www.instagram.com/giannisecchi1/" rel="noopener">Instagram @giannisecchi1</a> · <a href="#booking">Reserve your seats</a></span>
 </footer>
 
-<div class="bar"><span><b>Sun, Dec 6 · one night</b><br>$40 per guest deposit</span><a class="btn" href="#booking">Reserve</a></div>
+<div class="bar"><span><b>Sun, Dec 6 · one night</b><br><span id="barSub">$40 per guest deposit</span></span><a class="btn" href="#booking">Reserve</a></div>
 
 <script>
 {
@@ -566,6 +572,23 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   const guests = () => q.tasting + q.pairing;
   const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 
+  // Real availability only: shown when a seating is nearly full or sold out, and a booked count
+  // once it's meaningful. Nothing is shown until the server has answered.
+  function availability() {
+    const ids = Object.keys(left);
+    if (ids.some(k => left[k] == null)) return;
+    const parts = ids.map(k => left[k] === 0 ? LABELS[k] + " is sold out" : left[k] <= 15 ? "only " + plural(left[k], "seat") + " left at " + LABELS[k] : "").filter(Boolean);
+    const booked = 100 - ids.reduce((a, k) => a + left[k], 0);
+    let text = parts.join(" · ");
+    if (booked >= 30) text = booked + " guests already booked" + (text ? " · " + text : "");
+    if (text) text = text.charAt(0).toUpperCase() + text.slice(1) + ".";
+    const out = ids.every(k => left[k] === 0);
+    if (out) text = "Both seatings are sold out. Follow @giannisecchi1 for the next dinner.";
+    document.querySelectorAll("[data-avail]").forEach(p => { p.textContent = text; p.hidden = !text; });
+    const urgent = parts.length || out;
+    $("barSub").textContent = out ? "Sold out" : urgent ? parts[0].charAt(0).toUpperCase() + parts[0].slice(1) : "$40 per guest deposit";
+  }
+
   function render() {
     $("q-tasting").textContent = q.tasting;
     $("q-pairing").textContent = q.pairing;
@@ -598,6 +621,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       opt.classList.toggle("out", n === 0);
       opt.querySelector("input").disabled = n === 0;
     }
+    availability();
     const fallback = state === "fallback";
     $("payBtn").hidden = fallback;
     $("sumNote").textContent = fallback ? "You'll finish your booking on OpenTable." : "The deposit ($40 per guest) confirms your table and comes off your bill on the night.";
