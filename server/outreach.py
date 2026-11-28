@@ -117,6 +117,10 @@ def init_db():
           id INTEGER PRIMARY KEY, contact_id INTEGER, at TEXT, who TEXT, kind TEXT, detail TEXT);
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
         """)
+        # SUSU is always a sender, so "Message from" offers Gianni or SUSU from day one
+        if not con.execute("SELECT 1 FROM partners WHERE lower(name)='susu'").fetchone():
+            con.execute("INSERT INTO partners(name,email,code,created_at) VALUES('SUSU','',?,?)",
+                        (secrets.token_urlsafe(9), now_iso()))
 
 
 def _get_setting(con, key, default=None):
@@ -642,6 +646,19 @@ def add_partner():
         cur = con.execute("INSERT INTO partners(name,email,code,created_at) VALUES(?,?,?,?)",
                           (name, norm_email(body.get("email")), code, now_iso()))
     return jsonify(id=cur.lastrowid, code=code), 201
+
+
+@bp.patch("/api/team/partners/<int:pid>")
+def update_partner(pid):
+    if not _admin_only():
+        return _deny()
+    body = request.get_json(silent=True) or {}
+    with _db_lock, _connect() as con:
+        if "email" in body:
+            con.execute("UPDATE partners SET email=? WHERE id=?", (norm_email(body["email"]), pid))
+        if (body.get("name") or "").strip():
+            con.execute("UPDATE partners SET name=? WHERE id=?", (body["name"].strip()[:60], pid))
+    return jsonify(ok=True)
 
 
 @bp.delete("/api/team/partners/<int:pid>")

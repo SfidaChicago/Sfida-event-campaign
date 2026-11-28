@@ -21,6 +21,7 @@ def c(monkeypatch):
     with sqlite3.connect(os.environ["OUTREACH_DB"]) as con:
         for t in ("sms_subscribers", "sms_log", "settings", "contacts"):
             con.execute(f"DELETE FROM {t}")
+    outreach.init_db()
     monkeypatch.setenv("TWILIO_ACCOUNT_SID", "AC1")
     monkeypatch.setenv("TWILIO_AUTH_TOKEN", "tok")
     monkeypatch.setenv("TWILIO_FROM", "+18335550100")

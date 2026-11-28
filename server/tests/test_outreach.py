@@ -16,6 +16,7 @@ def c(monkeypatch):
     with sqlite3.connect(os.environ["OUTREACH_DB"]) as con:
         for t in ("contacts", "partners", "activity", "settings"):
             con.execute(f"DELETE FROM {t}")
+    outreach.init_db()  # recreates SUSU
     bookings = []
     outreach.set_bookings_source(lambda: bookings)
     outreach._match_cache.update(at=0, data=None)
@@ -27,6 +28,11 @@ def c(monkeypatch):
 
 
 def partner(c, name="SUSU", email="susu@example.com"):
+    if name == "SUSU":  # created automatically; give it an email and return its code
+        r = c.get("/api/team/partners", headers=ADMIN).json["partners"]
+        p = [x for x in r if x["name"] == "SUSU"][0]
+        c.patch(f"/api/team/partners/{p['id']}", json={"email": email}, headers=ADMIN)
+        return {"X-Team-Key": p["code"]}, p["id"]
     r = c.post("/api/team/partners", json={"name": name, "email": email}, headers=ADMIN)
     return {"X-Team-Key": r.json["code"]}, r.json["id"]
 
@@ -169,3 +175,10 @@ def test_export_csv_and_vcf(c):
     vcf = v.data.decode()
     assert v.mimetype == "text/vcard" and vcf.count("BEGIN:VCARD") == 2
     assert "N:Rossi;Maria;;;" in vcf and "TEL;TYPE=CELL:312-555-0100" in vcf and "brings 6\\, likes wine" in vcf
+
+
+def test_susu_is_always_a_sender(c):
+    names = [x["name"] for x in c.get("/api/team/partners", headers=ADMIN).json["partners"]]
+    assert names == ["SUSU"]
+    outreach.init_db()
+    assert len(c.get("/api/team/partners", headers=ADMIN).json["partners"]) == 1  # never duplicated

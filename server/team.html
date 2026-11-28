@@ -294,9 +294,10 @@ details.panel[open]>summary::after{content:"–"}
         sel.replaceChildren(new Option("Everyone's contacts", ""), ...partners.map(p => new Option(p.name, String(p.id))));
         sel.value = cur;
         document.querySelectorAll(".ownerPick").forEach(pk => {
-          const v = pk.value;
-          pk.replaceChildren(...partners.map(p => new Option(p.id == null ? p.name + " (me)" : p.name, p.id == null ? "gianni" : String(p.id))));
-          pk.value = v || "gianni";
+          const v = pk.value || "gianni";
+          fillOwners(pk);
+          pk.value = [...pk.options].some(o => o.value === v) ? v : "gianni";
+          pk.dataset.prev = pk.value;
         });
         document.querySelectorAll("[data-admin]").forEach(x => { x.hidden = false; });
       }
@@ -304,6 +305,11 @@ details.panel[open]>summary::after{content:"–"}
     } catch (e) {} finally { $("refresh").disabled = false; }
   }
   $("refresh").addEventListener("click", () => load(true));
+
+  // "Message from" pickers: Gianni, SUSU and any other partners
+  function fillOwners(sel) {
+    sel.replaceChildren(...partners.map(p => new Option(p.id == null ? p.name + " (me)" : p.name, p.id == null ? "gianni" : String(p.id))));
+  }
 
   function kpi(label, value) { const d = el("div", "kpi"); d.append(el("span", null, label), el("b", null, String(value))); return d; }
 
@@ -410,9 +416,12 @@ details.panel[open]>summary::after{content:"–"}
     ctl.append(l1, l2);
     if (me.role === "admin") {
       const ow = el("select"); ow.setAttribute("aria-label", "Message from");
-      partners.forEach(p => ow.append(new Option(p.id == null ? p.name + " (me)" : p.name, p.id == null ? "gianni" : String(p.id))));
-      ow.value = c.owner_id == null ? "gianni" : String(c.owner_id);
-      ow.addEventListener("change", async () => { await api("/api/team/contacts/" + c.id, { method: "PATCH", body: JSON.stringify({ owner_id: ow.value }) }); toast("Now messaged by " + ow.selectedOptions[0].text.replace(" (me)", "")); load(); });
+      fillOwners(ow);
+      ow.value = c.owner_id == null ? "gianni" : String(c.owner_id); ow.dataset.prev = ow.value;
+      ow.addEventListener("change", async () => {
+        await api("/api/team/contacts/" + c.id, { method: "PATCH", body: JSON.stringify({ owner_id: ow.value }) });
+        toast("Now messaged by " + ow.selectedOptions[0].text.replace(" (me)", "")); load();
+      });
       const l3 = el("label"); l3.style.gridColumn = "1/-1"; l3.append("Message from (whose list and wording)", ow); ctl.append(l3);
     }
     more.append(ctl);
@@ -488,9 +497,14 @@ details.panel[open]>summary::after{content:"–"}
       const cp = el("button", "btn small", "Copy link"); cp.type = "button"; cp.style.marginTop = "6px";
       cp.addEventListener("click", () => { navigator.clipboard.writeText(link).then(() => toast("Link copied")); });
       td.append(cp); tr.append(td);
+      const em = el("button", "btn small", p.email ? "Change email" : "Add email"); em.type = "button"; em.style.marginBottom = "6px";
+      em.addEventListener("click", async () => {
+        const v = prompt("Email for " + p.name + "'s 9 AM reminder:", p.email || ""); if (v == null) return;
+        await api("/api/team/partners/" + p.id, { method: "PATCH", body: JSON.stringify({ email: v }) }); toast("Saved"); loadPartners();
+      });
       const dl = el("button", "btn small", "Remove"); dl.type = "button";
       dl.addEventListener("click", async () => { if (!confirm("Remove " + p.name + "? Their contacts move to your list.")) return; await api("/api/team/partners/" + p.id, { method: "DELETE" }); loadPartners(); load(); });
-      const tdd = el("td"); tdd.append(dl); tr.append(tdd);
+      const tdd = el("td"); tdd.append(em, el("br"), dl); tr.append(tdd);
       t.append(tr);
     });
     box.replaceChildren(t);
