@@ -120,8 +120,15 @@ def seats_used(fresh=False):
     return dict(_cache["used"])
 
 
+def taken(k):
+    """Seats booked outside this page (OpenTable, phone, in person). Set from the team dashboard;
+    the TAKEN_1700 / TAKEN_1930 settings in Render are only the starting value."""
+    v = outreach.get_taken(k)
+    return SEATINGS[k]["taken"] if v is None else v
+
+
 def remaining(used):
-    return {k: max(0, v["capacity"] - v["taken"] - used.get(k, 0)) for k, v in SEATINGS.items()}
+    return {k: max(0, v["capacity"] - taken(k) - used.get(k, 0)) for k, v in SEATINGS.items()}
 
 
 def sales_open():
@@ -357,10 +364,10 @@ def admin_bookings():
             "guests": sum(r["guests"] for r in rs),
             "tasting": sum(r["tasting"] for r in rs),
             "pairing": sum(r["pairing"] for r in rs),
-            "taken_elsewhere": v["taken"],
+            "taken_elsewhere": taken(k),
             "capacity": v["capacity"],
             "held": held[k],
-            "remaining": max(0, v["capacity"] - v["taken"] - sum(r["guests"] for r in rs) - held[k]),
+            "remaining": max(0, v["capacity"] - taken(k) - sum(r["guests"] for r in rs) - held[k]),
         }
     resp = jsonify(summary=summary,
                    deposits_collected=sum(r["deposit_paid"] for r in rows),
@@ -371,6 +378,38 @@ def admin_bookings():
                    bookings=rows)
     resp.headers["Cache-Control"] = "no-store"
     return resp
+
+
+@app.get("/api/team/seats")
+def team_seats():
+    a = outreach._auth()
+    if not (a and a[0] == "admin"):
+        return jsonify(error="Unauthorized"), 401
+    try:
+        used = seats_used(fresh=True)
+    except stripe.error.StripeError:
+        return jsonify(error="Couldn't read bookings from Stripe."), 503
+    return jsonify(seatings=[{"id": k, "label": v["label"], "capacity": v["capacity"], "taken": taken(k),
+                              "online": used.get(k, 0), "remaining": remaining(used)[k]} for k, v in SEATINGS.items()])
+
+
+@app.put("/api/team/seats")
+def set_team_seats():
+    a = outreach._auth()
+    if not (a and a[0] == "admin"):
+        return jsonify(error="Unauthorized"), 401
+    body = request.get_json(silent=True) or {}
+    for k, v in SEATINGS.items():
+        if k in body:
+            try:
+                n = int(body[k])
+            except (TypeError, ValueError):
+                return jsonify(error="Enter whole numbers."), 400
+            if not 0 <= n <= v["capacity"]:
+                return jsonify(error=f"{v['label']}: between 0 and {v['capacity']}."), 400
+            outreach.set_taken(k, n)
+    _cache["used"] = None
+    return team_seats()
 
 
 def _bookings_for_outreach():

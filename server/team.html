@@ -185,6 +185,14 @@ details.panel[open]>summary::after{content:"–"}
     <div class="list" id="list"></div>
   </section>
 
+  <section id="seatSec" hidden>
+    <details class="panel" open>
+      <summary>Reservations made outside the page</summary>
+      <p class="hint" style="margin-top:8px">Guests booked on OpenTable, by phone or in person. They're taken off the seats the page can sell. Bookings paid on the page are counted automatically: don't include them here.</p>
+      <form id="seatForm"></form>
+    </details>
+  </section>
+
   <section id="adminSec" hidden>
     <details class="panel">
       <summary>Partners and their access codes</summary>
@@ -268,12 +276,12 @@ details.panel[open]>summary::after{content:"–"}
       me = r.data; set(STORE, key);
       $("gate").hidden = true; $("app").hidden = false; $("myLink").hidden = false;
       $("hello").textContent = me.role === "admin" ? "Everyone's list" : "Ciao " + me.name;
-      ["adminSec", "autoSec", "smsSec"].forEach(id => { $(id).hidden = me.role !== "admin"; });
+      ["adminSec", "autoSec", "smsSec", "seatSec"].forEach(id => { $(id).hidden = me.role !== "admin"; });
       $("tplTitle").textContent = me.role === "admin" ? "Message wording (yours and each partner's)" : "Your message wording";
       banners();
       await load();
       loadTemplates();
-      if (me.role === "admin") { loadPartners(); renderAuto(); loadSms(); }
+      if (me.role === "admin") { loadPartners(); renderAuto(); loadSms(); loadSeats(); }
     } catch (e) {}
   }
 
@@ -592,6 +600,29 @@ details.panel[open]>summary::after{content:"–"}
     });
     b.append(run, out);
   }
+
+  async function loadSeats(data) {
+    const f = $("seatForm"); f.replaceChildren();
+    if (!data) { const r = await api("/api/team/seats"); if (!r.ok) { f.append(el("p", "msg err", r.data.error || "Couldn't load seats.")); return; } data = r.data; }
+    const g = el("div", "grid");
+    data.seatings.forEach(x => {
+      const lb = el("label", "f");
+      const i = el("input"); i.type = "number"; i.min = "0"; i.max = String(x.capacity); i.name = x.id; i.value = x.taken; i.inputMode = "numeric";
+      lb.append(el("span", null, x.label + ": guests booked elsewhere"), i,
+        el("span", "hint", "Paid on the page: " + x.online + " · Seats left to sell: " + x.remaining + " of " + x.capacity));
+      g.append(lb);
+    });
+    const b = el("button", "btn primary", "Save"); b.type = "submit";
+    const wrap = el("div", "full"); wrap.append(b); g.append(wrap);
+    f.append(g);
+  }
+  $("seatForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const body = Object.fromEntries([...new FormData(e.target).entries()].map(([k, v]) => [k, Number(v)]));
+    const r = await api("/api/team/seats", { method: "PUT", body: JSON.stringify(body) });
+    if (r.ok) { toast("Saved: the page now sells " + r.data.seatings.map(x => x.remaining + " at " + x.label).join(", ")); loadSeats(r.data); }
+    else toast(r.data.error || "Couldn't save");
+  });
 
   async function loadSms() {
     const r = await api("/api/sms/status");

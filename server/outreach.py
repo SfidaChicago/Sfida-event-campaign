@@ -150,6 +150,20 @@ def sender_set(con, owner_id, tpls=None):
     return out
 
 
+def get_taken(seating):
+    try:
+        with _connect() as con:
+            v = _get_setting(con, f"taken_{seating}")
+        return int(v) if v is not None else None
+    except Exception:
+        return None
+
+
+def set_taken(seating, n):
+    with _db_lock, _connect() as con:
+        _set_setting(con, f"taken_{seating}", int(n))
+
+
 def templates(con):
     t = dict(DEFAULT_TEMPLATES)
     t.update(_get_setting(con, "templates", {}) or {})

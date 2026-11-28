@@ -635,14 +635,15 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     if (!known) { $("barSub").textContent = dl || "$40 per guest deposit"; return; }
     const total = ids.reduce((a, k) => a + left[k], 0);
     const out = total === 0;
-    const near = ids.filter(k => left[k] > 0 && left[k] <= 20).map(k => "only " + plural(left[k], "seat") + " left at " + LABELS[k]);
+    // Counts only appear once they help: a seating with 15 or fewer seats, 30 or fewer in total, 6+ recent bookings.
+    const near = ids.filter(k => left[k] > 0 && left[k] <= 15).map(k => "only " + plural(left[k], "seat") + " left at " + LABELS[k]);
     const gone = ids.filter(k => left[k] === 0).map(k => LABELS[k] + " is sold out");
     const lines = [];
     if (out) lines.push("Both seatings are sold out. Follow @giannisecchi1 for the next dinner.");
     else {
-      if (!gone.length) lines.push(total < 100 ? total + " of 100 seats left" : "100 seats, one night only");
+      if (!gone.length && near.length < ids.length) lines.push(total <= 30 ? "only " + total + " seats left" : "100 seats, one night only");
       lines.push(...gone, ...near);
-      if (recent >= 2) lines.push(recent + " guests booked in the last 24 hours");
+      if (recent >= 6) lines.push(recent + " guests booked in the last 24 hours");
     }
     const text = cap(lines.join(" · ")) + ".";
     document.querySelectorAll("[data-avail]").forEach(p => { p.textContent = text; p.hidden = false; });
@@ -650,8 +651,8 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     $("barSub").textContent = out ? "Sold out"
       : gone.length || near.length ? cap((gone[0] || near[0]))
       : hours < 48 && dl ? dl
-      : recent >= 2 ? recent + " booked in the last 24 hrs"
-      : total < 100 ? total + " of 100 seats left" : "$40 per guest deposit";
+      : recent >= 6 ? recent + " booked in the last 24 hrs"
+      : total <= 30 ? "Only " + total + " seats left" : "$40 per guest deposit";
   }
   setInterval(() => availability(), 60000);
 
@@ -683,7 +684,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     if (!busy) $("payBtn").textContent = g ? "Pay " + fmt(dep) + " deposit" : "Pay deposit";
     for (const id in left) {
       const el = document.querySelector('[data-left="' + id + '"]'), n = left[id], opt = el.closest(".seat-opt");
-      el.textContent = n == null ? "50 seats" : n === 0 ? "Sold out" : n <= 20 ? "Only " + plural(n, "seat") + " left" : plural(n, "seat") + " left";
+      el.textContent = n == null ? "50 seats" : n === 0 ? "Sold out" : n <= 15 ? "Only " + plural(n, "seat") + " left" : "Seats available";
       opt.classList.toggle("out", n === 0);
       opt.querySelector("input").disabled = n === 0;
     }

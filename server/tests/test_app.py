@@ -171,3 +171,16 @@ def test_config_reports_recent_bookings_and_deadline(client):
     appmod._cache.update(at=0, used=None)
     c = client.get("/api/config").json
     assert c["bookedLast24h"] == 3 and c["salesClose"] == appmod.SALES_CLOSE
+
+
+def test_seats_booked_elsewhere_set_from_dashboard(client):
+    H = {"X-Team-Key": "secret"}
+    assert client.get("/api/team/seats").status_code == 401
+    r = client.put("/api/team/seats", json={"1700": 3, "1930": 2}, headers=H)
+    assert r.status_code == 200
+    seats = {x["id"]: x for x in r.json["seatings"]}
+    assert seats["1700"]["taken"] == 3 and seats["1700"]["remaining"] == 2  # capacity 5 in tests
+    assert seats["1930"]["remaining"] == 48
+    assert remaining(client) == 2 and remaining(client, "1930") == 48
+    assert client.put("/api/team/seats", json={"1700": 99}, headers=H).status_code == 400
+    client.put("/api/team/seats", json={"1700": 1, "1930": 0}, headers=H)  # back to the test defaults
