@@ -153,6 +153,7 @@ details.panel[open]>summary::after{content:"–"}
         <label class="f"><span>Type</span>
           <select name="tier"><option value="regular">Guest</option><option value="captain">Table captain (brings a group)</option><option value="vip">VIP</option></select></label>
         <label class="f"><span>Note (only the team sees it)</span><input name="notes" autocomplete="off" placeholder="e.g. loves wine, bringing partner"></label>
+        <label class="f full" data-admin hidden><span>Message from (who reaches out, and so which wording they get)</span><select name="owner_id" class="ownerPick"></select></label>
         <label class="check full"><input type="checkbox" name="auto_email"> <span>They know me: OK to send automatic email follow-ups if they haven't booked (needs an email)</span></label>
         <div class="full"><button class="btn primary" type="submit">Add to list</button> <p class="msg" id="addMsg" role="status"></p></div>
       </form>
@@ -160,6 +161,7 @@ details.panel[open]>summary::after{content:"–"}
         <summary>Paste a whole list instead</summary>
         <p class="hint" style="margin:8px 0">One person per line: name, then phone and/or email and/or @instagram, separated by commas. Duplicates are skipped.</p>
         <textarea id="bulkText" placeholder="Maria Rossi, 312-555-0100, maria@example.com&#10;Tom Becker, @tombecker"></textarea>
+        <label class="f" data-admin hidden style="margin-top:8px"><span>Message from</span><select id="bulkOwner" class="ownerPick"></select></label>
         <label class="check" style="margin-top:8px"><input type="checkbox" id="bulkAuto"> <span>OK to send these people automatic email follow-ups</span></label>
         <button class="btn" id="bulkBtn" type="button" style="margin-top:8px">Add these people</button>
         <p class="msg" id="bulkMsg" role="status"></p>
@@ -177,6 +179,8 @@ details.panel[open]>summary::after{content:"–"}
       </div>
       <select id="ownerF" hidden aria-label="Whose contacts"></select>
       <input id="q" type="search" placeholder="Search names" aria-label="Search">
+      <button class="btn small" type="button" id="dlCsv" title="Download the list as a spreadsheet">Download list</button>
+      <button class="btn small" type="button" id="dlVcf" title="Contacts file you can import into your phone">Save to phone contacts</button>
     </div>
     <div class="list" id="list"></div>
   </section>
@@ -208,10 +212,11 @@ details.panel[open]>summary::after{content:"–"}
     </details>
   </section>
 
-  <section id="tplSec" hidden>
+  <section id="tplSec">
     <details class="panel">
-      <summary>Message wording</summary>
-      <p class="hint" style="margin-top:8px">{first} becomes the person's first name, {link} the booking link (tracked per partner). Texts and WhatsApp messages are sent by each partner from their own phone; emails go from Gianni's address.</p>
+      <summary id="tplTitle">Message wording</summary>
+      <p class="hint" style="margin-top:8px">Each sender has their own wording. {first} becomes the person's first name, {link} the booking link (tracked per sender), {sender} the sender's name. Leave a box empty to go back to the standard wording.</p>
+      <label class="f" id="tplSenderWrap" hidden style="margin-top:10px"><span>Wording for</span><select id="tplSender"></select></label>
       <form id="tplForm"></form>
     </details>
   </section>
@@ -263,10 +268,12 @@ details.panel[open]>summary::after{content:"–"}
       me = r.data; set(STORE, key);
       $("gate").hidden = true; $("app").hidden = false; $("myLink").hidden = false;
       $("hello").textContent = me.role === "admin" ? "Everyone's list" : "Ciao " + me.name;
-      ["adminSec", "autoSec", "tplSec", "smsSec"].forEach(id => { $(id).hidden = me.role !== "admin"; });
+      ["adminSec", "autoSec", "smsSec"].forEach(id => { $(id).hidden = me.role !== "admin"; });
+      $("tplTitle").textContent = me.role === "admin" ? "Message wording (yours and each partner's)" : "Your message wording";
       banners();
       await load();
-      if (me.role === "admin") { loadPartners(); loadTemplates(); renderAuto(); loadSms(); }
+      loadTemplates();
+      if (me.role === "admin") { loadPartners(); renderAuto(); loadSms(); }
     } catch (e) {}
   }
 
@@ -286,6 +293,12 @@ details.panel[open]>summary::after{content:"–"}
         const cur = sel.value;
         sel.replaceChildren(new Option("Everyone's contacts", ""), ...partners.map(p => new Option(p.name, String(p.id))));
         sel.value = cur;
+        document.querySelectorAll(".ownerPick").forEach(pk => {
+          const v = pk.value;
+          pk.replaceChildren(...partners.map(p => new Option(p.id == null ? p.name + " (me)" : p.name, p.id == null ? "gianni" : String(p.id))));
+          pk.value = v || "gianni";
+        });
+        document.querySelectorAll("[data-admin]").forEach(x => { x.hidden = false; });
       }
       renderAll();
     } catch (e) {} finally { $("refresh").disabled = false; }
@@ -395,6 +408,13 @@ details.panel[open]>summary::after{content:"–"}
     dt.addEventListener("change", async () => { await api("/api/team/contacts/" + c.id, { method: "PATCH", body: JSON.stringify({ next_follow_up: dt.value }) }); toast("Follow-up set"); load(); });
     const l1 = el("label"); l1.append("Status", st); const l2 = el("label"); l2.append("Next follow-up", dt);
     ctl.append(l1, l2);
+    if (me.role === "admin") {
+      const ow = el("select"); ow.setAttribute("aria-label", "Message from");
+      partners.forEach(p => ow.append(new Option(p.id == null ? p.name + " (me)" : p.name, p.id == null ? "gianni" : String(p.id))));
+      ow.value = c.owner_id == null ? "gianni" : String(c.owner_id);
+      ow.addEventListener("change", async () => { await api("/api/team/contacts/" + c.id, { method: "PATCH", body: JSON.stringify({ owner_id: ow.value }) }); toast("Now messaged by " + ow.selectedOptions[0].text.replace(" (me)", "")); load(); });
+      const l3 = el("label"); l3.style.gridColumn = "1/-1"; l3.append("Message from (whose list and wording)", ow); ctl.append(l3);
+    }
     more.append(ctl);
     const ae = el("label", "check"); ae.style.marginTop = "10px";
     const cb = el("input"); cb.type = "checkbox"; cb.checked = c.auto_email; cb.disabled = !c.email || c.opted_out;
@@ -419,6 +439,19 @@ details.panel[open]>summary::after{content:"–"}
     view = t.dataset.v; document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-pressed", x === t)); renderList();
   }));
   $("q").addEventListener("input", renderList);
+  async function download(format) {
+    const owner = me.role === "admin" && ownerFilter ? "&owner=" + (ownerFilter === "null" ? "gianni" : ownerFilter) : "";
+    try {
+      const r = await fetch("/api/team/export?format=" + format + owner, { headers: { "X-Team-Key": key }, cache: "no-store" });
+      if (!r.ok) throw new Error();
+      const name = (r.headers.get("Content-Disposition") || "").split("filename=")[1] || "sfida-contacts." + format;
+      const url = URL.createObjectURL(await r.blob());
+      const a = el("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch (e) { toast("Couldn't download. Try again."); }
+  }
+  $("dlCsv").addEventListener("click", () => download("csv"));
+  $("dlVcf").addEventListener("click", () => download("vcf"));
   $("ownerF").addEventListener("change", e => { ownerFilter = e.target.value; renderAll(); });
 
   $("addForm").addEventListener("submit", async e => {
@@ -433,7 +466,7 @@ details.panel[open]>summary::after{content:"–"}
     else { msg.className = "msg"; msg.textContent = ""; }
   });
   $("bulkBtn").addEventListener("click", async () => {
-    const r = await api("/api/team/contacts/bulk", { method: "POST", body: JSON.stringify({ text: $("bulkText").value, auto_email: $("bulkAuto").checked }) });
+    const r = await api("/api/team/contacts/bulk", { method: "POST", body: JSON.stringify({ text: $("bulkText").value, auto_email: $("bulkAuto").checked, owner_id: $("bulkOwner").value }) });
     const msg = $("bulkMsg");
     if (r.ok) { msg.className = "msg ok"; msg.textContent = r.data.added + " added." + (r.data.skipped.length ? " Skipped: " + r.data.skipped.join("; ") : ""); $("bulkText").value = ""; load(); }
     else { msg.className = "msg err"; msg.textContent = r.data.error || "Couldn't add."; }
@@ -469,27 +502,40 @@ details.panel[open]>summary::after{content:"–"}
     if (r.ok) { e.target.reset(); toast("Partner added: copy their link below"); loadPartners(); load(); }
   });
 
-  const TPL_LABELS = {
-    invite_gianni: "First message from Gianni (text / WhatsApp)", invite_partner: "First message from a partner (text / WhatsApp)",
-    captain: "First message to a table captain", follow_up: "Follow-up (2 days after, if not booked)",
-    last_call: "Last call (from Friday Dec 4)", email_subject: "Email subject",
-    email_follow_up: "Automatic email: follow-up", email_last_call: "Automatic email: last call"
+  const STAGE_LABELS = {
+    invite: "First message", captain: "First message to a table captain",
+    follow_up: "Follow-up (2 days later, if not booked)", last_call: "Last call (from Friday Dec 4)"
   };
+  const EMAIL_LABELS = { email_subject: "Automatic email: subject", email_follow_up: "Automatic email: follow-up", email_last_call: "Automatic email: last call" };
+  let tplSender = "gianni";
   async function loadTemplates() {
-    const r = await api("/api/team/templates");
+    const r = await api("/api/team/templates" + (me.role === "admin" ? "?sender=" + encodeURIComponent(tplSender) : ""));
+    const d = r.data;
+    if (me.role === "admin") {
+      $("tplSenderWrap").hidden = false;
+      $("tplSender").replaceChildren(...d.senders.map(x => new Option(x.id === "gianni" ? x.name + " (me)" : x.name, String(x.id))));
+      $("tplSender").value = String(d.sender);
+    }
     const f = $("tplForm"); f.replaceChildren();
-    Object.entries(TPL_LABELS).forEach(([k, label]) => {
+    Object.entries(STAGE_LABELS).forEach(([k, label]) => {
       const lb = el("label", "f"); lb.style.marginTop = "12px";
-      const s = el("span", null, label);
-      const ta = el(k === "email_subject" ? "input" : "textarea"); ta.name = k; ta.value = r.data.templates[k] || "";
-      lb.append(s, ta); f.append(lb);
+      const ta = el("textarea"); ta.name = "m:" + k; ta.value = d.messages[k] || "";
+      lb.append(el("span", null, label), ta); f.append(lb);
+    });
+    if (d.emails) Object.entries(EMAIL_LABELS).forEach(([k, label]) => {
+      const lb = el("label", "f"); lb.style.marginTop = "12px";
+      const ta = el(k === "email_subject" ? "input" : "textarea"); ta.name = "e:" + k; ta.value = d.emails[k] || "";
+      lb.append(el("span", null, label + " (sent from Gianni's address)"), ta); f.append(lb);
     });
     const b = el("button", "btn primary", "Save wording"); b.type = "submit"; b.style.marginTop = "12px"; f.append(b);
   }
+  $("tplSender").addEventListener("change", e => { tplSender = e.target.value; loadTemplates(); });
   $("tplForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const r = await api("/api/team/templates", { method: "PUT", body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
-    toast(r.ok ? "Saved" : "Couldn't save"); load();
+    const messages = {}, emails = {};
+    for (const [k, v] of new FormData(e.target).entries()) { const [t, key] = k.split(":"); (t === "m" ? messages : emails)[key] = v; }
+    const r = await api("/api/team/templates", { method: "PUT", body: JSON.stringify({ sender: tplSender, messages, emails }) });
+    toast(r.ok ? "Saved" : "Couldn't save"); loadTemplates(); load();
   });
 
   function renderAuto() {

@@ -115,3 +115,57 @@ def test_optout(c):
 def test_partner_link_path_serves_page(c):
     ph, pid = partner(c)
     assert c.get("/team/" + ph["X-Team-Key"]).status_code == 200
+
+
+def test_message_from_sets_list_and_wording(c):
+    ph, pid = partner(c)
+    # Gianni adds a contact straight onto SUSU's list
+    c.post("/api/team/contacts", json={"name": "Nina Park", "phone": "3125550160", "owner_id": str(pid)}, headers=ADMIN)
+    c.post("/api/team/contacts", json={"name": "Omar Haddad", "phone": "3125550161"}, headers=ADMIN)
+    rows = {x["name"]: x for x in c.get("/api/team/contacts", headers=ADMIN).json["contacts"]}
+    assert rows["Nina Park"]["owner"] == "SUSU" and "My friend Chef Gianni" in rows["Nina Park"]["message"]
+    assert rows["Omar Haddad"]["owner"] == "Gianni" and "my first dinner in Chicago" in rows["Omar Haddad"]["message"]
+    assert [x["name"] for x in c.get("/api/team/contacts", headers=ph).json["contacts"]] == ["Nina Park"]
+    # a partner asking to change Gianni's wording only ever changes their own
+    c.put("/api/team/templates", json={"sender": "gianni", "messages": {"invite": "HACK {link}"}}, headers=ph)
+    assert "my first dinner" in c.get("/api/team/templates", headers=ADMIN).json["messages"]["invite"]
+    # SUSU writes its own first message; Gianni's stays as it was
+    assert c.put("/api/team/templates", json={"messages": {"invite": "Ciao {first}, from all of us at {sender}: {link}"}},
+                 headers=ph).status_code == 200
+    rows = {x["name"]: x for x in c.get("/api/team/contacts", headers=ADMIN).json["contacts"]}
+    assert rows["Nina Park"]["message"].startswith("Ciao Nina, from all of us at SUSU: https://")
+    assert "my first dinner in Chicago" in rows["Omar Haddad"]["message"]
+    # Gianni can see SUSU's wording and edit his own
+    assert c.get("/api/team/templates?sender=" + str(pid), headers=ADMIN).json["messages"]["invite"].startswith("Ciao")
+    c.put("/api/team/templates", json={"sender": "gianni", "messages": {"invite": "Hey {first}, it's Gianni: {link}"}}, headers=ADMIN)
+    assert c.get("/api/team/contacts", headers=ADMIN).json["contacts"][1]["message"].startswith("Hey Omar, it's Gianni")
+    # moving a contact moves its wording
+    c.patch(f"/api/team/contacts/{rows['Omar Haddad']['id']}", json={"owner_id": str(pid)}, headers=ADMIN)
+    omar = [x for x in c.get("/api/team/contacts", headers=ph).json["contacts"] if x["name"] == "Omar Haddad"][0]
+    assert omar["message"].startswith("Ciao Omar, from all of us at SUSU")
+    # partners can't assign to someone else
+    c.post("/api/team/contacts", json={"name": "Pia", "phone": "3125550162", "owner_id": "gianni"}, headers=ph)
+    assert "Pia" in [x["name"] for x in c.get("/api/team/contacts", headers=ph).json["contacts"]]
+
+
+def test_export_csv_and_vcf(c):
+    ph, pid = partner(c)
+    c.post("/api/team/contacts", json={"name": "Maria Rossi", "phone": "312-555-0100", "email": "maria@x.com",
+                                       "tier": "captain", "notes": "brings 6, likes wine"}, headers=ADMIN)
+    c.post("/api/team/contacts", json={"name": "Sam Ortiz", "phone": "7735550190"}, headers=ph)
+    c.bookings.append({"email": "maria@x.com", "guests": 6, "seating": "7:30 PM"})
+    outreach._match_cache.update(at=0, data=None)
+    assert c.get("/api/team/export").status_code == 401
+    r = c.get("/api/team/export", headers=ADMIN)
+    text = r.data.decode("utf-8-sig")
+    assert "attachment" in r.headers["Content-Disposition"] and text.startswith("Name,Phone,Email")
+    assert "Maria Rossi,312-555-0100,maria@x.com,,Gianni,Table captain,Not messaged yet,Yes,6,7:30 PM" in text
+    assert "Sam Ortiz" in text and "SUSU" in text
+    only_susu = c.get(f"/api/team/export?owner={pid}", headers=ADMIN).data.decode("utf-8-sig")
+    assert "Sam Ortiz" in only_susu and "Maria" not in only_susu
+    mine = c.get("/api/team/export", headers=ph).data.decode("utf-8-sig")
+    assert "Sam Ortiz" in mine and "Maria" not in mine
+    v = c.get("/api/team/export?format=vcf", headers=ADMIN)
+    vcf = v.data.decode()
+    assert v.mimetype == "text/vcard" and vcf.count("BEGIN:VCARD") == 2
+    assert "N:Rossi;Maria;;;" in vcf and "TEL;TYPE=CELL:312-555-0100" in vcf and "brings 6\\, likes wine" in vcf

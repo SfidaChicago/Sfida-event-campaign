@@ -8,7 +8,9 @@ to contacts who opted in and haven't booked, and a 9 AM digest to each partner o
 
 Storage is SQLite on Render's persistent disk (OUTREACH_DB, default /var/data/outreach.db).
 """
+import csv
 import hmac
+import io
 import json
 import os
 import re
@@ -57,6 +59,16 @@ DEFAULT_TEMPLATES = {
     "last_call": (
         "{first}, last call for Sunday's Sardinian dinner at SUSU. Booking closes Sunday at 3 PM, or sooner if the "
         "seats go. {link}"),
+    "captain_partner": (
+        "{first}, would you put a table together for a special night? Our friend Chef Gianni Secchi (trained at "
+        "Rezdôra in New York) is cooking a one-night Sardinian dinner at SUSU on Randolph, Sunday Dec 6, only 100 "
+        "seats. Get 4 to 8 of your people together and book here: {link}"),
+    "follow_up_partner": (
+        "Hey {first}, quick heads up: seats for Chef Gianni's dinner at SUSU on Sunday the 6th are going. Here's the "
+        "link if you want in: {link} (Seats are transferable if anything comes up.)"),
+    "last_call_partner": (
+        "{first}, last call for Chef Gianni's Sardinian dinner at SUSU this Sunday. Booking closes Sunday at 3 PM, or "
+        "sooner if the seats go. {link}"),
     "email_subject": "Sunday, Dec 6: Chef Gianni Secchi's Sardinian dinner at SUSU",
     "email_follow_up": (
         "Hi {first},\n\n{intro}On Sunday, December 6, I'm cooking my first Chicago dinner at SUSU (652 W. Randolph): "
@@ -115,6 +127,23 @@ def _get_setting(con, key, default=None):
 def _set_setting(con, key, value):
     con.execute("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                 (key, json.dumps(value)))
+
+
+STAGES = ("invite", "captain", "follow_up", "last_call")
+GIANNI_KEYS = {"invite": "invite_gianni", "captain": "captain", "follow_up": "follow_up", "last_call": "last_call"}
+PARTNER_KEYS = {"invite": "invite_partner", "captain": "captain_partner", "follow_up": "follow_up_partner",
+                "last_call": "last_call_partner"}
+EMAIL_KEYS = ("email_subject", "email_follow_up", "email_last_call")
+
+
+def sender_set(con, owner_id, tpls=None):
+    """The four text/WhatsApp messages used for contacts whose messages come from this sender."""
+    tpls = tpls or templates(con)
+    if owner_id is None:
+        return {st: tpls[GIANNI_KEYS[st]] for st in STAGES}
+    out = {st: tpls[PARTNER_KEYS[st]] for st in STAGES}
+    out.update({k: v for k, v in (_get_setting(con, f"tpl_p{owner_id}", {}) or {}).items() if k in STAGES and v})
+    return out
 
 
 def templates(con):
@@ -228,15 +257,17 @@ def match(contact, idx):
     return None, None
 
 
-def _contact_json(c, names, idx, tpls, texts=frozenset()):
+def _contact_json(c, names, idx, tpls, texts=frozenset(), sets=None):
     owner = names.get(c["owner_id"], "?")
     booked, b = match(c, idx)
     due = (not booked and not c["opted_out"] and c["status"] not in ("declined",)
            and (c["status"] == "new" or (c["next_follow_up"] or "9999") <= today().isoformat()))
     if c["status"] == "new":
-        key = "captain" if c["tier"] == "captain" else ("invite_gianni" if c["owner_id"] is None else "invite_partner")
+        key = "captain" if c["tier"] == "captain" else "invite"
     else:
         key = "last_call" if today() >= LAST_CALL_FROM else "follow_up"
+    texts_for = (sets or {}).get(c["owner_id"]) or {st: tpls[(GIANNI_KEYS if c["owner_id"] is None else PARTNER_KEYS)[st]]
+                                                    for st in STAGES}
     return {
         "id": c["id"], "name": c["name"], "phone": c["phone"] or "", "email": c["email"] or "",
         "instagram": c["instagram"] or "", "tier": c["tier"], "notes": c["notes"] or "", "status": c["status"],
@@ -245,7 +276,7 @@ def _contact_json(c, names, idx, tpls, texts=frozenset()):
         "texts_on": digits(c["phone"]) in texts,
         "owner": owner, "owner_id": c["owner_id"],
         "booked": booked, "booking": {"guests": b.get("guests"), "seating": b.get("seating")} if b else None,
-        "due": due, "message_key": key, "message": render(tpls[key], c, owner),
+        "due": due, "message_key": key, "message": render(texts_for[key], c, owner),
         "email_subject": tpls["email_subject"],
     }
 
@@ -306,10 +337,80 @@ def list_contacts():
         q = "SELECT * FROM contacts" + ("" if role == "admin" else " WHERE owner_id=?") + " ORDER BY name COLLATE NOCASE"
         rows = con.execute(q, () if role == "admin" else (p["id"],)).fetchall()
     texts = _sms_source() if _sms_source else set()
-    out = [_contact_json(c, names, idx, tpls, texts) for c in rows]
+    with _connect() as con:
+        sets = {oid: sender_set(con, oid, tpls) for oid in names}
+    out = [_contact_json(c, names, idx, tpls, texts, sets) for c in rows]
     resp = jsonify(contacts=out, partners=[{"id": k, "name": v} for k, v in names.items()] if role == "admin" else [])
     resp.headers["Cache-Control"] = "no-store"
     return resp
+
+
+@bp.get("/api/team/export")
+def export_contacts():
+    """Download the list: ?format=csv (spreadsheet, default) or ?format=vcf (phone contacts).
+    Partners get their own contacts; Gianni gets everyone's, or one person's with ?owner=gianni|<id>."""
+    a = _auth()
+    if not a:
+        return _deny()
+    role, p = a
+    try:
+        idx = booking_index()
+    except Exception:
+        idx = {"email": {}, "phone": {}, "name": {}}
+    with _connect() as con:
+        names = _owner_names(con)
+        if role == "admin":
+            raw = request.args.get("owner")
+            if raw in (None, ""):
+                rows = con.execute("SELECT * FROM contacts ORDER BY name COLLATE NOCASE").fetchall()
+            else:
+                oid = _owner_for(con, role, p, raw)
+                rows = con.execute("SELECT * FROM contacts WHERE owner_id IS ? ORDER BY name COLLATE NOCASE",
+                                   (oid,)).fetchall()
+        else:
+            rows = con.execute("SELECT * FROM contacts WHERE owner_id=? ORDER BY name COLLATE NOCASE",
+                               (p["id"],)).fetchall()
+    texts = _sms_source() if _sms_source else set()
+    stamp = today().isoformat()
+    if request.args.get("format") == "vcf":
+        def esc(v):
+            return (v or "").replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;").replace("\n", " ")
+        cards = []
+        for c in rows:
+            first, _, last = (c["name"] or "").partition(" ")
+            lines = ["BEGIN:VCARD", "VERSION:3.0", f"N:{esc(last)};{esc(first)};;;", f"FN:{esc(c['name'])}"]
+            if c["phone"]:
+                lines.append(f"TEL;TYPE=CELL:{esc(c['phone'])}")
+            if c["email"]:
+                lines.append(f"EMAIL:{esc(c['email'])}")
+            if c["instagram"]:
+                lines.append(f"URL:https://instagram.com/{esc(c['instagram'])}")
+            lines.append("NOTE:" + esc(f"Sfida Dec 6 · via {names.get(c['owner_id'], '?')}" +
+                                        (f" · {c['notes']}" if c["notes"] else "")))
+            lines.append("END:VCARD")
+            cards.append("\r\n".join(lines))
+        return Response("\r\n".join(cards) + "\r\n", mimetype="text/vcard",
+                        headers={"Content-Disposition": f"attachment; filename=sfida-contacts-{stamp}.vcf",
+                                 "Cache-Control": "no-store"})
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["Name", "Phone", "Email", "Instagram", "Message from", "Type", "Status", "Booked", "Guests booked",
+                "Seating", "Next follow-up", "Times messaged", "Auto email OK", "Text sign-up", "Unsubscribed",
+                "Note", "Added"])
+    status_names = {"new": "Not messaged yet", "contacted": "Messaged", "maybe": "Maybe", "yes": "Said yes",
+                    "declined": "Can't make it"}
+    for c in rows:
+        booked, b = match(c, idx)
+        w.writerow([c["name"], c["phone"] or "", c["email"] or "", ("@" + c["instagram"]) if c["instagram"] else "",
+                    names.get(c["owner_id"], "?"), {"captain": "Table captain", "vip": "VIP"}.get(c["tier"], "Guest"),
+                    status_names.get(c["status"], c["status"]),
+                    {"booked": "Yes", "possible": "Maybe (name match)"}.get(booked, "No"),
+                    (b or {}).get("guests") or "", (b or {}).get("seating") or "", c["next_follow_up"] or "",
+                    c["touches"], "Yes" if c["auto_email"] else "No", "Yes" if digits(c["phone"]) in texts else "No",
+                    "Yes" if c["opted_out"] else "No", c["notes"] or "", (c["created_at"] or "")[:10]])
+    return Response("\ufeff" + buf.getvalue(), mimetype="text/csv",
+                    headers={"Content-Disposition": f"attachment; filename=sfida-contacts-{stamp}.csv",
+                             "Cache-Control": "no-store"})
 
 
 def _clean(body):
@@ -320,6 +421,19 @@ def _clean(body):
         "instagram": (body.get("instagram") or "").strip().lstrip("@")[:60], "tier": tier,
         "notes": (body.get("notes") or "").strip()[:500], "auto_email": 1 if body.get("auto_email") else 0,
     }
+
+
+def _owner_for(con, role, p, raw):
+    """Whose list a contact is on (and so whose wording it gets). Partners: always themselves."""
+    if role != "admin":
+        return p["id"]
+    if raw in (None, "", "gianni", "null"):
+        return None
+    try:
+        pid = int(raw)
+    except (TypeError, ValueError):
+        return None
+    return pid if con.execute("SELECT 1 FROM partners WHERE id=?", (pid,)).fetchone() else None
 
 
 def _find_dup(con, f):
@@ -357,9 +471,9 @@ def add_contact():
         return jsonify(error="Add a name."), 400
     if not (f["phone"] or f["email"] or f["instagram"]):
         return jsonify(error="Add a phone number, email or Instagram handle so you can reach them."), 400
-    owner_id = None if role == "admin" else p["id"]
     who = ADMIN_NAME if role == "admin" else p["name"]
     with _db_lock, _connect() as con:
+        owner_id = _owner_for(con, role, p, body.get("owner_id"))
         dup = _find_dup(con, f)
         if dup and not body.get("force"):
             return jsonify(error=f"{dup['name']} is already on the list (added by "
@@ -376,10 +490,10 @@ def bulk_add():
         return _deny()
     role, p = a
     body = request.get_json(silent=True) or {}
-    owner_id = None if role == "admin" else p["id"]
     who = ADMIN_NAME if role == "admin" else p["name"]
     added, skipped = 0, []
     with _db_lock, _connect() as con:
+        owner_id = _owner_for(con, role, p, body.get("owner_id"))
         for line in (body.get("text") or "").splitlines()[:500]:
             parts = [x.strip() for x in re.split(r"[,\t;]", line) if x.strip()]
             if not parts:
@@ -439,7 +553,8 @@ def update_contact(cid):
         if "auto_email" in body and not c["opted_out"]:
             sets.append("auto_email=?"); vals.append(1 if body["auto_email"] else 0)
         if role == "admin" and "owner_id" in body:
-            sets.append("owner_id=?"); vals.append(body["owner_id"])
+            sets.append("owner_id=?"); vals.append(_owner_for(con, role, p, body["owner_id"]))
+            _log(con, cid, who, "message_from", str(body["owner_id"]))
         if sets:
             sets.append("updated_at=?"); vals.append(now_iso())
             con.execute(f"UPDATE contacts SET {', '.join(sets)} WHERE id=?", (*vals, cid))
@@ -539,22 +654,62 @@ def delete_partner(pid):
     return jsonify(ok=True)
 
 
+def _sender_param(a, raw):
+    """Admin may pick any sender ('gianni' or a partner id); a partner always gets their own."""
+    role, p = a
+    if role != "admin":
+        return p["id"]
+    if raw in (None, "", "gianni", "null"):
+        return None
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        return None
+
+
 @bp.get("/api/team/templates")
 def get_templates():
-    if not _auth():
+    a = _auth()
+    if not a:
         return _deny()
+    sender = _sender_param(a, request.args.get("sender"))
     with _connect() as con:
-        return jsonify(templates=templates(con))
+        tpls = templates(con)
+        out = {"sender": "gianni" if sender is None else sender, "messages": sender_set(con, sender, tpls),
+               "senders": [{"id": "gianni", "name": ADMIN_NAME}] + [
+                   {"id": r["id"], "name": r["name"]} for r in con.execute("SELECT id, name FROM partners ORDER BY name")]}
+        if a[0] == "admin" and sender is None:
+            out["emails"] = {k: tpls[k] for k in EMAIL_KEYS}
+    return jsonify(out)
 
 
 @bp.put("/api/team/templates")
 def put_templates():
-    if not _admin_only():
+    a = _auth()
+    if not a:
         return _deny()
     body = request.get_json(silent=True) or {}
-    clean = {k: str(v)[:2000] for k, v in body.items() if k in DEFAULT_TEMPLATES and str(v).strip()}
+    sender = _sender_param(a, body.get("sender"))
+    msgs = {k: str(v).strip()[:1000] for k, v in (body.get("messages") or {}).items() if k in STAGES}
     with _db_lock, _connect() as con:
-        _set_setting(con, "templates", clean)
+        if sender is None:
+            g = _get_setting(con, "templates", {}) or {}
+            for st, txt in msgs.items():
+                if txt:
+                    g[GIANNI_KEYS[st]] = txt
+                else:
+                    g.pop(GIANNI_KEYS[st], None)  # empty = back to the default
+            for k, v in (body.get("emails") or {}).items():
+                if k in EMAIL_KEYS:
+                    if str(v).strip():
+                        g[k] = str(v)[:2000]
+                    else:
+                        g.pop(k, None)
+            _set_setting(con, "templates", g)
+        else:
+            if not con.execute("SELECT 1 FROM partners WHERE id=?", (sender,)).fetchone():
+                return jsonify(error="Unknown sender"), 404
+            _set_setting(con, f"tpl_p{sender}", {k: v for k, v in msgs.items() if v})
     return jsonify(ok=True)
 
 
