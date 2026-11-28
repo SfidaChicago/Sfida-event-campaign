@@ -144,7 +144,7 @@ def config():
         mode="live" if stripe.api_key.startswith(("sk_live_", "rk_live_")) else "test",
         salesOpen=sales_open(),
         salesClose=SALES_CLOSE,
-        smsNumber=sms.pretty(os.environ.get("TWILIO_FROM", "")[-10:]) if sms.configured() else "",
+        smsNumber=sms.pretty(sms.from_number()[-10:]) if sms.configured() else "",
         smsKeyword=sms.KEYWORD,
         bookedLast24h=_cache["recent"],
         maxParty=MAX_PARTY,

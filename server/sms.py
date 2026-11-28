@@ -1,4 +1,4 @@
-"""Text messages for the Dec 6 dinner, via Twilio, to people who opted in.
+"""Text messages for the Dec 6 dinner, via Telnyx (or Twilio), to people who opted in.
 
 Opt-in paths (consent is recorded with its exact wording, time and source):
   - the form on the landing page (/api/sms/optin), or
@@ -73,7 +73,18 @@ def init_db():
         """)
 
 
+def provider():
+    """Telnyx if its key is set, otherwise Twilio."""
+    return "telnyx" if os.environ.get("TELNYX_API_KEY") else "twilio"
+
+
+def from_number():
+    return os.environ.get("TELNYX_FROM" if provider() == "telnyx" else "TWILIO_FROM", "")
+
+
 def configured():
+    if provider() == "telnyx":
+        return all(os.environ.get(k) for k in ("TELNYX_API_KEY", "TELNYX_FROM"))
     return all(os.environ.get(k) for k in ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_FROM"))
 
 
@@ -96,7 +107,20 @@ def twilio_send(to, body):
         return json.loads(r.read())["sid"]
 
 
-_send = twilio_send  # tests replace this
+def telnyx_send(to, body):
+    data = json.dumps({"from": os.environ["TELNYX_FROM"], "to": to, "text": body}).encode()
+    req = urllib.request.Request("https://api.telnyx.com/v2/messages", data=data, method="POST")
+    req.add_header("Authorization", "Bearer " + os.environ["TELNYX_API_KEY"])
+    req.add_header("Content-Type", "application/json")
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read())["data"]["id"]
+
+
+def provider_send(to, body):
+    return telnyx_send(to, body) if provider() == "telnyx" else twilio_send(to, body)
+
+
+_send = provider_send  # tests replace this
 
 
 def _automation(con):
@@ -154,7 +178,7 @@ def tick(now=None):
     now = now or datetime.now(TZ)
     out = {"sent": 0, "skipped": None}
     if not configured():
-        out["skipped"] = "Texting isn't set up (Twilio keys missing)."
+        out["skipped"] = "Texting isn't set up (keys missing in Render)."
         return out
     with _connect() as con:
         if not _automation(con):
@@ -255,32 +279,74 @@ def _xml(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-@bp.post("/sms/inbound")
-def inbound():
-    if not _valid_signature():
-        return Response("Forbidden", status=403)
-    d = digits(request.form.get("From"))
-    text = (request.form.get("Body") or "").strip()
+def handle_inbound(d, text, msg_id):
+    """Shared by both providers. Returns the confirmation text to send back, or None."""
     word = re.sub(r"[^A-Z]", "", text.upper())
     with _db_lock, _connect() as con:
         con.execute("INSERT INTO sms_log(phone,at,direction,kind,body,sid) VALUES(?,?,?,?,?,?)",
-                    (d, now_iso(), "in", "reply", text[:1000], request.form.get("MessageSid")))
+                    (d, now_iso(), "in", "reply", text[:1000], msg_id))
     if word in STOP_WORDS:
-        stop(d)
-        return _twiml()  # Twilio sends the opt-out confirmation itself
+        stop(d)  # the provider sends the opt-out confirmation itself
+        return None
     if word in START_WORDS:
         subscribe(d, "", "keyword")
-        return _twiml()
+        return None
     if word in HELP_WORDS:
-        return _twiml()  # Twilio's HELP auto-reply covers this; our help text is in MESSAGES["help"]
+        return None  # the provider's HELP auto-reply covers this
     if word in JOIN_WORDS:
         subscribe(d, "", "keyword")
+        return MESSAGES["confirm"]
+    _notify_admin(d, text)
+    return None
+
+
+@bp.post("/sms/inbound")
+def inbound():
+    """Twilio webhook (form-encoded, replies with TwiML)."""
+    if not _valid_signature():
+        return Response("Forbidden", status=403)
+    d = digits(request.form.get("From"))
+    reply = handle_inbound(d, (request.form.get("Body") or "").strip(), request.form.get("MessageSid"))
+    if reply:
         with _db_lock, _connect() as con:
             con.execute("INSERT INTO sms_log(phone,at,direction,kind,body) VALUES(?,?,?,?,?)",
-                        (d, now_iso(), "out", "confirm", MESSAGES["confirm"]))
-        return _twiml(MESSAGES["confirm"])
-    _notify_admin(d, text)
-    return _twiml()
+                        (d, now_iso(), "out", "confirm", reply))
+    return _twiml(reply)
+
+
+def _telnyx_signature_ok(raw):
+    """Telnyx signs webhooks with Ed25519 over '<timestamp>|<raw body>' (public key from the portal)."""
+    key, sig, ts = (os.environ.get("TELNYX_PUBLIC_KEY"), request.headers.get("telnyx-signature-ed25519"),
+                    request.headers.get("telnyx-timestamp"))
+    if not (key and sig and ts):
+        return False
+    try:
+        import time
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        if abs(time.time() - int(ts)) > 300:
+            return False
+        Ed25519PublicKey.from_public_bytes(base64.b64decode(key)).verify(
+            base64.b64decode(sig), ts.encode() + b"|" + raw)
+        return True
+    except Exception:
+        return False
+
+
+@bp.post("/sms/telnyx")
+def inbound_telnyx():
+    """Telnyx webhook (JSON). Replies go out through the API."""
+    raw = request.get_data()
+    if not _telnyx_signature_ok(raw):
+        return Response("Forbidden", status=403)
+    data = (json.loads(raw or b"{}").get("data") or {})
+    if data.get("event_type") != "message.received":
+        return jsonify(ok=True)  # delivery reports etc.
+    p = data.get("payload") or {}
+    d = digits((p.get("from") or {}).get("phone_number"))
+    reply = handle_inbound(d, (p.get("text") or "").strip(), p.get("id"))
+    if reply and configured():
+        threading.Thread(target=send, args=(d, "confirm", reply), daemon=True).start()
+    return jsonify(ok=True)
 
 
 def _notify_admin(phone, text):
@@ -323,7 +389,7 @@ def status():
         automation = _automation(con)
     for r in replies + subs:
         r["phone"] = pretty(r["phone"])
-    return jsonify(configured=configured(), number=pretty(os.environ.get("TWILIO_FROM", "")[-10:]),
+    return jsonify(configured=configured(), provider=provider().title(), number=pretty(from_number()[-10:]),
                    keyword=KEYWORD, automation=automation, active=counts.get("active", 0),
                    stopped=counts.get("stopped", 0), sent=sent, errors=errors, replies=replies, subscribers=subs,
                    schedule="Confirmation right away · follow-up Dec 1-3 (2+ days after joining) · last call Fri Dec 4 "
@@ -346,13 +412,15 @@ def test_send():
     if not _admin():
         return jsonify(error="Unauthorized"), 401
     if not configured():
-        return jsonify(error="Add the Twilio keys in Render first."), 400
+        return jsonify(error="Add the texting keys in Render first (campaign/sms-setup.md)."), 400
     d = digits((request.get_json(silent=True) or {}).get("phone"))
     if len(d) != 10:
         return jsonify(error="Enter a 10-digit number."), 400
     ok = send(d, "test", "Osteria Sfida: test text from the team dashboard. It works!")
-    return (jsonify(ok=True) if ok else (jsonify(error="Twilio refused the message. Check the number is verified "
-                                                       "and the keys are right (see the log in Twilio)."), 502))
+    with _connect() as con:
+        err = con.execute("SELECT error FROM sms_log ORDER BY id DESC LIMIT 1").fetchone()["error"]
+    return (jsonify(ok=True) if ok else (jsonify(error=f"{provider().title()} refused the message ({err}). Check the "
+                                                       "number is approved and the keys are right."), 502))
 
 
 @bp.post("/api/sms/run-now")

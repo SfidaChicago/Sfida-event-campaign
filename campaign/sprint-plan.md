@@ -52,7 +52,7 @@ Use the short link where it has to look clean (bio, texts to friends). Use these
 
 ---
 
-**Texting:** the page now has a "text me before seats run out" sign-up, and opted-in people get automatic texts once Twilio approves the number. Submit the approval Monday at the latest: see `sms-setup.md`.
+**Texting:** the page now has a "text me before seats run out" sign-up, and opted-in people get automatic texts once the texting number (Telnyx) is approved. Submit the approval Monday at the latest: see `sms-setup.md`.
 
 ## 3. Today and tomorrow (Sat–Sun): the network push. Most important.
 

@@ -524,13 +524,13 @@ details.panel[open]>summary::after{content:"–"}
     k.append(kpi("Signed up", d.active), kpi("Stopped", d.stopped), kpi("Texts sent", Object.values(d.sent).reduce((a, n) => a + n, 0)), kpi("Failed", d.errors));
     b.append(k);
     if (!d.configured) {
-      b.append(el("p", "banner", "Texting isn't connected yet. Sign-ups are being saved and will get their confirmation once it is. Steps: campaign/sms-setup.md (Twilio number, approval, then three settings in Render)."));
+      b.append(el("p", "banner", "Texting isn't connected yet. Sign-ups are being saved and will get their confirmation once it is. Steps: campaign/sms-setup.md (texting number, approval, then the settings in Render)."));
     } else {
-      b.append(el("p", "hint", "Sending from " + d.number + ". Text-to-join keyword: " + d.keyword + "."));
+      b.append(el("p", "hint", "Sending from " + d.number + " via " + d.provider + ". Text-to-join keyword: " + d.keyword + "."));
       const lab = el("label", "check"); lab.style.marginTop = "12px";
       const cb = el("input"); cb.type = "checkbox"; cb.checked = d.automation;
       cb.addEventListener("change", async () => { const x = await api("/api/sms/automation", { method: "PUT", body: JSON.stringify({ on: cb.checked }) }); toast(x.data.automation ? "Automatic texts on" : "Automatic texts off"); });
-      lab.append(cb, el("span", null, "Send automatic texts on the schedule above (turn on once Twilio has approved the number)"));
+      lab.append(cb, el("span", null, "Send automatic texts on the schedule above (turn on once the number is approved)"));
       b.append(lab);
       const row = el("div", "quick");
       const ph = el("input"); ph.type = "tel"; ph.placeholder = "Your mobile, for a test"; ph.style.maxWidth = "220px";

@@ -98,3 +98,39 @@ def test_admin_status_and_throttle(c):
     for i in range(5):
         assert c.post("/api/sms/optin", json={"phone": f"31255501{i:02d}", "consent": True}).status_code == 200
     assert c.post("/api/sms/optin", json={"phone": "3125550199", "consent": True}).status_code == 429
+
+
+def test_telnyx_provider_and_signed_webhook(c, monkeypatch):
+    import json, time
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    priv = Ed25519PrivateKey.generate()
+    pub = base64.b64encode(priv.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)).decode()
+    monkeypatch.setenv("TELNYX_API_KEY", "KEY")
+    monkeypatch.setenv("TELNYX_FROM", "+18885550142")
+    monkeypatch.setenv("TELNYX_PUBLIC_KEY", pub)
+    assert sms.provider() == "telnyx" and sms.configured() and sms.from_number() == "+18885550142"
+    assert c.get("/api/config").json["smsNumber"] == "(888) 555-0142"
+
+    def post(body, good=True):
+        raw = json.dumps(body).encode()
+        ts = str(int(time.time()))
+        sig = base64.b64encode(priv.sign(ts.encode() + b"|" + raw)).decode()
+        return c.post("/sms/telnyx", data=raw, content_type="application/json",
+                      headers={"telnyx-timestamp": ts, "telnyx-signature-ed25519": sig if good else "AAAA"})
+
+    msg = {"data": {"event_type": "message.received", "payload": {"id": "m1", "text": "sfida",
+                                                                  "from": {"phone_number": "+13125550177"}}}}
+    assert post(msg, good=False).status_code == 403
+    tampered = json.dumps(msg).encode()
+    assert c.post("/sms/telnyx", data=tampered, content_type="application/json",
+                  headers={"telnyx-timestamp": "1", "telnyx-signature-ed25519": "AAAA"}).status_code == 403
+    assert post(msg).status_code == 200
+    time.sleep(0.2)
+    assert "3125550177" in sms.active_phones()
+    assert c.sent and c.sent[-1][0] == "+13125550177" and "you're in" in c.sent[-1][1]
+    assert post({"data": {"event_type": "message.finalized", "payload": {}}}).status_code == 200
+    stop = {"data": {"event_type": "message.received", "payload": {"id": "m2", "text": "STOP",
+                                                                   "from": {"phone_number": "+13125550177"}}}}
+    post(stop)
+    assert "3125550177" not in sms.active_phones()

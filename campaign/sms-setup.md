@@ -1,6 +1,6 @@
 # Text messages: setup (do it Monday morning at the latest)
 
-The booking server sends the texts automatically. What's missing is a phone number that carriers have approved for business texting. That takes **about 3–5 business days**, and the number can't send anything until it's approved. Submit Monday, Nov 30, and approval should land around Thursday, Dec 3 or Friday, Dec 4: in time for the last call, Sunday's "closes at 3 PM" text and the reminder to everyone who booked. It isn't guaranteed, which is why everything else in the campaign doesn't depend on it.
+The booking server sends the texts automatically through Telnyx (Twilio also works: set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` instead, with the webhook `/sms/inbound`). What's missing is a phone number that carriers have approved for business texting. That takes **about 3–5 business days**, and the number can't send anything until it's approved. Submit Monday, Nov 30, and approval should land around Thursday, Dec 3 or Friday, Dec 4: in time for the last call, Sunday's "closes at 3 PM" text and the reminder to everyone who booked. It isn't guaranteed, which is why everything else in the campaign doesn't depend on it.
 
 ## What it does once it's on
 - **Who gets texts:** only people who signed up in the "Not ready to book yet?" box on the page, or texted **SFIDA** to the number. Automated marketing texts legally need each person's prior written consent (TCPA), so the contacts partners type into the team list are **not** texted automatically. Partners keep using the one-tap Text button from their own phones.
@@ -13,17 +13,35 @@ The booking server sends the texts automatically. What's missing is a phone numb
 - **STOP** works instantly. Replies show up in the team dashboard under **Text messages**, and by email if email is set up.
 
 ## Cost
-About $2.15/month for the number and about 1–2 cents per text. For a few hundred texts, under $15 in total.
+About $1/month for a toll-free number and well under a cent per text with Telnyx. For a few hundred texts, a few dollars in total.
 
-## Steps
+## Steps (Telnyx)
 
-### 1. Twilio account (10 minutes, today)
-1. Sign up at **twilio.com** and verify your email and phone.
-2. **Upgrade the account** (Admin → Account billing → Upgrade) and add $20. Trial accounts can only text verified numbers.
-3. **Phone Numbers → Buy a number** → Country: United States → Type: **Toll-free**, with SMS ticked → Buy.
+### 1. Account and number
+1. Sign up at **telnyx.com** and add a payment method. Telnyx may ask you to verify your identity before you can buy numbers; do that first.
+2. **Messaging → Programmable Messaging → Create Messaging Profile.** Go through the six steps:
+   - **1. Details:** Name `Sfida dinner`.
+   - **2. Allowed destinations:** United States (add Canada if you like).
+   - **3. Inbound:**
+     - **Webhook URL:** `https://sfida-booking.onrender.com/sms/telnyx`
+     - Leave **Webhook Failover URL** and both **MM7** fields empty.
+   - **4. Outbound:** leave the defaults.
+   - **5. Senders:** skip for now (you'll add the number in step 3 below).
+   - **6. Keywords:** keep the default STOP/HELP handling on. Don't add SFIDA as a keyword here: the server replies to it itself.
+   - Save.
+3. **Numbers → Search & Buy Numbers** → United States → **Toll-free**, with SMS → buy one. Then open the number (or go back to the profile's **Senders** step) and assign it to the **Sfida dinner** messaging profile.
 
-### 2. Toll-free verification (15 minutes; submit as early as possible)
-**Phone Numbers → Regulatory Compliance → Toll-Free Verifications → Create** (or open the number → "Verify this number"). Use these answers:
+### 2. Keys for the server
+1. **Account settings → Keys & Credentials → API Keys → Create API Key**: copy it. It's shown once, so keep it somewhere safe.
+2. On the same page, open **Public Key** and copy it. The server uses it to check that incoming texts really come from Telnyx.
+3. In Render → **sfida-booking → Environment**, add:
+   - `TELNYX_API_KEY`: the API key
+   - `TELNYX_PUBLIC_KEY`: the public key
+   - `TELNYX_FROM`: your toll-free number, as `+18885550142`
+4. Save. Render redeploys, and the page now shows "Or text SFIDA to (888) …" under the sign-up box. Paste keys only into Render, never into a chat.
+
+### 3. Toll-free verification (15 minutes; submit as early as possible)
+**Messaging → Toll-Free Compliance → create a verification request** for your number. Use these answers:
 
 | Field | Answer |
 |---|---|
@@ -50,15 +68,7 @@ About $2.15/month for the number and about 1–2 cents per text. For a few hundr
 
 Don't put the tinyurl link in the sample or the messages. Carriers reject link shorteners.
 
-### 3. Connect the number to the server (5 minutes)
-1. In Twilio, open the number → **Messaging configuration** → "A message comes in": **Webhook**, `https://sfida-booking.onrender.com/sms/inbound`, **HTTP POST** → Save.
-2. In Render → **sfida-booking → Environment**, add:
-   - `TWILIO_ACCOUNT_SID`: from the Twilio console home page (starts with `AC`)
-   - `TWILIO_AUTH_TOKEN`: from the same page (keep it secret; paste it only into Render)
-   - `TWILIO_FROM`: the toll-free number, as `+18335550100`
-3. Save. Render redeploys. The page now also shows "Or text SFIDA to (833) …" under the sign-up box.
-
-### 4. When Twilio approves the number
+### 4. When the number is approved (Telnyx emails you)
 1. Open the team dashboard → **Text messages** → **Send test text** to your own phone.
 2. Tick **Send automatic texts**. Anyone who signed up while you waited gets their confirmation straight away; everything else follows the schedule.
 3. Add "Text **SFIDA** to (833) …" to your stories, the table cards and the last-call graphics.
