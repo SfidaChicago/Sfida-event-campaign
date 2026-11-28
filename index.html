@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="sfida-api" content="https://sfida-booking.onrender.com">
+<!-- Google Analytics 4: paste the Measurement ID (G-XXXXXXXXXX) here to switch tracking on -->
+<meta name="ga4-id" content="">
 <title>Sfida December Dinner</title>
 <meta name="description" content="Chef Gianni Secchi trained under his brother Stefano Secchi at Rezdôra, the Michelin-starred New York restaurant. Sardinian by family, he moved to Chicago to cook the regional Italian food the city is missing. Sunday, December 6 at SUSU in the West Loop: seven courses from Sardinia and Emilia-Romagna, for one night only.">
 <meta property="og:title" content="The Italian dinner Chicago hasn't had yet · Sunday, December 6">
@@ -526,6 +528,30 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   const API = ((document.querySelector('meta[name="sfida-api"]') || {}).content || "").replace(/\/$/, "");
   const params = new URLSearchParams(location.search);
   const TEST = params.get("test") === "1";
+
+  // Analytics: loads only when a GA4 Measurement ID is set in <meta name="ga4-id">.
+  const GA = ((document.querySelector('meta[name="ga4-id"]') || {}).content || "").trim();
+  if (/^G-[A-Z0-9]+$/.test(GA)) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag("js", new Date());
+    gtag("config", GA);
+    const sc = document.createElement("script");
+    sc.async = true; sc.src = "https://www.googletagmanager.com/gtag/js?id=" + GA;
+    document.head.appendChild(sc);
+  }
+  const track = (name, p) => { try { if (window.gtag) gtag("event", name, Object.assign({ test_mode: TEST }, p || {})); } catch (e) {} };
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a");
+    if (!a) return;
+    const where = (a.closest("section,header,nav,footer,.bar") || {}).id || (a.closest(".bar") ? "sticky_bar" : (a.closest("nav") ? "nav" : "page"));
+    const href = a.getAttribute("href") || "";
+    if (href === "#booking") track("reserve_click", { location: where });
+    else if (a.id === "otBtn") track("opentable_click", { location: where });
+    else if (href.includes("instagram.com/reel")) track("reel_click", { location: where });
+    else if (href.includes("instagram.com")) track("instagram_click", { location: where });
+    else if (href.includes("google.com/maps")) track("directions_click", { location: where });
+  });
   const PRICES = { tasting: 120, pairing: 170 };
   let DEPOSIT = 40;
   const NAMES = { tasting: "Tasting menu", pairing: "With wine pairing" };
@@ -650,6 +676,9 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       $("book").hidden = true;
       $("checkoutWrap").hidden = false;
       checkout.mount("#checkout");
+      track("begin_checkout", { currency: "USD", value: DEPOSIT * guests(), seating: LABELS[s], guests: guests(),
+        items: [{ item_id: "pairing", item_name: "Tasting with wine pairing", quantity: q.pairing, price: DEPOSIT },
+                { item_id: "tasting", item_name: "Tasting menu", quantity: q.tasting, price: DEPOSIT }].filter(i => i.quantity) });
       $("checkoutWrap").scrollIntoView({ behavior: "smooth", block: "start" });
       busy = false;
     } catch (e) {
@@ -681,6 +710,12 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
         $("confEmail").textContent = data.email ? "Your deposit receipt is on its way to " + data.email + "." : "Your deposit receipt is on its way by email.";
         $("book").hidden = true;
         $("confirmed").hidden = false;
+        let seen = false;
+        try { seen = sessionStorage.getItem("sfida-tx-" + id) === "1"; sessionStorage.setItem("sfida-tx-" + id, "1"); } catch (e) {}
+        if (!seen) track("purchase", { transaction_id: id, currency: "USD", value: Number(data.deposit), seating: data.seating,
+          guests: data.guests, menu_total: Number(data.menuTotal),
+          items: [{ item_id: "pairing", item_name: "Tasting with wine pairing", quantity: data.pairing, price: DEPOSIT },
+                  { item_id: "tasting", item_name: "Tasting menu", quantity: data.tasting, price: DEPOSIT }].filter(i => i.quantity) });
         $("booking").scrollIntoView({ block: "start" });
         return true;
       }
