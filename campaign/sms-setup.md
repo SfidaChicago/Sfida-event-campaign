@@ -2,6 +2,26 @@
 
 The booking server sends the texts automatically through Telnyx (Twilio also works: set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` instead, with the webhook `/sms/inbound`). What's missing is a phone number that carriers have approved for business texting. That takes **about 3–5 business days**, and the number can't send anything until it's approved. Submit Monday, Nov 30, and approval should land around Thursday, Dec 3 or Friday, Dec 4: in time for the last call, Sunday's "closes at 3 PM" text and the reminder to everyone who booked. It isn't guaranteed, which is why everything else in the campaign doesn't depend on it.
 
+## Fastest route: a local number registered as a sole proprietor (try this first)
+Telnyx's documentation says sole-proprietor 10DLC campaigns are typically approved automatically and active immediately. If Telnyx sends the brand to a manual identity check, that can add time. It gives you a Chicago 312/773 number instead of a toll-free one. Limits: one number, and modest daily volume, plenty for a few hundred texts. It's for people **without** an EIN. If you have an LLC with an EIN, register a standard brand instead (approval usually takes days).
+
+1. **Messaging → 10DLC → Brands → Create brand** → entity type **Sole Proprietor**. Enter your legal name, home or business address, email and **your own mobile number**: Telnyx texts it a code to confirm it's you. Enter the code.
+2. **10DLC → Campaigns → Create campaign** for that brand. Use these answers (the same ones as the toll-free form below):
+   - **Description:** the "Use case description" below.
+   - **Message flow / opt-in:** the "How people opt in" text below, including the website link and the opt-in image link `https://sfidachicago.github.io/Sfida-event-campaign/assets/sms-optin.png`.
+   - **Sample messages:** the sample below, plus: `Osteria Sfida: last call for Sunday's dinner at SUSU. Booking closes Sunday at 3 PM, or sooner if the seats go. https://sfidachicago.github.io/Sfida-event-campaign/?utm_source=sms Reply STOP to opt out`
+   - **Opt-in keyword:** SFIDA. **Opt-out:** STOP. **Help:** HELP.
+   - **Help message:** `Osteria Sfida: texts about Chef Gianni Secchi's Dec 6 dinner at SUSU. Questions? DM @giannisecchi1 on Instagram. Reply STOP to opt out.`
+   - **Opt-in confirmation message:** `Osteria Sfida: you're in for texts about Chef Gianni Secchi's Dec 6 dinner at SUSU. Up to 4 msgs. Msg & data rates may apply. Reply HELP for help, STOP to opt out.`
+   - Tick **embedded links** (yes); age-gated (no); direct lending (no).
+   - **Privacy policy:** `https://sfidachicago.github.io/Sfida-event-campaign/privacy.html` · **Terms:** `https://sfidachicago.github.io/Sfida-event-campaign/sms-terms.html`
+3. **Numbers → Search & Buy Numbers** → United States → **Local**, area code 312 or 773, with SMS → buy one.
+4. Assign the number to the **campaign** (10DLC → Campaigns → your campaign → assign number) and to the **Sfida dinner** messaging profile.
+5. In Render, set `TELNYX_FROM` to this local number (for example `+13125550142`), along with `TELNYX_API_KEY` and `TELNYX_PUBLIC_KEY` (see "Keys for the server" below).
+6. As soon as the campaign shows **Active** and the number is assigned: in the team dashboard, open **Text messages**, send a test, then tick **Send automatic texts**.
+
+You don't also need a toll-free number. Skip "Account and number" step 3 and the toll-free verification, unless the sole-proprietor campaign gets stuck in review; then submit the toll-free one as a backup.
+
 ## What it does once it's on
 - **Who gets texts:** only people who signed up in the "Not ready to book yet?" box on the page, or texted **SFIDA** to the number. Automated marketing texts legally need each person's prior written consent (TCPA), so the contacts partners type into the team list are **not** texted automatically. Partners keep using the one-tap Text button from their own phones.
 - **What gets sent** (Chicago time, never after 8 PM, and never to anyone who has booked: they're matched by phone number against the Stripe bookings):
