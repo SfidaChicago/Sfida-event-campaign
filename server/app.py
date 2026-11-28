@@ -77,7 +77,7 @@ app = Flask(__name__)
 CORS(app, resources={r"/api/*": {"origins": ALLOWED_ORIGINS}})
 
 _lock = threading.Lock()
-_cache = {"at": 0.0, "used": None}
+_cache = {"at": 0.0, "used": None, "recent": 0}
 
 
 def _event_sessions():
@@ -91,6 +91,7 @@ def _event_sessions():
 def _count_used():
     used = {k: 0 for k in SEATINGS}
     now = time.time()
+    recent = 0
     for s in _event_sessions():
         md = s.get("metadata") or {}
         seating = md.get("seating")
@@ -100,8 +101,11 @@ def _count_used():
         status = s.get("status")
         if status == "complete":
             used[seating] += guests
+            if (s.get("created") or 0) > now - 86400:
+                recent += guests
         elif status == "open" and (s.get("expires_at") or 0) > now:
             used[seating] += guests
+    _cache["recent"] = recent
     return used
 
 
@@ -135,6 +139,8 @@ def config():
         publishableKey=PUBLISHABLE_KEY,
         mode="live" if stripe.api_key.startswith(("sk_live_", "rk_live_")) else "test",
         salesOpen=sales_open(),
+        salesClose=SALES_CLOSE,
+        bookedLast24h=_cache["recent"],
         maxParty=MAX_PARTY,
         deposit=DEPOSIT_CENTS,
         policy=POLICY_TEXT,

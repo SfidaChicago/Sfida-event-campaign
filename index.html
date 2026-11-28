@@ -75,6 +75,8 @@ nav .btn{min-height:42px;padding:0 18px;font-size:16px}
 .cta-row small{font-size:16px;color:var(--muted)}
 .avail{font-weight:600;color:var(--wine);font-size:17px;margin:14px 0 0}
 .close .avail{color:inherit;margin:14px 0 0}
+.deadline{font-size:16px;color:var(--muted);margin:4px 0 0}
+.close .deadline{color:inherit;opacity:.85}
 .portrait{position:relative;min-height:560px;overflow:hidden;border-radius:2px;margin:0}
 .portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .portrait figcaption{position:absolute;left:0;right:0;bottom:0;padding:56px 22px 18px;background:linear-gradient(transparent,rgba(12,9,7,.85));color:#f6efe4;font-size:17px}
@@ -295,6 +297,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
         <small>Seatings at 5:00 and 7:30 PM. Book right here in about two minutes.</small>
       </div>
       <p class="avail" data-avail hidden></p>
+      <p class="deadline" data-deadline hidden></p>
     </div>
     <figure class="portrait">
       <img src="assets/chef.webp" alt="Chef Gianni Secchi in chef's whites, leaning on a marble counter in the Osteria Sfida kitchen" width="1122" height="1402">
@@ -412,7 +415,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   <div class="wrap">
     <div class="how-head">
       <h2>Reserve your seats</h2>
-      <p>Pick a seating, choose a menu for each guest, and pay a $40-per-guest deposit right here to confirm your table. The rest is paid after the meal.</p>
+      <p>Pick a seating, choose a menu for each guest, and pay a $40-per-guest deposit right here to confirm your table. The rest is paid after the meal. Booking closes Sunday, December 6 at 3 PM, or sooner if the 100 seats are gone.</p>
     </div>
 
     <div class="book" id="book">
@@ -496,11 +499,12 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 </section>
 
 <section class="band close">
-  <h2>One night. Two seatings. Then it's gone.</h2>
+  <h2>One night. 100 seats. Then this menu is gone.</h2>
   <p>Sunday, December 6, at SUSU in the West Loop. Chef Gianni's first dinner for Chicago, cooked the way he learned it at Rezdôra. 100 seats across two seatings.</p>
   <a class="btn" href="#booking">Reserve your seat</a>
   <small>5:00 or 7:30 PM · $120, or $170 with wine pairing · $40 deposit per guest holds your seats</small>
   <p class="avail" data-avail hidden></p>
+  <p class="deadline" data-deadline hidden></p>
 </section>
 
 <section class="band">
@@ -572,22 +576,45 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   const guests = () => q.tasting + q.pairing;
   const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 
-  // Real availability only: shown when a seating is nearly full or sold out, and a booked count
-  // once it's meaningful. Nothing is shown until the server has answered.
-  function availability() {
-    const ids = Object.keys(left);
-    if (ids.some(k => left[k] == null)) return;
-    const parts = ids.map(k => left[k] === 0 ? LABELS[k] + " is sold out" : left[k] <= 15 ? "only " + plural(left[k], "seat") + " left at " + LABELS[k] : "").filter(Boolean);
-    const booked = 100 - ids.reduce((a, k) => a + left[k], 0);
-    let text = parts.join(" · ");
-    if (booked >= 30) text = booked + " guests already booked" + (text ? " · " + text : "");
-    if (text) text = text.charAt(0).toUpperCase() + text.slice(1) + ".";
-    const out = ids.every(k => left[k] === 0);
-    if (out) text = "Both seatings are sold out. Follow @giannisecchi1 for the next dinner.";
-    document.querySelectorAll("[data-avail]").forEach(p => { p.textContent = text; p.hidden = !text; });
-    const urgent = parts.length || out;
-    $("barSub").textContent = out ? "Sold out" : urgent ? parts[0].charAt(0).toUpperCase() + parts[0].slice(1) : "$40 per guest deposit";
+  // Urgency from real data only: exact seats left, guests booked in the last 24 hours (from paid
+  // bookings) and a countdown to the real booking deadline. Nothing here is invented.
+  let recent = 0, closeAt = 1796590800; // Dec 6, 3:00 PM Chicago; replaced by the server's value
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function deadlineText() {
+    const ms = closeAt * 1000 - Date.now();
+    if (ms <= 0) return "";
+    const h = Math.floor(ms / 36e5), d = Math.floor(h / 24), m = Math.floor(ms / 6e4) % 60;
+    if (h >= 72) return "Booking closes in " + d + " days";
+    if (h >= 24) return "Booking closes in " + d + (d === 1 ? " day " : " days ") + (h % 24) + " hr";
+    if (h >= 1) return "Booking closes in " + h + " hr " + m + " min";
+    return "Booking closes in " + Math.max(1, m) + " min";
   }
+  function availability() {
+    const ids = Object.keys(left), known = !ids.some(k => left[k] == null);
+    const dl = deadlineText();
+    document.querySelectorAll("[data-deadline]").forEach(p => { p.textContent = dl ? dl + " · Sunday, Dec 6 at 3 PM" : ""; p.hidden = !dl; });
+    if (!known) { $("barSub").textContent = dl || "$40 per guest deposit"; return; }
+    const total = ids.reduce((a, k) => a + left[k], 0);
+    const out = total === 0;
+    const near = ids.filter(k => left[k] > 0 && left[k] <= 20).map(k => "only " + plural(left[k], "seat") + " left at " + LABELS[k]);
+    const gone = ids.filter(k => left[k] === 0).map(k => LABELS[k] + " is sold out");
+    const lines = [];
+    if (out) lines.push("Both seatings are sold out. Follow @giannisecchi1 for the next dinner.");
+    else {
+      if (!gone.length) lines.push(total < 100 ? total + " of 100 seats left" : "100 seats, one night only");
+      lines.push(...gone, ...near);
+      if (recent >= 2) lines.push(recent + " guests booked in the last 24 hours");
+    }
+    const text = cap(lines.join(" · ")) + ".";
+    document.querySelectorAll("[data-avail]").forEach(p => { p.textContent = text; p.hidden = false; });
+    const hours = (closeAt * 1000 - Date.now()) / 36e5;
+    $("barSub").textContent = out ? "Sold out"
+      : gone.length || near.length ? cap((gone[0] || near[0]))
+      : hours < 48 && dl ? dl
+      : recent >= 2 ? recent + " booked in the last 24 hrs"
+      : total < 100 ? total + " of 100 seats left" : "$40 per guest deposit";
+  }
+  setInterval(() => availability(), 60000);
 
   function render() {
     $("q-tasting").textContent = q.tasting;
@@ -617,7 +644,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     if (!busy) $("payBtn").textContent = g ? "Pay " + fmt(dep) + " deposit" : "Pay deposit";
     for (const id in left) {
       const el = document.querySelector('[data-left="' + id + '"]'), n = left[id], opt = el.closest(".seat-opt");
-      el.textContent = n == null ? "50 seats" : n === 0 ? "Sold out" : n <= 20 ? "Only " + plural(n, "seat") + " left" : "Seats available";
+      el.textContent = n == null ? "50 seats" : n === 0 ? "Sold out" : n <= 20 ? "Only " + plural(n, "seat") + " left" : plural(n, "seat") + " left";
       opt.classList.toggle("out", n === 0);
       opt.querySelector("input").disabled = n === 0;
     }
@@ -659,6 +686,8 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       maxParty = data.maxParty || 12;
       if (data.deposit) DEPOSIT = data.deposit / 100;
       (data.seatings || []).forEach(x => { left[x.id] = x.remaining; });
+      recent = data.bookedLast24h || 0;
+      if (data.salesClose) closeAt = data.salesClose;
       state = data.salesOpen ? "live" : "closed";
       if (left[seat()] === 0) {
         const other = Object.keys(left).find(k => left[k] > 0);

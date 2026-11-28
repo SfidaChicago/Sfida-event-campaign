@@ -161,3 +161,13 @@ def test_cancelled_bookings_free_seats(client, monkeypatch):
     monkeypatch.setattr(appmod, "CANCELLED", {sid})
     assert remaining(client) == 4
     assert client.get("/api/admin/bookings?key=secret").json["bookings"] == []
+
+
+def test_config_reports_recent_bookings_and_deadline(client):
+    sid = client.post("/api/checkout", json={"seating": "1930", "pairing": 3}).json["sessionId"]
+    appmod._cache.update(at=0, used=None)
+    assert client.get("/api/config").json["bookedLast24h"] == 0  # unpaid holds don't count
+    client.fake.pay(sid)
+    appmod._cache.update(at=0, used=None)
+    c = client.get("/api/config").json
+    assert c["bookedLast24h"] == 3 and c["salesClose"] == appmod.SALES_CLOSE

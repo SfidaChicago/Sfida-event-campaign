@@ -13,6 +13,13 @@ Written Nov 28, eight days out. The goal: turn visitors to the booking page into
 2. **Real social proof.** Once 30 or more guests have booked, the page says "N guests already booked". The number comes from the server and is never typed in by hand.
 3. **Gift and group FAQs.** "Can I book for someone else, or as a gift?" (yes: put their name on the booking; it's December). "We're a group of more than 12" (book up to 12, or DM for bigger groups).
 
+### Urgency push (Nov 28, later)
+Gianni asked for more urgency. Fake scarcity was ruled out: invented seat counts or deadlines are deceptive advertising under FTC rules and the Illinois Consumer Fraud Act, and guests can check. Instead, every urgency signal now comes from real data:
+- **Exact seats left, always shown** ("57 of 100 seats left"; each seating shows its own count) once the server answers.
+- **Guests booked in the last 24 hours**, from paid bookings (shown when 2 or more).
+- **Live countdown to the real booking deadline** (Sunday, Dec 6 at 3 PM, the server's `SALES_CLOSE`). The phone bar switches to it in the last 48 hours.
+- **Copy:** "One night. 100 seats. Then this menu is gone." and the deadline in the booking intro.
+
 ## Decisions for Gianni (each one can lift bookings)
 - **Let guests transfer seats.** "Can't make it? Send a friend in your place." This takes the sting out of a non-refundable deposit without giving any money back. Say yes and I'll add it to the FAQ and the checkout text.
 - **One real quote or endorsement.** Social proof is the biggest gap on the page. In order of strength: Stefano sharing the page or saying one line about you; a line from someone who has eaten your food; a press mention. Real ones only.
