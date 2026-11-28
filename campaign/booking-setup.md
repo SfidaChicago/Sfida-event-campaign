@@ -1,6 +1,6 @@
 # On-page booking: setup and go-live
 
-The landing page takes reservations directly. Guests pick a seating and a menu for each guest, then pay a **$40 deposit per booking** through Stripe, right on the page. The rest of the bill, minus the $40, plus gratuity, is paid at the restaurant after the meal. A small server (`server/`) creates the checkout, counts seats per seating and stops at 50 each. Stripe keeps all the records, so there's no separate database.
+The landing page takes reservations directly. Guests pick a seating and a menu for each guest, then pay a **$40 deposit per guest** through Stripe, right on the page. The rest of the bill, minus the deposit, plus gratuity, is paid at the restaurant after the meal. A small server (`server/`) creates the checkout, counts seats per seating and stops at 50 each. Stripe keeps all the records, so there's no separate database.
 
 **How the page behaves**
 - The server isn't running yet → the booking box shows a "Reserve on OpenTable" button (sales keep working).
@@ -14,7 +14,7 @@ The landing page takes reservations directly. Guests pick a seating and a menu f
 
 ## 2. Render (about 10 minutes, $7/month)
 1. Log in to render.com (the same account as the startuptrading server is fine).
-2. **New → Blueprint**, connect the `LossVegasShow/Sfida-event-campaign` repo, and Render reads `render.yaml`.
+2. **New → Blueprint**, connect the `sfidachicago/Sfida-event-campaign` repo, and Render reads `render.yaml`.
 3. When asked, paste `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` (the test ones first).
 4. Set `TAKEN_1700` and `TAKEN_1930` to the number of guests already booked on OpenTable at 5:00 and 7:30.
 5. Deploy. The address should be `https://sfida-booking.onrender.com`. If Render gives a different one, tell Claude so the page can be pointed at it (it's the `sfida-api` line at the top of `index.html`).
@@ -23,10 +23,10 @@ The landing page takes reservations directly. Guests pick a seating and a menu f
 The plan is "Starter" on purpose. Free Render servers fall asleep and take about a minute to wake up, and a buyer won't wait that long.
 
 ## 3. Test it yourself
-1. Open https://lossvegasshow.github.io/Sfida-event-campaign/?test=1#booking
-2. Pick a seating and guests, then press **Pay $40 deposit**.
+1. Open https://sfidachicago.github.io/Sfida-event-campaign/?test=1#booking
+2. Pick a seating and guests, then press **Pay $80 deposit** (for 2 guests; the amount is $40 × guests).
 3. Pay with Stripe's test card: `4242 4242 4242 4242`, any future date, any 3-digit code, any ZIP.
-4. You should land on "You're booked", showing the $40 deposit and the balance due after the meal, and receive a test receipt by email.
+4. You should land on "You're booked", showing the deposit paid ($40 per guest) and the balance due after the meal, and receive a test receipt by email.
 5. Check the seat count dropped, and look at the booking in your admin export (below).
 
 ## 4. Go live
@@ -49,5 +49,5 @@ For a spreadsheet, add `&format=csv` to the end of the link.
 - **Party size:** up to 12 guests per booking (`MAX_PARTY`).
 - **Sales close** at 3:00 PM Chicago time on December 6 (`SALES_CLOSE`).
 - **Refunds:** the deposit is non-refundable, but you can make an exception in the Stripe Dashboard. A refunded booking still counts as a taken seat, so to free it, lower `TAKEN_xxxx` by that many guests.
-- **Deposit amount** is `DEPOSIT_CENTS` (default 4000 = $40 per booking).
+- **Deposit amount** is `DEPOSIT_CENTS` (default 4000 = $40 per guest).
 - **Policy text** shown at checkout is `POLICY_TEXT` (default: deposit non-refundable and credited to the bill; the rest plus gratuity paid after the meal).

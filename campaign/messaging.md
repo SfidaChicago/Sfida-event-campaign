@@ -15,7 +15,7 @@ People don't buy a $120 tasting menu for the dishes. They buy the story they'll 
 - **Scarcity that's true:** one night, two seatings, a menu that won't be repeated. Don't invent seat counts. Once the real number is known, "X seats left" is the strongest line we have.
 - **Clarity over cleverness:** the confusing booking flow was costing seats. Every touchpoint says the same three steps and the same three numbers ($40, $120, $170).
 - **A default choice:** the wine pairing is marked as the chef's recommendation. Most guests take the recommended option when it's framed as "the way the menu was designed", and it raises the average spend per guest.
-- **Low friction to start:** "Takes two minutes. $40 holds your seat" sits next to every button.
+- **Low friction to start:** "Takes two minutes. $40 a guest holds your seat" sits next to every button.
 - **A personal voice:** the letter from Gianni is in first person. Chef dinners are bought from a person, not a restaurant.
 
 ## Words to use / avoid

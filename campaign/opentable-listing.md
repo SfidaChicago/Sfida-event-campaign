@@ -15,10 +15,10 @@ Sardinian Tasting Dinner by Chef Gianni Secchi · One Night Only · Sunday, Dece
 >
 > **How booking works**
 > 1. **Pick your seating.** There are two seatings of the same dinner, at 5:00 PM and 7:30 PM, with 50 seats at each.
-> 2. **Pay a $40 deposit per booking** (not per guest) to hold your table. It comes off your bill on the night and is non-refundable.
+> 2. **Pay a $40 deposit per guest** to hold your table. It comes off your bill on the night and is non-refundable.
 > 3. **Choose a menu for each guest:** $120 tasting menu, or $170 with the wine pairing (seven Italian wines, one with each course). We ask now because the kitchen buys for every guest.
 >
-> After the meal you pay the rest of your menu total, minus your $40, plus gratuity.
+> After the meal you pay the rest of your menu total, minus your deposit, plus gratuity.
 >
 > **Menu:** caramelized onion tartlet · Gemma Sarda salad · Cassuli ai Funghi · Strozzapreti Brunelli · Loringhittas alla Pastorale · Guancia Brasata al Cannonau · Biancomangiare
 >

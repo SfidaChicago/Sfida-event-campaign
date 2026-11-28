@@ -13,7 +13,7 @@
 
 **Primary text, option 2:**
 > Chicago knows Italian-American. This is Italian. Sardinian roots, trained at Michelin-starred Rezdôra NYC. Chef Gianni Secchi's first dinner in Chicago.
-> Sunday, December 6. 100 seats. $40 holds your table.
+> Sunday, December 6. 100 seats. $40 a guest holds your seat.
 
 **Headline:** Trained at Michelin-starred Rezdôra. Dec 6.
 **Button:** Book Now

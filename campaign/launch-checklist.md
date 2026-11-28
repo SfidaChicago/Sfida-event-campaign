@@ -2,7 +2,8 @@
 
 ## Gianni: confirm today
 - [x] Seating times for the two buttons
-- [x] Is the $40 deposit per guest or per booking? Is it credited to the bill? Refundable?
+- [x] Deposit: $40 per guest, credited to the bill, non-refundable
+- [ ] Confirm the OpenTable experience also charges $40 per guest (if it can only charge per booking, reword `opentable-listing.md` to match)
 - [x] Is the rest of the bill paid on the night?
 - [x] What the wine pairing includes (seven wines, one per course)
 - [ ] Restaurant address

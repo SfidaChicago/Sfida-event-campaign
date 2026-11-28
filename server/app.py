@@ -1,6 +1,6 @@
 """Booking backend for the Osteria Sfida December 6 dinner.
 
-Takes a $40 deposit per booking through Stripe Embedded Checkout (the rest of the
+Takes a $40 deposit per guest through Stripe Embedded Checkout (the rest of the
 bill is paid at the restaurant after the meal) and enforces a seat cap per seating.
 Each booking records the seating and how many guests chose each menu, so the
 kitchen knows exactly what to order.
@@ -33,8 +33,8 @@ def env_int(name, default):
 
 stripe.api_key = os.environ.get("STRIPE_SECRET_KEY", "")
 PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "")
-SITE_URL = os.environ.get("SITE_URL", "https://lossvegasshow.github.io/Sfida-event-campaign/")
-ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "https://lossvegasshow.github.io").split(",") if o.strip()]
+SITE_URL = os.environ.get("SITE_URL", "https://sfidachicago.github.io/Sfida-event-campaign/")
+ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "https://sfidachicago.github.io").split(",") if o.strip()]
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
 EVENT_ID = os.environ.get("EVENT_ID", "sfida-2026-12-06")
 EVENT_LABEL = os.environ.get("EVENT_LABEL", "Sun, Dec 6")
@@ -45,10 +45,10 @@ SALES_CLOSE = env_int("SALES_CLOSE", 1796590800)
 MAX_PARTY = env_int("MAX_PARTY", 12)
 HOLD_SECONDS = 31 * 60  # Stripe requires at least 30 minutes
 CACHE_SECONDS = 10
-DEPOSIT_CENTS = env_int("DEPOSIT_CENTS", 4000)  # per booking, not per guest
+DEPOSIT_CENTS = env_int("DEPOSIT_CENTS", 4000)  # per guest
 POLICY_TEXT = os.environ.get(
     "POLICY_TEXT",
-    "The $40 deposit is non-refundable and comes off your bill on the night. "
+    "The deposit is $40 per guest, non-refundable, and comes off your bill on the night. "
     "The rest of your menu total, plus gratuity, is paid after the meal.",
 )
 
@@ -171,11 +171,12 @@ def checkout():
             "unit_amount": DEPOSIT_CENTS,
             "product_data": {
                 "name": f"Table deposit · {EVENT_LABEL}, {label} · {guests} guest{'s' if guests != 1 else ''}",
-                "description": (f"{choices}. Menu total ${menu_total / 100:,.0f}; the deposit comes off your bill "
+                "description": (f"$40 per guest · {choices}. Menu total ${menu_total / 100:,.0f}; "
+                                f"the deposit (${DEPOSIT_CENTS * guests / 100:,.0f}) comes off your bill "
                                 f"and the rest, plus gratuity, is paid after the meal."),
             },
         },
-        "quantity": 1,
+        "quantity": guests,
     }]
     metadata = {
         "event": EVENT_ID,

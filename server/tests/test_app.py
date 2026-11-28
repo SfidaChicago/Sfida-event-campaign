@@ -87,8 +87,9 @@ def test_checkout_creates_embedded_session_and_holds_seats(client):
     assert r.status_code == 200
     s = client.fake.store[r.json["sessionId"]]
     assert s._kw["ui_mode"] == "embedded"
-    assert s.amount_total == 4000  # deposit only, once per booking
-    assert len(s._kw["line_items"]) == 1 and s._kw["line_items"][0]["quantity"] == 1
+    assert s.amount_total == 12000  # deposit only: $40 x 3 guests
+    li = s._kw["line_items"]
+    assert len(li) == 1 and li[0]["quantity"] == 3 and li[0]["price_data"]["unit_amount"] == 4000
     assert s.metadata["guests"] == "3" and s.metadata["menu_total"] == str(12000 + 2 * 17000)
     assert remaining(client) == 1
 
@@ -119,11 +120,11 @@ def test_paid_sessions_count_and_admin_export(client):
     assert data["bookings"][0]["name"] == "Rossi" and data["bookings"][0]["dietary"] == "no nuts"
     csv = client.get("/api/admin/bookings?key=secret&format=csv").data.decode()
     assert "Rossi" in csv and csv.startswith("booked_at,")
-    assert data["bookings"][0]["deposit_paid"] == 40 and data["bookings"][0]["balance_due"] == 250
-    assert data["deposits_collected"] == 40 and data["balance_due_on_the_night"] == 250
+    assert data["bookings"][0]["deposit_paid"] == 80 and data["bookings"][0]["balance_due"] == 210
+    assert data["deposits_collected"] == 80 and data["balance_due_on_the_night"] == 210
     st = client.get(f"/api/session?id={sid}").json
     assert st["status"] == "complete" and st["guests"] == 2 and st["seating"] == "5:00 PM"
-    assert st["deposit"] == 40 and st["menuTotal"] == 290 and st["balance"] == 250
+    assert st["deposit"] == 80 and st["menuTotal"] == 290 and st["balance"] == 210
 
 
 def test_validation(client):

@@ -17,7 +17,7 @@ Share link everywhere: **tinyurl.com/OsteriaSfida**
 > My family is from Sardinia, and I moved to Chicago because I believe the city's traditional, regional Italian cooking isn't represented the way it deserves to be. My first dinner here is on **Sunday, December 6 at Osteria Sfida**: seven courses from Sardinia, made with the Emilia-Romagna cooking I learned at Rezdôra, with an optional pairing of seven Italian wines.
 >
 > - Two seatings, 5:00 and 7:30 PM, 50 seats each
-> - $120 per guest, or $170 with the wine pairing; $40 deposit per booking
+> - $120 per guest, or $170 with the wine pairing; $40 deposit per guest
 > - Menu highlights: hand-braided loringhittas with white lamb ragu, beef cheek braised in Cannonau, biancomangiare
 > - Details and booking: tinyurl.com/OsteriaSfida
 >
@@ -40,7 +40,7 @@ For a first dinner, the first 20–30 seats usually come from people who already
 > Hey [name]! I'm finally doing my first dinner in Chicago: Sunday, December 6. Seven courses from Sardinia (my dad's side), cooked the way I learned at Stefano's restaurant in New York. Two seatings, 5:00 or 7:30, and only 100 seats in total. It would mean a lot to have you there. Everything's here: tinyurl.com/OsteriaSfida
 
 **If they say yes:**
-> Amazing! Book through the link. It's a $40 deposit to hold your table, and it comes off the bill. Bring someone, too: the more people I know in the room, the better.
+> Amazing! Book through the link. It's a $40 deposit per guest to hold your table, and it comes off the bill. Bring someone, too: the more people I know in the room, the better.
 
 **Follow-up for "maybe" (three days before):**
 > Quick heads up: seats for Sunday are going. If you want in, here's the link: tinyurl.com/OsteriaSfida

@@ -9,10 +9,10 @@
 <meta name="description" content="Chef Gianni Secchi trained under his brother Stefano Secchi at Rezdôra, the Michelin-starred New York restaurant. Sardinian by family, he moved to Chicago to cook the regional Italian food the city is missing. Sunday, December 6: seven courses from Sardinia and Emilia-Romagna, for one night only.">
 <meta property="og:title" content="The Italian dinner Chicago hasn't had yet · Sunday, December 6">
 <meta property="og:description" content="Seven courses from Sardinia and Emilia-Romagna by Chef Gianni Secchi, trained at Michelin-starred Rezdôra NYC. One night, two seatings. $120, or $170 with wine pairing.">
-<meta property="og:image" content="https://lossvegasshow.github.io/Sfida-event-campaign/assets/og-image.jpg">
-<meta property="og:url" content="https://lossvegasshow.github.io/Sfida-event-campaign/">
+<meta property="og:image" content="https://sfidachicago.github.io/Sfida-event-campaign/assets/og-image.jpg">
+<meta property="og:url" content="https://sfidachicago.github.io/Sfida-event-campaign/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://lossvegasshow.github.io/Sfida-event-campaign/">
+<link rel="canonical" href="https://sfidachicago.github.io/Sfida-event-campaign/">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -265,7 +265,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       <div class="prices">
         <div><b>$120</b><span>tasting menu, per guest</span></div>
         <div><b>$170</b><span>with wine pairing, per guest</span></div>
-        <div><b>$40</b><span>deposit holds your table, credited to your bill</span></div>
+        <div><b>$40</b><span>deposit per guest holds your seats, credited to your bill</span></div>
       </div>
       <div class="cta-row">
         <a class="btn" href="#booking">Reserve your seat</a>
@@ -364,7 +364,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   <div class="wrap">
     <div class="how-head">
       <h2>Reserve your seats</h2>
-      <p>Pick a seating, choose a menu for each guest, and pay a $40 deposit right here to confirm your table. The rest is paid after the meal.</p>
+      <p>Pick a seating, choose a menu for each guest, and pay a $40-per-guest deposit right here to confirm your table. The rest is paid after the meal.</p>
     </div>
 
     <div class="book" id="book">
@@ -395,13 +395,13 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
         <p class="sum-when" id="sumWhen">Sun, Dec 6 · 5:00 PM</p>
         <div id="sumLines"></div>
         <div class="sum-line sum-sub"><span>Menu total</span><span id="sumMenu">$340</span></div>
-        <div class="sum-total"><span>Due now<small>Deposit for your table</small></span><b>$40</b></div>
-        <div class="sum-line sum-later"><span>Paid after the meal</span><span id="sumLater">$300 + gratuity</span></div>
-        <p class="sum-note" id="sumNote">The $40 deposit confirms your table and comes off your bill on the night.</p>
-        <button class="btn" id="payBtn" type="button" disabled>Pay $40 deposit</button>
+        <div class="sum-total"><span>Due now<small id="sumDepNote">Deposit: $40 × 2 guests</small></span><b id="sumDep">$80</b></div>
+        <div class="sum-line sum-later"><span>Paid after the meal</span><span id="sumLater">$260 + gratuity</span></div>
+        <p class="sum-note" id="sumNote">The deposit confirms your table and comes off your bill on the night.</p>
+        <button class="btn" id="payBtn" type="button" disabled>Pay $80 deposit</button>
         <a class="btn" id="otBtn" href="https://www.opentable.com/booking/experiences-availability?rid=1359181&amp;restref=1359181&amp;experienceId=860359&amp;utm_source=sfida_landing&amp;utm_medium=referral&amp;utm_campaign=dec6_dinner" rel="noopener" hidden>Reserve on OpenTable</a>
         <p class="msg" id="bookMsg" role="status"></p>
-        <p class="fine" id="policy">Secure payment by Stripe. One $40 deposit per booking, not per guest. The deposit is non-refundable.</p>
+        <p class="fine" id="policy">Secure payment by Stripe. The deposit is $40 per guest and is non-refundable.</p>
       </aside>
     </div>
 
@@ -422,7 +422,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
     <div class="night">
       <h3>On the night</h3>
-      <p>Arrive for your seating, sit down, and let the kitchen take it from there. After the meal you pay the rest of your menu total, minus your $40, plus gratuity.</p>
+      <p>Arrive for your seating, sit down, and let the kitchen take it from there. After the meal you pay the rest of your menu total, minus your deposit ($40 per guest), plus gratuity.</p>
     </div>
   </div>
 </section>
@@ -433,8 +433,8 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     <div>
       <details open><summary>Is this Italian-American food?</summary><p>No. It's regional Italian cooking, made the way it's made in Italy: the Sardinian food of Gianni's family, with the Emilia-Romagna cooking he learned at Rezdôra. If you love Italian food and want to taste something new, this is that dinner.</p></details>
       <details><summary>Is there a difference between the two seatings?</summary><p>No. It's the same dinner and the same seven courses at 5:00 PM or 7:30 PM, with 50 seats at each.</p></details>
-      <details><summary>What do I pay, and when?</summary><p>A $40 deposit when you book. It's per booking, not per guest, and it comes off your bill. After the meal you pay the rest of your menu total plus gratuity. For example, two guests with the wine pairing: 2 × $170 = $340, minus your $40, is $300 plus gratuity.</p></details>
-      <details><summary>Is the deposit refundable?</summary><p>No. The kitchen buys for every confirmed guest, so the $40 deposit is non-refundable.</p></details>
+      <details><summary>What do I pay, and when?</summary><p>A $40 deposit per guest when you book, and it comes off your bill. After the meal you pay the rest of your menu total plus gratuity. For example, two guests with the wine pairing: 2 × $170 = $340, minus your $80 deposit, is $260 plus gratuity.</p></details>
+      <details><summary>Is the deposit refundable?</summary><p>No. The kitchen buys for every confirmed guest, so the $40-per-guest deposit is non-refundable.</p></details>
       <details><summary>Is payment secure?</summary><p>Yes. Payment is handled by Stripe, and your card details never touch our site. You'll get a receipt for your deposit by email straight away.</p></details>
       <details><summary>I already booked on OpenTable. Do I need to do anything?</summary><p>No. Your OpenTable reservation stands, and nothing changes.</p></details>
       <details><summary>Why choose my menu when I book?</summary><p>This is a one-night menu and the kitchen buys for every guest. Knowing who's having the wine pairing means nothing is wasted and nothing runs out.</p></details>
@@ -448,7 +448,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   <h2>One night. Two seatings. Then it's gone.</h2>
   <p>Sunday, December 6. Chef Gianni's first dinner for Chicago, cooked the way he learned it at Rezdôra. 100 seats across two seatings.</p>
   <a class="btn" href="#booking">Reserve your seat</a>
-  <small>5:00 or 7:30 PM · $120, or $170 with wine pairing · $40 deposit holds your table</small>
+  <small>5:00 or 7:30 PM · $120, or $170 with wine pairing · $40 deposit per guest holds your seats</small>
 </section>
 
 <section class="band">
@@ -466,7 +466,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   <span><a href="https://www.instagram.com/giannisecchi1/" rel="noopener">Instagram @giannisecchi1</a> · <a href="#booking">Reserve your seats</a></span>
 </footer>
 
-<div class="bar"><span><b>Sun, Dec 6 · one night</b><br>$40 deposit holds your table</span><a class="btn" href="#booking">Reserve</a></div>
+<div class="bar"><span><b>Sun, Dec 6 · one night</b><br>$40 per guest deposit</span><a class="btn" href="#booking">Reserve</a></div>
 
 <script>
 {
@@ -483,7 +483,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   const params = new URLSearchParams(location.search);
   const TEST = params.get("test") === "1";
   const PRICES = { tasting: 120, pairing: 170 };
-  const DEPOSIT = 40;
+  let DEPOSIT = 40;
   const NAMES = { tasting: "Tasting menu", pairing: "With wine pairing" };
   const LABELS = { "1700": "5:00 PM", "1930": "7:30 PM" };
   const $ = id => document.getElementById(id);
@@ -517,7 +517,11 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     $("sumLines").replaceChildren(...lines);
     const menuTotal = q.tasting * PRICES.tasting + q.pairing * PRICES.pairing;
     $("sumMenu").textContent = fmt(menuTotal);
-    $("sumLater").textContent = fmt(Math.max(0, menuTotal - DEPOSIT)) + " + gratuity";
+    const dep = DEPOSIT * g;
+    $("sumDep").textContent = fmt(dep);
+    $("sumDepNote").textContent = "Deposit: $" + DEPOSIT + " × " + plural(g, "guest");
+    $("sumLater").textContent = fmt(Math.max(0, menuTotal - dep)) + " + gratuity";
+    if (!busy) $("payBtn").textContent = g ? "Pay " + fmt(dep) + " deposit" : "Pay deposit";
     for (const id in left) {
       const el = document.querySelector('[data-left="' + id + '"]'), n = left[id], opt = el.closest(".seat-opt");
       el.textContent = n == null ? "50 seats" : n === 0 ? "Sold out" : n <= 20 ? "Only " + plural(n, "seat") + " left" : "Seats available";
@@ -526,7 +530,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     }
     const fallback = state === "fallback";
     $("payBtn").hidden = fallback;
-    $("sumNote").textContent = fallback ? "You'll finish your booking on OpenTable." : "The $40 deposit confirms your table and comes off your bill on the night.";
+    $("sumNote").textContent = fallback ? "You'll finish your booking on OpenTable." : "The deposit ($40 per guest) confirms your table and comes off your bill on the night.";
     $("otBtn").hidden = !fallback;
     $("payBtn").disabled = state !== "live" || busy || g === 0 || (cap != null && g > cap);
     if (busy) return;
@@ -559,6 +563,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       if (!ok || !data.publishableKey || (data.mode !== "live" && !TEST)) { state = "fallback"; render(); return; }
       pk = data.publishableKey;
       maxParty = data.maxParty || 12;
+      if (data.deposit) DEPOSIT = data.deposit / 100;
       (data.seatings || []).forEach(x => { left[x.id] = x.remaining; });
       state = data.salesOpen ? "live" : "closed";
       if (left[seat()] === 0) {
@@ -597,7 +602,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       await loadStripe();
       const stripe = window.Stripe(pk);
       checkout = await stripe.initEmbeddedCheckout({ fetchClientSecret: async () => data.clientSecret });
-      $("coWhat").textContent = "Sun, Dec 6 · " + LABELS[s] + " · " + plural(guests(), "guest") + " · $40 deposit";
+      $("coWhat").textContent = "Sun, Dec 6 · " + LABELS[s] + " · " + plural(guests(), "guest") + " · " + fmt(DEPOSIT * guests()) + " deposit";
       $("book").hidden = true;
       $("checkoutWrap").hidden = false;
       checkout.mount("#checkout");
@@ -607,7 +612,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       busy = false; render();
       msg(e.message || "Something went wrong. Please try again.");
     }
-    $("payBtn").textContent = "Pay $40 deposit";
+    $("payBtn").textContent = "Pay " + fmt(DEPOSIT * guests()) + " deposit";
   });
 
   $("coBack").addEventListener("click", async () => {
@@ -628,7 +633,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
         const parts = [];
         if (data.pairing) parts.push(data.pairing + " with wine pairing");
         if (data.tasting) parts.push(plural(data.tasting, "tasting menu"));
-        $("confText").textContent = plural(data.guests, "guest") + " at the " + data.seating + " seating on Sunday, December 6 (" + parts.join(", ") + "). Deposit paid: $" + Number(data.deposit).toLocaleString("en-US") + ". After the meal you pay the remaining $" + Number(data.balance).toLocaleString("en-US") + ", plus gratuity.";
+        $("confText").textContent = plural(data.guests, "guest") + " at the " + data.seating + " seating on Sunday, December 6 (" + parts.join(", ") + "). Deposit paid: $" + Number(data.deposit).toLocaleString("en-US") + " ($" + DEPOSIT + " per guest), already taken off your bill. After the meal you pay the remaining $" + Number(data.balance).toLocaleString("en-US") + ", plus gratuity.";
         $("confEmail").textContent = data.email ? "Your deposit receipt is on its way to " + data.email + "." : "Your deposit receipt is on its way by email.";
         $("book").hidden = true;
         $("confirmed").hidden = false;

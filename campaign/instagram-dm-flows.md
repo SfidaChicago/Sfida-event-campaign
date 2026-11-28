@@ -27,7 +27,7 @@ Then wait 2 seconds:
 > They're two seatings of the same dinner: 5:00 PM and 7:30 PM, with 50 seats at each. Both get the full menu, so pick whichever time works for you.
 
 **What's the $40 deposit?**
-> It's $40 per booking, not per guest. It holds your table, comes off your bill on the night, and is non-refundable. After that you choose $120 or $170 with wine, so we can order exactly what's needed.
+> It's $40 per guest. It holds your seats, comes off your bill on the night, and is non-refundable. After that you choose $120 or $170 with wine, so we can order exactly what's needed.
 
 **Allergies**
 > Tell me what you need here and Chef Gianni will reply personally. → (hand off to a human)
