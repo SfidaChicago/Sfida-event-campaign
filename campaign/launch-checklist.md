@@ -1,8 +1,10 @@
 # Launch checklist: Sunday, December 6 dinner
 
+**The day-by-day sales plan is `sprint-plan.md`; graphics are in `kit/`.**
+
 ## Gianni: confirm today
 - [x] Seating times for the two buttons
-- [x] Deposit: $40 per guest, credited to the bill, non-refundable
+- [x] Deposit: $40 per guest, credited to the bill, non-refundable; seats are transferable
 - [ ] Confirm the OpenTable experience also charges $40 per guest (if it can only charge per booking, reword `opentable-listing.md` to match)
 - [x] Is the rest of the bill paid on the night?
 - [x] What the wine pairing includes (seven wines, one per course)
