@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Sfida Guest List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Team dashboard for the Dec 6 dinner: same ivory / ink / Cannonau-wine palette as the landing page.
+   Bodoni for headings (the Sfida wordmark), Inter for every number and table cell so figures line up. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f1e7,#15110e);--card:light-dark(#fbf8f1,#1d1814);--ink:light-dark(#1a1714,#efe6d8);
+  --muted:light-dark(#5e554c,#b5a999);--line:light-dark(#d9cfbf,#3a322b);--soft:light-dark(#efe7da,#241e19);
+  --wine:light-dark(#7a1f2b,#d16a7b);--wine-ink:light-dark(#fff7f0,#1a0d0f);
+  --s-online:light-dark(#a3304a,#d8687c);--s-ot:light-dark(#9a7414,#b8903a);--s-hold:light-dark(#8a8075,#8f8476);
+  --track:light-dark(#ece3d6,#2b241e);--note:light-dark(#f6dd8c,#5c4a12);--note-ink:light-dark(#3d2f05,#f8ecc4);
+  --bad:light-dark(#a1261b,#f08a7e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:"Bodoni Moda",Didot,serif;font-weight:500;letter-spacing:-.02em;margin:0;line-height:1.1}
+.num,td.n,.kpi b{font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:max(4vw,16px)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer;text-decoration:none;font-weight:500;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--wine);color:var(--wine-ink);border-color:var(--wine)}
+.btn:focus-visible,input:focus-visible,.tab:focus-visible,.ref:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+svg.i{width:16px;height:16px;flex:none}
+
+/* header */
+header{border-bottom:1px solid var(--line);background:var(--card)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding-block:22px}
+.eyebrow{font:600 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--wine);margin:0 0 8px}
+h1{font-size:clamp(28px,4vw,40px)}
+.sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stamp{color:var(--muted);font-size:13px;margin-right:4px}
+.mode{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--note);color:var(--note-ink);margin-left:8px;vertical-align:middle}
+
+main{padding-block:28px 64px}
+section{margin-bottom:36px}
+h2{font-size:24px;margin-bottom:14px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:14px}
+.sec-head h2{margin:0}
+.hint{color:var(--muted);font-size:13px;margin:0}
+
+/* KPI row */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.kpi span{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+.kpi b{display:block;font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.kpi b small{font-size:16px;font-weight:500;color:var(--muted);letter-spacing:0}
+.kpi em{display:block;font-style:normal;color:var(--muted);font-size:13px;margin-top:6px}
+
+/* seatings: meter list */
+.seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.seat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.seat-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+.seat-top h3{margin:0;font:500 26px/1 "Bodoni Moda",serif;letter-spacing:-.02em}
+.seat-top .fig{font-size:15px;color:var(--muted)}
+.seat-top .fig b{color:var(--ink);font-size:22px;font-weight:600}
+.meter{display:flex;gap:2px;height:12px;border-radius:99px;overflow:hidden;background:var(--track)}
+.meter i{display:block;height:100%}
+.meter .on{background:var(--s-online)}
+.meter .ot{background:var(--s-ot)}
+.meter .hold{background:repeating-linear-gradient(135deg,var(--s-hold) 0 3px,transparent 3px 6px)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend b{color:var(--ink);font-weight:600}
+.sw{width:10px;height:10px;border-radius:3px;flex:none}
+.sw.on{background:var(--s-online)}.sw.ot{background:var(--s-ot)}
+.sw.hold{background:repeating-linear-gradient(135deg,var(--s-hold) 0 2px,transparent 2px 4px);outline:1px solid var(--s-hold);outline-offset:-1px}
+.sw.free{background:var(--track);outline:1px solid var(--line);outline-offset:-1px}
+.kitchen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.kitchen div span{display:block;font-size:12px;color:var(--muted)}
+.kitchen div b{font-size:20px;font-weight:600}
+.soldout{color:var(--bad);font-weight:600}
+
+/* dietary */
+.diet{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.diet article{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--note);border-radius:8px;padding:12px 14px}
+.diet .who{font-weight:600}
+.diet .meta{color:var(--muted);font-size:13px}
+.diet p{margin:6px 0 0;font-family:"Crimson Pro",Georgia,serif;font-size:18px;line-height:1.3}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:20px;color:var(--muted);text-align:center}
+
+/* guest list */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.tabs{display:inline-flex;background:var(--soft);border-radius:8px;padding:3px}
+.tab{border:0;background:none;padding:7px 14px;border-radius:6px;cursor:pointer;font-weight:500;font-size:14px;color:var(--muted)}
+.tab[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.tab .c{font-variant-numeric:tabular-nums;opacity:.7;margin-left:4px}
+.search{flex:1 1 220px;max-width:340px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th.n,td.n{text-align:right}
+tr.group td{background:var(--soft);font-weight:600;padding-block:8px;font-size:13px}
+tr.group td span{font-weight:400;color:var(--muted);margin-left:10px}
+.name{font-weight:600;white-space:nowrap}
+.ref{display:inline-block;margin-top:2px;font:12px ui-monospace,Menlo,monospace;color:var(--muted);background:none;border:0;padding:0;cursor:copy}
+.menus{white-space:nowrap}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--soft);margin:0 4px 4px 0}
+.pill.p{background:color-mix(in srgb,var(--s-online) 16%,transparent)}
+.dnote{display:inline-block;background:var(--note);color:var(--note-ink);border-radius:4px;padding:1px 6px;font-size:13px}
+.contact a{color:inherit;text-decoration:none;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.contact a:hover{text-decoration:underline}
+.contact .e{color:var(--muted);font-size:13px}
+.when{color:var(--muted);font-size:13px;white-space:nowrap}
+.new{display:inline-block;font-size:11px;font-weight:600;color:var(--wine);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:1px}
+.check{display:none}
+tfoot td{font-weight:600;background:var(--soft);border-top:1px solid var(--line)}
+
+/* phones: rows become cards */
+@media (max-width:760px){
+  thead{display:none}
+  table,tbody,tfoot,tr,td{display:block;width:100%}
+  tr.row{padding:12px 14px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+  tr.row td{padding:0;border:0}
+  tr.row td.c-guests{grid-column:2;grid-row:1;text-align:right;font-weight:600}
+  tr.row td.c-guests::after{content:" guests";font-weight:400;color:var(--muted)}
+  tr.row td.c-dep,tr.row td.c-when{display:none}
+  tr.row td.c-bal{grid-column:2;text-align:right;font-size:13px;color:var(--muted)}
+  tr.row td.c-bal::before{content:"due "}
+  tr.row td.c-menus,tr.row td.c-diet,tr.row td.c-contact{grid-column:1}
+  tfoot tr{display:flex;justify-content:space-between;padding:10px 14px}
+  tfoot td{padding:0;border:0}
+  tfoot td.hide-sm{display:none}
+}
+
+/* key gate */
+.gate{max-width:420px;margin:12vh auto;padding:28px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.gate h1{font-size:30px;margin-bottom:8px}
+.gate p{color:var(--muted);margin:0 0 18px}
+.gate input{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);margin-bottom:12px}
+.gate .err{color:var(--bad);font-size:14px;margin:-4px 0 12px}
+.banner{background:var(--note);color:var(--note-ink);padding:10px 16px;border-radius:8px;margin-bottom:20px;font-size:14px}
+
+/* print: the host-stand list for the night */
+@media print{
+  :root{color-scheme:light}
+  body{background:#fff;color:#000;font-size:11px}
+  header{background:none;border:0}
+  .actions,.tools,#kpis,#seatSec .legend,.ref,.no-print{display:none!important}
+  main{padding:0}
+  section{margin-bottom:16px;break-inside:auto}
+  .seat,.kpi,.table-wrap,.diet article{border-color:#999;box-shadow:none}
+  .check{display:table-cell;width:28px}
+  .check::before{content:"";display:inline-block;width:12px;height:12px;border:1px solid #000}
+  th.check::before{display:none}
+  tr{break-inside:avoid}
+  tr.group{break-after:avoid}
+  .c-when,.c-dep{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate" hidden>
+  <p class="eyebrow">Osteria Sfida · team only</p>
+  <h1>Guest list</h1>
+  <p>Enter the team password to see bookings for Sunday, December 6.</p>
+  <form id="gateForm">
+    <label for="keyIn" class="hint" style="display:block;margin-bottom:6px">Team password</label>
+    <input id="keyIn" type="password" autocomplete="current-password" required>
+    <p class="err" id="gateErr" role="alert" hidden>That password didn't work. Check it and try again.</p>
+    <button class="btn primary" type="submit">Open guest list</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+<header>
+  <div class="wrap top">
+    <div>
+      <p class="eyebrow">Osteria Sfida · Guest list</p>
+      <h1>Sunday, December 6<span class="mode" id="mode" hidden>Stripe test mode</span></h1>
+      <p class="sub">Two seatings, 50 seats each · $120 tasting, $170 with pairing · $40 deposit per guest</p>
+    </div>
+    <div class="actions">
+      <span class="stamp" id="stamp" aria-live="polite"></span>
+      <button class="btn" id="refresh" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Refresh</button>
+      <button class="btn" id="csv" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Spreadsheet</button>
+      <button class="btn" id="print" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>Print door list</button>
+      <button class="btn" id="logout" type="button" title="Forget the password on this device">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="banner" id="err" role="alert" hidden></p>
+
+  <section id="kpis" aria-label="Totals">
+    <div class="kpis" id="kpiRow"></div>
+  </section>
+
+  <section id="seatSec">
+    <div class="sec-head"><h2>Seatings</h2><p class="hint">Online = paid on the page · OpenTable = TAKEN_ setting in Render · Paying now = checkout open, seats held up to 31 min</p></div>
+    <div class="seats" id="seats"></div>
+  </section>
+
+  <section id="dietSec">
+    <div class="sec-head"><h2>Allergies &amp; dietary notes</h2><p class="hint">For the kitchen. Online bookings only; check OpenTable notes separately.</p></div>
+    <div id="diet"></div>
+  </section>
+
+  <section id="listSec">
+    <div class="sec-head"><h2>Bookings</h2><p class="hint">Paid online through the page. OpenTable guests are in OpenTable.</p></div>
+    <div class="tools">
+      <div class="tabs" role="group" aria-label="Seating">
+        <button class="tab" type="button" data-f="all" aria-pressed="true">All<span class="c" id="c-all"></span></button>
+        <button class="tab" type="button" data-f="5:00 PM" aria-pressed="false">5:00 PM<span class="c" id="c-1700"></span></button>
+        <button class="tab" type="button" data-f="7:30 PM" aria-pressed="false">7:30 PM<span class="c" id="c-1930"></span></button>
+      </div>
+      <input class="search" id="q" type="search" placeholder="Search name, email, phone, note" aria-label="Search bookings">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th class="check" aria-label="Arrived"></th>
+          <th>Guest</th><th class="n">Guests</th><th>Menus</th><th>Dietary</th><th>Contact</th>
+          <th class="n c-dep">Deposit</th><th class="n">Due after meal</th><th class="c-when">Booked</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot id="foot"></tfoot>
+      </table>
+    </div>
+    <p class="hint no-print" style="margin-top:10px">"Due after meal" is the menu total minus the deposit, before gratuity. Tap a booking reference to copy it (needed to cancel a refunded booking).</p>
+  </section>
+</main>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const TZ = "America/Chicago";
+  const STORE = "sfida-admin-key";
+  const money = n => "$" + Math.round(n).toLocaleString("en-US");
+  const phone = p => { const d = (p || "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""); return d.length === 10 ? "(" + d.slice(0,3) + ") " + d.slice(3,6) + "-" + d.slice(6) : p; };
+  const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const fmtWhen = iso => new Date(iso).toLocaleString("en-US", { timeZone: TZ, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+
+  // A shared link can carry the password after # (never sent to the server or logged): /admin#key=...
+  let key = null;
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("key")) { key = h.get("key"); history.replaceState(null, "", location.pathname); }
+  key = key || get(STORE);
+
+  let data = null, filter = "all", loadedAt = null, timer = null;
+
+  function showGate(failed) {
+    $("app").hidden = true; $("gate").hidden = false;
+    $("gateErr").hidden = !failed;
+    $("keyIn").value = ""; $("keyIn").focus();
+  }
+  $("gateForm").addEventListener("submit", e => { e.preventDefault(); key = $("keyIn").value.trim(); load(true); });
+  $("logout").addEventListener("click", () => { set(STORE, null); key = null; data = null; showGate(false); });
+
+  async function load(fromGate) {
+    if (!key) return showGate(false);
+    $("refresh").disabled = true;
+    try {
+      const r = await fetch("/api/admin/bookings", { headers: { "X-Admin-Key": key }, cache: "no-store" });
+      if (r.status === 401) { set(STORE, null); key = null; return showGate(true); }
+      if (!r.ok) throw new Error("The booking server answered " + r.status + ".");
+      data = await r.json();
+      set(STORE, key);
+      loadedAt = new Date();
+      $("err").hidden = true;
+      $("gate").hidden = true; $("app").hidden = false;
+      render();
+    } catch (e) {
+      if (fromGate || !data) { $("gate").hidden = true; $("app").hidden = false; }
+      $("err").textContent = "Couldn't refresh: " + (e.message || "network error") + " Showing the last loaded data. The server may be waking up; try Refresh in a few seconds.";
+      $("err").hidden = false;
+    } finally {
+      $("refresh").disabled = false;
+      stamp();
+    }
+  }
+
+  function stamp() {
+    if (!loadedAt) return;
+    const s = Math.round((Date.now() - loadedAt) / 1000);
+    $("stamp").textContent = "Updated " + (s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + " min ago" : loadedAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
+  }
+
+  function kpi(label, value, sub) {
+    const d = el("div", "kpi");
+    d.append(el("span", null, label));
+    const b = el("b"); b.append(value[0]); if (value[1]) b.append(el("small", null, value[1]));
+    d.append(b);
+    if (sub) d.append(el("em", null, sub));
+    return d;
+  }
+
+  function render() {
+    const S = data.summary, labels = Object.keys(S);
+    const tot = k => labels.reduce((a, l) => a + (S[l][k] || 0), 0);
+    const online = tot("guests"), ot = tot("taken_elsewhere"), cap = tot("capacity"), held = tot("held");
+    const booked = online + ot;
+    $("mode").hidden = data.mode === "live";
+
+    $("kpiRow").replaceChildren(
+      kpi("Seats filled", [String(booked), " / " + cap], plural(cap - booked - held < 0 ? 0 : cap - booked - held, "seat") + " left" + (held ? " · " + held + " being paid for now" : "")),
+      kpi("Online bookings", [String(data.bookings.length)], plural(online, "guest") + (ot ? " · " + ot + " more via OpenTable" : "")),
+      kpi("Wine pairings", [String(tot("pairing")), " / " + online], tot("tasting") + " tasting only · online guests"),
+      kpi("Deposits collected", [money(data.deposits_collected)], "Paid by card through Stripe"),
+      kpi("Due on the night", [money(data.balance_due_on_the_night)], "Menu balance, before gratuity")
+    );
+
+    // seatings: one meter per seating, parts = online, OpenTable, paying now; track = free seats
+    $("seats").replaceChildren(...labels.map(l => {
+      const s = S[l], used = s.guests + s.taken_elsewhere;
+      const card = el("article", "seat");
+      const top = el("div", "seat-top");
+      top.append(el("h3", null, l));
+      const fig = el("div", "fig");
+      if (s.remaining === 0) fig.append(el("span", "soldout", "Sold out"));
+      else { fig.append(el("b", "num", String(s.remaining))); fig.append(" of " + s.capacity + " left"); }
+      top.append(fig);
+      const m = el("div", "meter");
+      m.setAttribute("role", "img");
+      m.setAttribute("aria-label", l + ": " + s.guests + " online, " + s.taken_elsewhere + " OpenTable, " + s.held + " paying now, " + s.remaining + " free of " + s.capacity);
+      [["on", s.guests, "Online"], ["ot", s.taken_elsewhere, "OpenTable"], ["hold", s.held, "Paying now"]].forEach(([c, n, t]) => {
+        if (!n) return;
+        const i = el("i", c); i.style.width = (n / s.capacity * 100) + "%"; i.title = t + ": " + plural(n, "guest");
+        m.append(i);
+      });
+      const lg = el("ul", "legend");
+      [["on", s.guests, "online"], ["ot", s.taken_elsewhere, "OpenTable"], ["hold", s.held, "paying now"], ["free", s.remaining, "free"]].forEach(([c, n, t]) => {
+        if (!n && (c === "hold")) return;
+        const li = el("li"); li.append(el("span", "sw " + c)); li.append(el("b", "num", String(n))); li.append(" " + t); lg.append(li);
+      });
+      const k = el("div", "kitchen");
+      [["Booked total", used], ["Wine pairing", s.pairing], ["Tasting only", s.tasting]].forEach(([t, n]) => {
+        const d = el("div"); d.append(el("span", null, t)); d.append(el("b", "num", String(n))); k.append(d);
+      });
+      card.append(top, m, lg, k);
+      return card;
+    }));
+
+    // dietary notes
+    const notes = data.bookings.filter(b => (b.dietary || "").trim());
+    if (!notes.length) $("diet").replaceChildren(el("div", "empty", "No allergies or dietary notes on online bookings yet."));
+    else {
+      const g = el("div", "diet");
+      notes.forEach(b => {
+        const a = el("article");
+        a.append(el("div", "who", b.name || "No name"));
+        a.append(el("div", "meta", b.seating + " · " + plural(b.guests, "guest")));
+        a.append(el("p", null, b.dietary));
+        g.append(a);
+      });
+      $("diet").replaceChildren(g);
+    }
+
+    $("c-all").textContent = data.bookings.length;
+    $("c-1700").textContent = data.bookings.filter(b => b.seating === "5:00 PM").length;
+    $("c-1930").textContent = data.bookings.filter(b => b.seating === "7:30 PM").length;
+    renderRows();
+  }
+
+  function renderRows() {
+    const q = $("q").value.trim().toLowerCase();
+    const list = data.bookings.filter(b =>
+      (filter === "all" || b.seating === filter) &&
+      (!q || [b.name, b.email, b.phone, b.dietary, b.session_id].join(" ").toLowerCase().includes(q)));
+    const day = Date.now() - 24 * 3600 * 1000;
+    const rows = [];
+    const groups = filter === "all" ? Object.keys(data.summary) : [filter];
+    groups.forEach(g => {
+      const items = list.filter(b => b.seating === g).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+      if (!items.length) return;
+      {
+        const tr = el("tr", "group"), td = el("td");
+        td.colSpan = 9;
+        td.append(g);
+        td.append(el("span", null, plural(items.reduce((a, b) => a + b.guests, 0), "guest") + " · " + plural(items.length, "booking")));
+        tr.append(td); rows.push(tr);
+      }
+      items.forEach(b => {
+        const tr = el("tr", "row");
+        tr.append(el("td", "check"));
+        const who = el("td", "c-name");
+        const nm = el("div", "name", b.name || "No name");
+        if (Date.parse(b.booked_at) > day) nm.append(el("span", "new", "NEW"));
+        who.append(nm);
+        const ref = el("button", "ref", "#" + (b.session_id || "").slice(-8));
+        ref.type = "button"; ref.title = "Copy booking reference " + b.session_id;
+        ref.addEventListener("click", () => {
+          (navigator.clipboard ? navigator.clipboard.writeText(b.session_id) : Promise.reject()).then(
+            () => { ref.textContent = "Copied"; setTimeout(() => { ref.textContent = "#" + b.session_id.slice(-8); }, 1200); },
+            () => { prompt("Booking reference", b.session_id); });
+        });
+        who.append(ref);
+        tr.append(who);
+        tr.append(el("td", "n c-guests num", String(b.guests)));
+        const mn = el("td", "c-menus menus");
+        if (b.pairing) mn.append(el("span", "pill p", b.pairing + " × pairing"));
+        if (b.tasting) mn.append(el("span", "pill", b.tasting + " × tasting"));
+        tr.append(mn);
+        const dt = el("td", "c-diet");
+        if ((b.dietary || "").trim()) dt.append(el("span", "dnote", b.dietary));
+        tr.append(dt);
+        const ct = el("td", "c-contact contact");
+        if (b.phone) { const a = el("a", null, phone(b.phone)); a.href = "tel:" + b.phone.replace(/[^\d+]/g, ""); ct.append(a); }
+        if (b.email) { const a = el("a", "e", b.email); a.title = b.email; a.href = "mailto:" + b.email; ct.append(a); }
+        tr.append(ct);
+        tr.append(el("td", "n c-dep num", money(b.deposit_paid)));
+        tr.append(el("td", "n c-bal num", money(b.balance_due)));
+        tr.append(el("td", "c-when when", fmtWhen(b.booked_at)));
+        rows.push(tr);
+      });
+    });
+    if (!rows.length) {
+      const tr = el("tr"), td = el("td");
+      td.colSpan = 9;
+      td.append(el("div", "empty", data.bookings.length ? "No bookings match that search." : "No online bookings yet. They'll appear here as soon as someone pays a deposit."));
+      td.style.padding = "12px";
+      tr.append(td); rows.push(tr);
+    }
+    $("rows").replaceChildren(...rows);
+
+    const sum = k => list.reduce((a, b) => a + b[k], 0);
+    const f = el("tr");
+    f.append(el("td", "check"));
+    f.append(el("td", null, "Total · " + plural(list.length, "booking")));
+    f.append(el("td", "n num", String(sum("guests"))));
+    f.append(el("td", "hide-sm", sum("pairing") + " pairing · " + sum("tasting") + " tasting"));
+    f.append(el("td", "hide-sm")); f.append(el("td", "hide-sm"));
+    f.append(el("td", "n num c-dep hide-sm", money(sum("deposit_paid"))));
+    f.append(el("td", "n num", money(sum("balance_due")) + " due"));
+    f.append(el("td", "c-when hide-sm"));
+    $("foot").replaceChildren(list.length ? f : "");
+  }
+
+  document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+    filter = t.dataset.f;
+    document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-pressed", x === t));
+    renderRows();
+  }));
+  $("q").addEventListener("input", () => data && renderRows());
+  $("refresh").addEventListener("click", () => load());
+  $("print").addEventListener("click", () => window.print());
+  $("csv").addEventListener("click", async () => {
+    try {
+      const r = await fetch("/api/admin/bookings?format=csv", { headers: { "X-Admin-Key": key }, cache: "no-store" });
+      if (!r.ok) throw new Error();
+      const url = URL.createObjectURL(await r.blob());
+      const a = el("a"); a.href = url; a.download = "sfida-guest-list.csv"; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch (e) { $("err").textContent = "The spreadsheet couldn't download. Try again in a moment."; $("err").hidden = false; }
+  });
+
+  // refresh every 2 minutes while the tab is open and visible, and when you come back to it
+  setInterval(() => { stamp(); }, 30000);
+  timer = setInterval(() => { if (!document.hidden && data) load(); }, 120000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && data && Date.now() - loadedAt > 60000) load(); });
+
+  load();
+})();
+</script>
+</body>
+</html>

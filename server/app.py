@@ -13,6 +13,7 @@ Run a single instance (one gunicorn worker) so the in-process lock serializes
 seat checks and session creation.
 """
 import csv
+import hmac
 import io
 import os
 import threading
@@ -20,7 +21,7 @@ import time
 from datetime import datetime, timezone
 
 import stripe
-from flask import Flask, Response, jsonify, request
+from flask import Flask, Response, jsonify, request, send_file
 from flask_cors import CORS
 
 
@@ -43,6 +44,9 @@ LIST_SINCE = env_int("LIST_SINCE", 1793491200)
 # Sales stop at this Unix time (default: Dec 6, 2026 3:00 PM Chicago = 21:00 UTC).
 SALES_CLOSE = env_int("SALES_CLOSE", 1796590800)
 MAX_PARTY = env_int("MAX_PARTY", 12)
+# Bookings cancelled by hand (e.g. refunded in Stripe): comma-separated Checkout Session IDs (cs_...).
+# They stop counting toward seats and drop off the guest list.
+CANCELLED = {x.strip() for x in os.environ.get("CANCELLED_BOOKINGS", "").split(",") if x.strip()}
 HOLD_SECONDS = 31 * 60  # Stripe requires at least 30 minutes
 CACHE_SECONDS = 10
 DEPOSIT_CENTS = env_int("DEPOSIT_CENTS", 4000)  # per guest
@@ -80,7 +84,7 @@ def _event_sessions():
     sessions = stripe.checkout.Session.list(limit=100, created={"gte": LIST_SINCE})
     for s in sessions.auto_paging_iter():
         md = s.get("metadata") or {}
-        if md.get("event") == EVENT_ID:
+        if md.get("event") == EVENT_ID and s.get("id") not in CANCELLED:
             yield s
 
 
@@ -273,12 +277,34 @@ def _field(s, key):
     return ""
 
 
+def _admin_ok():
+    key = request.headers.get("X-Admin-Key") or request.args.get("key") or ""
+    return bool(ADMIN_KEY) and hmac.compare_digest(key.encode(), ADMIN_KEY.encode())
+
+
+@app.get("/admin")
+def admin_page():
+    """Guest list dashboard. The page itself holds no data; it asks for ADMIN_KEY and calls the API."""
+    resp = send_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), "admin.html"))
+    resp.headers["Cache-Control"] = "no-store"
+    resp.headers["X-Robots-Tag"] = "noindex"
+    resp.headers["Referrer-Policy"] = "no-referrer"
+    return resp
+
+
 @app.get("/api/admin/bookings")
 def admin_bookings():
-    if not ADMIN_KEY or request.args.get("key") != ADMIN_KEY:
+    if not _admin_ok():
         return jsonify(error="Unauthorized"), 401
     rows = []
+    held = {k: 0 for k in SEATINGS}
+    now = time.time()
     for s in _event_sessions():
+        if s.get("status") == "open" and (s.get("expires_at") or 0) > now:
+            md = s.get("metadata") or {}
+            if md.get("seating") in held:
+                held[md["seating"]] += int(md.get("guests") or 0)
+            continue
         if s.get("status") != "complete":
             continue
         md = s.get("metadata") or {}
@@ -309,7 +335,8 @@ def admin_bookings():
         w.writeheader()
         w.writerows(rows)
         return Response(buf.getvalue(), mimetype="text/csv",
-                        headers={"Content-Disposition": "attachment; filename=sfida-bookings.csv"})
+                        headers={"Content-Disposition": "attachment; filename=sfida-bookings.csv",
+                                 "Cache-Control": "no-store"})
 
     summary = {}
     for k, v in SEATINGS.items():
@@ -320,11 +347,18 @@ def admin_bookings():
             "pairing": sum(r["pairing"] for r in rs),
             "taken_elsewhere": v["taken"],
             "capacity": v["capacity"],
+            "held": held[k],
+            "remaining": max(0, v["capacity"] - v["taken"] - sum(r["guests"] for r in rs) - held[k]),
         }
-    return jsonify(summary=summary,
+    resp = jsonify(summary=summary,
                    deposits_collected=sum(r["deposit_paid"] for r in rows),
                    balance_due_on_the_night=sum(r["balance_due"] for r in rows),
+                   menu_total=sum(r["menu_total"] for r in rows),
+                   mode="live" if stripe.api_key.startswith(("sk_live_", "rk_live_")) else "test",
+                   generated_at=datetime.now(timezone.utc).isoformat(),
                    bookings=rows)
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 if __name__ == "__main__":

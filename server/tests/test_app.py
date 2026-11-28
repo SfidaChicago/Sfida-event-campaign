@@ -116,7 +116,8 @@ def test_paid_sessions_count_and_admin_export(client):
     assert remaining(client) == 2
     assert client.get("/api/admin/bookings?key=wrong").status_code == 401
     data = client.get("/api/admin/bookings?key=secret").json
-    assert data["summary"]["5:00 PM"] == {"guests": 2, "tasting": 1, "pairing": 1, "taken_elsewhere": 1, "capacity": 5}
+    assert data["summary"]["5:00 PM"] == {"guests": 2, "tasting": 1, "pairing": 1, "taken_elsewhere": 1,
+                                          "capacity": 5, "held": 0, "remaining": 2}
     assert data["bookings"][0]["name"] == "Rossi" and data["bookings"][0]["dietary"] == "no nuts"
     csv = client.get("/api/admin/bookings?key=secret&format=csv").data.decode()
     assert "Rossi" in csv and csv.startswith("booked_at,")
@@ -137,3 +138,26 @@ def test_validation(client):
 def test_sales_close(client, monkeypatch):
     monkeypatch.setattr(appmod, "SALES_CLOSE", int(time.time()) - 1)
     assert client.post("/api/checkout", json={"seating": "1930", "tasting": 1}).status_code == 410
+
+
+def test_admin_key_header_and_holds(client):
+    client.post("/api/checkout", json={"seating": "1700", "tasting": 2})  # open hold, not paid
+    assert client.get("/api/admin/bookings", headers={"X-Admin-Key": "wrong"}).status_code == 401
+    r = client.get("/api/admin/bookings", headers={"X-Admin-Key": "secret"})
+    assert r.status_code == 200 and r.headers["Cache-Control"] == "no-store"
+    s = r.json["summary"]["5:00 PM"]
+    assert s["held"] == 2 and s["guests"] == 0 and s["remaining"] == 2 and r.json["bookings"] == []
+
+
+def test_admin_page_served(client):
+    r = client.get("/admin")
+    assert r.status_code == 200 and b"Guest list" in r.data and r.headers["Cache-Control"] == "no-store"
+
+
+def test_cancelled_bookings_free_seats(client, monkeypatch):
+    sid = client.post("/api/checkout", json={"seating": "1700", "tasting": 2}).json["sessionId"]
+    client.fake.pay(sid)
+    assert remaining(client) == 2
+    monkeypatch.setattr(appmod, "CANCELLED", {sid})
+    assert remaining(client) == 4
+    assert client.get("/api/admin/bookings?key=secret").json["bookings"] == []
