@@ -253,8 +253,13 @@ tfoot td{font-weight:600;background:var(--soft);border-top:1px solid var(--line)
 
   // A shared link can carry the password after # (never sent to the server or logged): /admin#key=...
   let key = null;
-  const h = new URLSearchParams(location.hash.slice(1));
-  if (h.get("key")) { key = h.get("key"); history.replaceState(null, "", location.pathname); }
+  // read it raw: Render's generated keys contain + / = and URLSearchParams would turn + into a space
+  const m = location.hash.match(/(?:^#|&)key=([^&]*)/);
+  if (m) {
+    try { key = decodeURIComponent(m[1]); } catch (e) { key = m[1]; }
+    key = key.trim() || null;
+    history.replaceState(null, "", location.pathname);
+  }
   key = key || get(STORE);
 
   let data = null, filter = "all", loadedAt = null, timer = null;
