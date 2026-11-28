@@ -277,6 +277,15 @@ details.panel[open]>summary::after{content:"–"}
     } catch (e) {}
   }
 
+  function loadError(on) {
+    let b = $("loadErr");
+    if (!b) { b = el("p", "banner bad"); b.id = "loadErr"; b.setAttribute("role", "alert"); $("banners").prepend(b); }
+    b.textContent = "Couldn't load the list just now (the server is probably restarting after an update). Nothing has been deleted. Retrying in a few seconds…";
+    b.hidden = !on;
+    $("list").style.opacity = on ? ".35" : "";
+    $("addForm").querySelector("button[type=submit]").disabled = on;
+  }
+
   function banners() {
     const b = $("banners"); b.replaceChildren();
     if (!me.storage_persistent) b.append(el("p", "banner bad", "Storage isn't on a persistent disk yet: contacts would be lost on the next deploy. Add the disk in Render (see the setup notes) before adding people."));
@@ -285,8 +294,17 @@ details.panel[open]>summary::after{content:"–"}
   async function load(fresh) {
     $("refresh").disabled = true;
     try {
-      const r = await api("/api/team/contacts" + (fresh ? "?fresh=1" : ""));
-      contacts = r.data.contacts || [];
+      let r;
+      try { r = await api("/api/team/contacts" + (fresh ? "?fresh=1" : "")); }
+      catch (e) { if (e.message === "unauthorized") throw e; r = { ok: false, status: 0, data: {} }; }
+      if (!r.ok || !Array.isArray(r.data.contacts)) {
+        // Never show a failed load as an empty list: keep what's on screen and try again shortly.
+        loadError(true);
+        clearTimeout(load.retry); load.retry = setTimeout(() => load(), 8000);
+        return;
+      }
+      loadError(false);
+      contacts = r.data.contacts;
       if (me.role === "admin") {
         partners = r.data.partners || [];
         const sel = $("ownerF"); sel.hidden = false;

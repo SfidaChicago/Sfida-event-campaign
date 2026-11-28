@@ -315,6 +315,14 @@ def _deny():
     return jsonify(error="Unauthorized"), 401
 
 
+def _storage_guard():
+    """Refuse to save contacts anywhere that would be wiped on the next deploy."""
+    if not storage_persistent():
+        return jsonify(error="The list's storage disk isn't attached, so nothing can be saved safely right now. "
+                             "Check Render → Disks (/var/data) and OUTREACH_DB."), 503
+    return None
+
+
 @bp.get("/api/team/me")
 def me():
     a = _auth()
@@ -322,7 +330,8 @@ def me():
         return _deny()
     role, p = a
     return jsonify(role=role, name=ADMIN_NAME if role == "admin" else p["name"],
-                   storage_persistent=storage_persistent(), email_enabled=smtp_configured(),
+                   storage_persistent=storage_persistent(), storage=db_path() if role == "admin" else None,
+                   email_enabled=smtp_configured(),
                    automation=_automation_on(), event_day=EVENT_DAY.isoformat(), today=today().isoformat())
 
 
@@ -469,6 +478,8 @@ def add_contact():
     if not a:
         return _deny()
     role, p = a
+    if _storage_guard():
+        return _storage_guard()
     body = request.get_json(silent=True) or {}
     f = _clean(body)
     if not f["name"]:
@@ -493,6 +504,8 @@ def bulk_add():
     if not a:
         return _deny()
     role, p = a
+    if _storage_guard():
+        return _storage_guard()
     body = request.get_json(silent=True) or {}
     who = ADMIN_NAME if role == "admin" else p["name"]
     added, skipped = 0, []

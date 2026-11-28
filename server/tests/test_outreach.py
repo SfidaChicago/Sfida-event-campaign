@@ -182,3 +182,10 @@ def test_susu_is_always_a_sender(c):
     assert names == ["SUSU"]
     outreach.init_db()
     assert len(c.get("/api/team/partners", headers=ADMIN).json["partners"]) == 1  # never duplicated
+
+
+def test_refuses_to_save_off_the_disk(c, monkeypatch):
+    monkeypatch.setattr(outreach, "storage_persistent", lambda: False)
+    r = c.post("/api/team/contacts", json={"name": "Zed", "phone": "3125550111"}, headers=ADMIN)
+    assert r.status_code == 503 and "disk" in r.json["error"]
+    assert c.post("/api/team/contacts/bulk", json={"text": "Zed, 3125550111"}, headers=ADMIN).status_code == 503
