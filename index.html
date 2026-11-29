@@ -261,6 +261,47 @@ nav .logo{height:36px}
 footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .prices div+div{padding-left:14px}
 }
+/* first look: dishes */
+.peek{background:var(--night);color:var(--night-ink);overflow:hidden}
+.peek .eyebrow{color:#e8a3ae}
+.peek-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:24px 64px;align-items:end;margin-bottom:clamp(36px,5vw,64px)}
+.peek h2{font-size:clamp(40px,5.4vw,68px)}
+.peek-head>p{color:#b5a999;font-size:19px;margin:0;max-width:26em}
+.peek-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(24px,3vw,44px);align-items:start}
+.dish{margin:0}
+.dish-a{grid-column:1/span 5}
+.dish-b{grid-column:7/span 5;margin-top:clamp(64px,11vw,180px)}
+.frame{position:relative;overflow:hidden;border-radius:2px;background:#0f0b08}
+.frame img{display:block;width:100%;height:auto;transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
+.frame::after{content:"";position:absolute;inset:14px;border:1px solid rgba(246,239,228,.42);pointer-events:none}
+.frame.light::after{border-color:rgba(26,23,20,.3)}
+.dish:hover .frame img{transform:scale(1.035)}
+.dish figcaption{display:grid;gap:4px;margin-top:20px;padding-left:2px}
+.dish .no{font:600 13px/1 "Crimson Pro",serif;letter-spacing:.2em;text-transform:uppercase;color:#e8a3ae}
+.dish .dn{font:italic 500 clamp(26px,2.6vw,34px)/1.1 "Bodoni Moda",serif;color:#f6efe4;margin-top:6px}
+.dish .dd{color:#cbbfae;font-size:18px}
+.dish .dw{color:#9d9283;font-size:15px;letter-spacing:.04em;margin-top:4px}
+.anatomy{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center;margin-top:clamp(48px,7vw,110px);padding-top:clamp(40px,5vw,72px);border-top:1px solid #3a322b}
+.anat-img{position:relative;border-radius:2px;overflow:hidden}
+.anat-img img{display:block;width:100%;height:auto}
+.pin{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;border:1px solid #f6efe4;background:rgba(21,17,14,.78);color:#f6efe4;font:500 17px/1 "Bodoni Moda",serif;cursor:pointer;display:grid;place-items:center;transition:background .25s,transform .25s;box-shadow:0 0 0 6px rgba(21,17,14,.18)}
+.pin.on,.pin:hover,.pin:focus-visible{background:#7a1f2b;transform:translate(-50%,-50%) scale(1.12);outline:none}
+.anat-text h3{font-size:clamp(28px,3vw,38px);margin:0 0 12px}
+.anat-text>p{color:#b5a999;margin:0 0 20px}
+.legend-list{list-style:none;margin:0 0 28px;padding:0;border-top:1px solid #3a322b}
+.legend-list li{display:flex;gap:14px;align-items:baseline;padding:12px 4px;border-bottom:1px solid #3a322b;color:#e4dacb;cursor:default;transition:color .2s,background .2s}
+.legend-list li span{font:500 18px/1 "Bodoni Moda",serif;color:#e8a3ae;min-width:18px}
+.legend-list li.on{color:#fff;background:rgba(122,31,43,.28)}
+.peek .btn{--wine:#c9576a;--wine-ink:#1a0d0f}
+.js-reveal .reveal{opacity:0;transform:translateY(28px);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.js-reveal .reveal.in{opacity:1;transform:none}
+@media(max-width:860px){
+  .peek-head{grid-template-columns:1fr}
+  .dish-a{grid-column:1/span 11}
+  .dish-b{grid-column:2/span 11;margin-top:8px}
+  .anatomy{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.frame img{transition:none}.dish:hover .frame img{transform:none}.js-reveal .reveal{opacity:1;transform:none;transition:none}}
 /* venue */
 .venue{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .venue-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,5vw,80px);align-items:center}
@@ -290,6 +331,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     <li><a href="#rezdora">Rezdôra</a></li>
     <li><a href="#story">The story</a></li>
     <li><a href="#menu">Menu</a></li>
+    <li><a href="#dishes">Dishes</a></li>
     <li><a href="#venue">SUSU</a></li>
     <li><a href="#booking">Booking</a></li>
     <li><a href="#faq">Questions</a></li>
@@ -400,6 +442,66 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       <div class="course"><h3>MAIN COURSE</h3><div class="dish">Guancia Brasata al Cannonau</div><div class="desc">braised beef cheek, celeriac puree, myrtle-scented veal jus, sweet-and-sour onion</div><div class="wine">Surrau Naracu Cannonau di Sardegna</div></div>
       <div class="course"><h3>DESSERT</h3><div class="dish">Biancomangiare</div><div class="desc">almond, orange, honey, amaretti crumble</div><div class="wine">Vietti Moscato d’Asti</div></div>
     </article>
+  </div>
+</section>
+
+<section class="band peek" id="dishes" aria-labelledby="peek-title">
+  <div class="wrap">
+    <div class="peek-head">
+      <div>
+        <p class="eyebrow">A first look</p>
+        <h2 id="peek-title">From Gianni's kitchen</h2>
+      </div>
+      <p>Two of the three pastas, photographed in the kitchen. The other five courses you'll see on the night.</p>
+    </div>
+
+    <div class="peek-grid">
+      <figure class="dish dish-a reveal">
+        <div class="frame">
+          <img src="assets/dish-cassuli-1000.webp" srcset="assets/dish-cassuli-700.webp 700w, assets/dish-cassuli-1000.webp 1000w" sizes="(max-width: 760px) 88vw, 40vw" width="1000" height="1500" loading="lazy" decoding="async" alt="Cassuli ai Funghi: hand-shaped pasta glossed in porcini, under grated cheese and bright orange zest, on a black plate">
+        </div>
+        <figcaption>
+          <span class="no">III · Pasta</span>
+          <span class="dn">Cassuli ai Funghi</span>
+          <span class="dd">porcini mushroom puree, orange zest</span>
+          <span class="dw">◇ Vernaccia di San Gimignano</span>
+        </figcaption>
+      </figure>
+
+      <figure class="dish dish-b reveal">
+        <div class="frame light">
+          <img src="assets/dish-strozzapreti-1000.webp" srcset="assets/dish-strozzapreti-700.webp 700w, assets/dish-strozzapreti-1000.webp 1000w" sizes="(max-width: 760px) 88vw, 40vw" width="1000" height="1500" loading="lazy" decoding="async" alt="Strozzapreti Brunelli: hand-rolled pasta in a deep red lobster and tomato sauce, topped with golden herb breadcrumb and sliced green onion">
+        </div>
+        <figcaption>
+          <span class="no">IV · Pasta</span>
+          <span class="dn">Strozzapreti Brunelli</span>
+          <span class="dd">concentrated lobster broth, tomato sauce, herb breadcrumb</span>
+          <span class="dw">◇ Argiolas Vermentino</span>
+        </figcaption>
+      </figure>
+
+      <div class="anatomy reveal">
+        <div class="anat-img">
+          <img src="assets/dish-mise-1400.webp" srcset="assets/dish-mise-700.webp 700w, assets/dish-mise-1400.webp 1400w" sizes="(max-width: 860px) 92vw, 58vw" width="1400" height="1073" loading="lazy" decoding="async" alt="Overhead view of the mise en place for the strozzapreti: six containers on a wooden board, with lobster, uncooked strozzapreti, herb breadcrumb and tomato sauce among them">
+          <button type="button" class="pin" data-pin="1" style="left:54%;top:35%" aria-label="1: Lobster">1</button>
+          <button type="button" class="pin" data-pin="2" style="left:76.5%;top:35%" aria-label="2: Strozzapreti">2</button>
+          <button type="button" class="pin" data-pin="3" style="left:32.5%;top:63%" aria-label="3: Herb breadcrumb">3</button>
+          <button type="button" class="pin" data-pin="4" style="left:77%;top:65.5%" aria-label="4: Tomato sauce">4</button>
+        </div>
+        <div class="anat-text">
+          <p class="eyebrow">Before the plate</p>
+          <h3>Anatomy of the strozzapreti</h3>
+          <p>The mise en place: everything prepared and in its place before the first guest sits down.</p>
+          <ol class="legend-list">
+            <li data-pin="1"><span>1</span>Lobster, for the broth and the plate</li>
+            <li data-pin="2"><span>2</span>Strozzapreti, rolled by hand</li>
+            <li data-pin="3"><span>3</span>Herb breadcrumb</li>
+            <li data-pin="4"><span>4</span>Tomato sauce</li>
+          </ol>
+          <a class="btn" href="#booking">Reserve your seat</a>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -864,6 +966,24 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       const t = b.textContent; b.textContent = "Link copied"; setTimeout(() => { b.textContent = t; }, 1600);
     } catch (e) {}
   }));
+
+  // first look: reveal on scroll, and link the mise en place pins with the list
+  (() => {
+    const els = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("js-reveal");
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px" });
+      els.forEach(el => io.observe(el));
+    }
+    const mark = n => document.querySelectorAll("[data-pin]").forEach(x => x.classList.toggle("on", x.dataset.pin === n));
+    document.querySelectorAll("[data-pin]").forEach(x => {
+      x.addEventListener("mouseenter", () => mark(x.dataset.pin));
+      x.addEventListener("mouseleave", () => mark(null));
+      x.addEventListener("focus", () => mark(x.dataset.pin));
+      x.addEventListener("blur", () => mark(null));
+      x.addEventListener("click", () => mark(x.dataset.pin));
+    });
+  })();
 
   // hide the phone's sticky Reserve bar while the booking section is on screen
   const bar = document.querySelector(".bar");
