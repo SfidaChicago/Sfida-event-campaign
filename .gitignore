@@ -3,3 +3,8 @@ __pycache__/
 .venv/
 .pytest_cache/
 outreach.db
+
+# guest data never goes in the repo
+*.xlsx
+*guests*.csv
+susu-segments/
