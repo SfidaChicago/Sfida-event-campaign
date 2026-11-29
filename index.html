@@ -281,6 +281,9 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .dish .dn{font:italic 500 clamp(26px,2.6vw,34px)/1.1 "Bodoni Moda",serif;color:#f6efe4;margin-top:6px}
 .dish .dd{color:#cbbfae;font-size:18px}
 .dish .dw{color:#9d9283;font-size:15px;letter-spacing:.04em;margin-top:4px}
+.dish-story{margin:18px 0 0;padding:0 0 0 18px;border-left:1px solid #e8a3ae;max-width:34em}
+.dish-story p{margin:0;font:italic 400 clamp(17px,1.35vw,19px)/1.6 "Crimson Pro",Georgia,serif;color:#e4dacb}
+.dish-story p::after{content:"Gianni";display:block;margin-top:8px;font:italic 500 20px/1 "Bodoni Moda",serif;color:#e8a3ae}
 .anatomy{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center;margin-top:clamp(48px,7vw,110px);padding-top:clamp(40px,5vw,72px);position:relative}
 .anatomy::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,#e8a3ae,#5a4a3c 45%,#3a322b);transform-origin:left;transition:transform 1.8s cubic-bezier(.2,.7,.2,1)}
 .js-reveal .anatomy.reveal::before{transform:scaleX(0)}
@@ -445,6 +448,8 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
         <dd>The island's signature red grape. The beef cheek is braised in it.</dd>
         <dt>Myrtle</dt>
         <dd>Mirto grows wild across Sardinia; here it scents the veal jus.</dd>
+        <dt>Brunelli</dt>
+        <dd>Chef Simone Brunelli, under whom Gianni cooked in a Michelin-starred kitchen in Sardinia. The strozzapreti carry his name: a lobster flavor Gianni chased for ten years, then found again in his brother's kitchen.</dd>
         <dt>Lambrusco di Sorbara</dt>
         <dd>A sparkling red from Modena, in Emilia-Romagna, the region Rezdôra cooks from. Poured with the lamb pasta as a nod to where Gianni learned.</dd>
       </dl>
@@ -475,7 +480,7 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
         <p class="eyebrow">A first look</p>
         <h2 id="peek-title">From Gianni's kitchen</h2>
       </div>
-      <p>Two of the three pastas, photographed in the kitchen. The other five courses you'll see on the night.</p>
+      <p>Two of the three pastas, and the memories behind them. The other five courses you'll see on the night.</p>
     </div>
 
     <div class="peek-grid">
@@ -486,8 +491,11 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
         <figcaption>
           <span class="no">III · Pasta</span>
           <span class="dn">Cassuli ai Funghi</span>
-          <span class="dd">porcini mushroom puree, orange zest</span>
+          <span class="dd">porcini mushroom puree, pecorino sardo cream, orange zest</span>
           <span class="dw">◇ Vernaccia di San Gimignano</span>
+          <blockquote class="dish-story">
+            <p>I love mushrooms, and Sardinia is known for them, so this one starts with porcini. The orange zest is my Zia Anna's: when I was a kid she made the most delicious pasta with orange zest. Here it cuts through the richness of the porcini and the pecorino sardo cream. It tastes like her kitchen.</p>
+          </blockquote>
         </figcaption>
       </figure>
 
@@ -500,6 +508,9 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
           <span class="dn">Strozzapreti Brunelli</span>
           <span class="dd">concentrated lobster broth, tomato sauce, herb breadcrumb</span>
           <span class="dw">◇ Argiolas Vermentino</span>
+          <blockquote class="dish-story">
+            <p>Years ago in Sardinia I cooked in a Michelin-starred kitchen under Chef Simone Brunelli. He made a lobster flavor I couldn't forget, and for more than ten years I tried to work out what it was. I found it again where I never expected to: my brother's kitchen. One taste and it all came back. Strozzapreti are as Emilian as it gets, maybe not what you'd expect on a Sardinian menu, but this dish gave me back something I'd spent a decade searching for. So it's here, with his name on it.</p>
+          </blockquote>
         </figcaption>
       </figure>
 
