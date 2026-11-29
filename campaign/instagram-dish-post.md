@@ -33,7 +33,7 @@ Images: `campaign/kit/dish-post-1.jpg` … `dish-post-6.jpg` (1080×1350, 4:5). 
 
 ## Before you post (10 minutes)
 1. **Collaborator: SUSU.** Tag people → Invite collaborator → SUSU. Text the owners to accept straight away, so the post appears on both profiles and in both audiences' feeds.
-2. **Tag on the photos:** SUSU and @giannisecchi1's brother Stefano, plus Rezdôra if they agree. If **Chef Simone Brunelli** has Instagram, tag him on slide 2 and **DM him first**: *"Chef, I named a dish after you for my first dinner in Chicago. That lobster stayed with me for ten years. Thank you."* If he reshares, your story reaches an audience of chefs and Sardinian food lovers.
+2. **Tag on the photos:** SUSU and your brother Stefano, plus Rezdôra if they agree. If **Chef Simone Brunelli** has Instagram, tag him on slide 2 and **DM him first**: *"Chef, I named a dish after you for my first dinner in Chicago. That lobster stayed with me for ten years. Thank you."* If he reshares, your story reaches an audience of chefs and Sardinian food lovers.
 3. **Location:** SUSU.
 4. **Music:** optional; something quiet and Italian, at low volume.
 
