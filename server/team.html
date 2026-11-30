@@ -235,7 +235,7 @@ details.panel[open]>summary::after{content:"–"}
 
   <section id="autoSec" hidden>
     <details class="panel">
-      <summary>Automatic emails and reminders</summary>
+      <summary>Your follow-up emails &amp; 9 AM reminders (from your own Gmail, optional)</summary>
       <div id="autoBody"></div>
     </details>
   </section>
@@ -629,7 +629,7 @@ details.panel[open]>summary::after{content:"–"}
     const b = $("autoBody"); b.replaceChildren();
     b.append(el("p", "hint", "Every morning at 9 AM Chicago time: (1) each partner with an email, and you, get a reminder of who to message today; (2) if automatic emails are on, people who agreed to email follow-ups, were messaged at least 2 days ago and still haven't booked get one email (at most two each, the second becomes a last call from Friday). Everyone who books is skipped automatically. Every email has an unsubscribe link."));
     if (!me.email_enabled) {
-      b.append(el("p", "banner", "Email isn't set up yet, so nothing is sent. Add SMTP_USER, SMTP_PASS and SMTP_FROM in Render (setup notes in campaign/team-outreach.md). The rest of the list works without it."));
+      b.append(el("p", "banner", "Optional, and separate from the SUSU email campaign above. To use it, add SMTP_USER, SMTP_PASS and SMTP_FROM for your own Gmail in Render (steps in campaign/team-outreach.md). The rest of the list works without it."));
       return;
     }
     const lab = el("label", "check"); lab.style.marginTop = "12px";
