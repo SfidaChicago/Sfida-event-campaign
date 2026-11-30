@@ -151,6 +151,22 @@ details.panel[open]>summary::after{content:"–"}
 
   <section class="kpis" id="kpis" aria-label="Totals"></section>
 
+  <section id="campSec" hidden>
+    <details class="panel" open>
+      <summary>Email campaign · SUSU guest list</summary>
+      <div id="campBody"><p class="hint" style="margin-top:8px">Loading…</p></div>
+    </details>
+  </section>
+
+  <section id="seatSec" hidden>
+    <details class="panel" open>
+      <summary>Reservations made outside the page</summary>
+      <p class="hint" style="margin-top:8px">Guests booked on OpenTable, by phone or in person. They're taken off the seats the page can sell. Bookings paid on the page are counted automatically: don't include them here.</p>
+      <form id="seatForm"></form>
+    </details>
+  </section>
+
+
   <section>
     <details class="panel" id="addPanel">
       <summary>Add people</summary>
@@ -200,20 +216,9 @@ details.panel[open]>summary::after{content:"–"}
     <div class="list" id="list"></div>
   </section>
 
-  <section id="campSec" hidden>
-    <details class="panel" open>
-      <summary>Email campaign · SUSU guest list</summary>
-      <div id="campBody"><p class="hint" style="margin-top:8px">Loading…</p></div>
-    </details>
-  </section>
 
-  <section id="seatSec" hidden>
-    <details class="panel" open>
-      <summary>Reservations made outside the page</summary>
-      <p class="hint" style="margin-top:8px">Guests booked on OpenTable, by phone or in person. They're taken off the seats the page can sell. Bookings paid on the page are counted automatically: don't include them here.</p>
-      <form id="seatForm"></form>
-    </details>
-  </section>
+
+
 
   <section id="adminSec" hidden>
     <details class="panel">
@@ -614,6 +619,8 @@ details.panel[open]>summary::after{content:"–"}
     e.preventDefault();
     const messages = {}, emails = {};
     for (const [k, v] of new FormData(e.target).entries()) { const [t, key] = k.split(":"); (t === "m" ? messages : emails)[key] = v; }
+    const missing = Object.entries(messages).filter(([k, v]) => v.trim() && !v.includes("{first}")).map(([k]) => STAGE_LABELS[k]);
+    if (missing.length && !confirm("These messages don't contain {first}, so everyone gets exactly the same greeting (no first name):\n\n- " + missing.join("\n- ") + "\n\nWrite {first} where the person's name should go, e.g. \"Hey {first}!\". Save anyway?")) return;
     const r = await api("/api/team/templates", { method: "PUT", body: JSON.stringify({ sender: tplSender, messages, emails }) });
     toast(r.ok ? "Saved" : "Couldn't save"); loadTemplates(); load();
   });
