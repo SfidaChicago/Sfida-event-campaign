@@ -25,6 +25,7 @@ import stripe
 from flask import Flask, Response, jsonify, request, send_file
 from flask_cors import CORS
 
+import campaign
 import outreach
 import sms
 
@@ -434,6 +435,7 @@ def _bookings_for_outreach():
 
 outreach.init(app, _bookings_for_outreach)
 sms.init(app)
+campaign.init(app)
 
 
 if __name__ == "__main__":

@@ -104,6 +104,15 @@ details.panel[open]>summary::after{content:"–"}
 .gate{max-width:420px;margin:12vh auto;padding:28px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .gate h1{margin-bottom:8px}
 .gate p{color:var(--muted);margin:0 0 16px}
+.camp-send{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:12px;background:var(--bg)}
+.camp-send h3{font:600 16px/1.3 Inter,sans-serif;margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.pill.go{background:var(--ok-bg);color:var(--ok)}.pill.live{background:color-mix(in srgb,var(--wine) 16%,transparent);color:var(--wine)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:8px 0 0}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.segs{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:4px}
+.segs label{display:flex;gap:6px;align-items:center;font-size:14px}
+.segs input{width:auto;min-height:0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:9;box-shadow:0 6px 24px rgb(0 0 0/.25)}
 </style>
 </head>
@@ -189,6 +198,13 @@ details.panel[open]>summary::after{content:"–"}
       <button class="btn small" type="button" id="dlVcf" title="Contacts file you can import into your phone">Save to phone contacts</button>
     </div>
     <div class="list" id="list"></div>
+  </section>
+
+  <section id="campSec" hidden>
+    <details class="panel" open>
+      <summary>Email campaign · SUSU guest list</summary>
+      <div id="campBody"><p class="hint" style="margin-top:8px">Loading…</p></div>
+    </details>
   </section>
 
   <section id="seatSec" hidden>
@@ -285,12 +301,12 @@ details.panel[open]>summary::after{content:"–"}
       if (me.role !== "admin") {
         $("subline").textContent = "Your booking link: " + me.my_link + " · " + me.my_guests + " guests have booked through it so far. Put it in your stories and bio; every booking through it is credited to you.";
       }
-      ["adminSec", "autoSec", "smsSec", "seatSec"].forEach(id => { $(id).hidden = me.role !== "admin"; });
+      ["adminSec", "autoSec", "smsSec", "seatSec", "campSec"].forEach(id => { $(id).hidden = me.role !== "admin"; });
       $("tplTitle").textContent = me.role === "admin" ? "Message wording (yours and each partner's)" : "Your message wording";
       banners();
       await load();
       loadTemplates();
-      if (me.role === "admin") { loadPartners(); renderAuto(); loadSms(); loadSeats(); }
+      if (me.role === "admin") { loadPartners(); renderAuto(); loadSms(); loadSeats(); loadCampaign(); }
     } catch (e) {}
   }
 
@@ -623,6 +639,105 @@ details.panel[open]>summary::after{content:"–"}
       load();
     });
     b.append(run, out);
+  }
+
+  // ---- SUSU email campaign ----
+  const fmtLocal = v => { const [d, t] = v.split("T"); const dt = new Date(d + "T12:00:00"); let [h, m] = t.split(":").map(Number);
+    const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + ", " + h + ":" + String(m).padStart(2, "0") + " " + ap; };
+  async function loadCampaign() {
+    const r = await api("/api/campaign"); const b = $("campBody");
+    if (!r.ok) { b.replaceChildren(el("p", "msg err", "Couldn't load the campaign.")); return; }
+    const d = r.data; b.replaceChildren();
+    b.append(el("p", "hint", "Emails go to SUSU's guests (opted in on OpenTable) from SUSU's own email account. Guests who book are skipped automatically, and so is anyone who unsubscribes. Times are Chicago time."));
+    if (!d.configured) b.append(el("p", "banner", "SUSU's sending account isn't connected yet, so nothing can send. In Render → Environment add CAMPAIGN_SMTP_USER, CAMPAIGN_SMTP_PASS and CAMPAIGN_FROM (steps in campaign/susu-email-plan.md). Everything below can be set up meanwhile."));
+    if (d.last_error) b.append(el("p", "banner bad", "The sending account refused the last attempt: " + d.last_error + ". Check the settings in Render; sending resumes once it works."));
+    const k = el("div", "kpis"); k.style.marginTop = "12px";
+    k.append(kpi("Guests on the list", d.total), kpi("Booked (from the list)", d.booked_from_list), kpi("Seats via email link", d.ref_guests), kpi("Sent today", d.sent_today + " / " + d.daily_cap));
+    b.append(k);
+    const top = el("div", "quick");
+    const sw = el("label", "check"); const cb = el("input"); cb.type = "checkbox"; cb.checked = d.automation; cb.disabled = !d.configured;
+    cb.addEventListener("change", async () => {
+      if (cb.checked && !confirm("Turn on automatic sending? Emails that are already due will start going out within a minute.")) { cb.checked = false; return; }
+      const x = await api("/api/campaign/automation", { method: "PUT", body: JSON.stringify({ on: cb.checked }) }); toast(x.data.automation ? "Automatic sending on" : "Automatic sending off"); loadCampaign(); });
+    sw.append(cb, el("span", null, "Automatic sending on" + (d.configured ? " (from " + d.sender + ")" : "")));
+    top.append(sw); b.append(top);
+    // upload
+    const up = el("div", "quick"); const fi = el("input"); fi.type = "file"; fi.accept = ".xlsx,.csv"; fi.style.maxWidth = "320px";
+    const ub = el("button", "btn small", "Upload guest list"); ub.type = "button";
+    const um = el("p", "msg");
+    ub.addEventListener("click", async () => {
+      if (!fi.files[0]) { toast("Choose the OpenTable .xlsx (or a CSV) first"); return; }
+      const fd = new FormData(); fd.append("file", fi.files[0]);
+      const x = await fetch("/api/campaign/import", { method: "POST", headers: { "X-Team-Key": key }, body: fd });
+      const j = await x.json().catch(() => ({}));
+      um.className = "msg " + (x.ok ? "ok" : "err");
+      um.textContent = x.ok ? j.added + " added, " + j.updated + " updated" + (j.skipped_not_opted_in ? ", " + j.skipped_not_opted_in + " skipped (not opted in)" : "") + (j.skipped_bad_email ? ", " + j.skipped_bad_email + " without a valid email" : "") + "." : (j.error || "Upload failed");
+      if (x.ok) { toast("Guest list: " + um.textContent); loadCampaign(); }
+    });
+    up.append(fi, ub); b.append(el("p", "hint", "Guest list: upload the OpenTable Guest Center export (.xlsx) as it is. Only guests opted in to marketing are kept; uploading again updates it without duplicates."), up, um);
+    b.append(el("p", "hint", "On the list: " + Object.entries(d.segments).map(([s, n]) => d.segment_labels[s] + " " + n).join(" · ") + (d.unsubscribed ? " · Unsubscribed " + d.unsubscribed : "")));
+    d.sends.forEach(s => b.append(campSend(s, d)));
+  }
+  function campSend(s, d) {
+    const box = el("div", "camp-send");
+    const h = el("h3"); h.append(s.name);
+    const st = s.status, pill = el("span", "pill");
+    if (st === "scheduled") { pill.textContent = (s.due ? "Due now" : "Scheduled") + " · " + fmtLocal(s.scheduled_at); pill.className = "pill live"; }
+    else if (st === "sending") { pill.textContent = "Sending · " + s.stats.sent + " sent, " + s.stats.queued + " to go"; pill.className = "pill live"; }
+    else if (st === "done") { pill.textContent = "Sent"; pill.className = "pill go"; }
+    else pill.textContent = "Paused";
+    h.append(pill); box.append(h);
+    const t = s.stats, stats = el("div", "stats");
+    [["Sent", t.sent], ["Opened", t.opened], ["Clicked", t.clicked], ["Booked", t.booked], ["Skipped (already booked)", t.skipped_booked], ["Failed", t.failed]].forEach(([l, n]) => { const x = el("span"); x.append(l + " "); x.append(el("b", null, String(n))); stats.append(x); });
+    box.append(stats);
+    const more = el("details", "more"); more.append(el("summary", null, "Edit, preview, test"));
+    const f = el("div", "grid");
+    const field = (label, name, val, type, full) => { const lb = el("label", "f" + (full ? " full" : "")); const i = el(type === "area" ? "textarea" : "input"); if (type && type !== "area") i.type = type; i.name = name; i.value = val || ""; lb.append(el("span", null, label), i); f.append(lb); return i; };
+    const locked = st === "sending" || st === "done";
+    const when = field("Send at (Chicago time)", "scheduled_at", s.scheduled_at, "datetime-local"); when.disabled = locked;
+    field("Subject", "subject", s.subject);
+    field("Preview text (shown after the subject)", "preheader", s.preheader, null, true);
+    field("Small heading", "eyebrow", s.eyebrow); field("Headline (use <br> for a line break)", "headline", s.headline);
+    field("Date line", "subhead", s.subhead); field("Button", "cta", s.cta);
+    const body = field("Message (blank line = new paragraph; **bold**; {first} = first name)", "body", s.body, "area", true); body.style.minHeight = "180px";
+    const aud = el("div", "f full"); aud.append(el("span", null, "Who gets it"));
+    const segs = el("div", "segs");
+    Object.entries(d.segment_labels).forEach(([k, l]) => { const lb = el("label"); const c = el("input"); c.type = "checkbox"; c.value = k; c.checked = s.audience.includes(k); c.disabled = locked; c.className = "aud"; lb.append(c, l + " (" + d.segments[k] + ")"); segs.append(lb); });
+    aud.append(segs); f.append(aud);
+    const opts = el("div", "f full"); const segs2 = el("div", "segs");
+    const ex = el("label"); const exb = el("input"); exb.type = "checkbox"; exb.checked = !!s.exclude_booked; ex.append(exb, "Skip guests who've already booked");
+    const pa = el("label"); const pab = el("input"); pab.type = "checkbox"; pab.checked = !!s.show_pastas; pa.append(pab, "Show the two-pastas block");
+    segs2.append(ex, pa); opts.append(segs2); f.append(opts);
+    more.append(f);
+    const row = el("div", "quick");
+    const save = el("button", "btn primary small", "Save"); save.type = "button";
+    save.addEventListener("click", async () => {
+      const bodyJ = { exclude_booked: exb.checked, show_pastas: pab.checked };
+      f.querySelectorAll("input[name],textarea[name]").forEach(i => { if (!i.disabled) bodyJ[i.name] = i.value; });
+      if (!locked) bodyJ.audience = [...f.querySelectorAll(".aud")].filter(c => c.checked).map(c => c.value);
+      const x = await api("/api/campaign/sends/" + s.id, { method: "PUT", body: JSON.stringify(bodyJ) }); toast(x.ok ? "Saved" : (x.data.error || "Couldn't save")); if (x.ok) loadCampaign();
+    });
+    const pv = el("button", "btn small", "Preview"); pv.type = "button";
+    pv.addEventListener("click", async () => { const w = window.open("", "_blank"); const x = await fetch("/api/campaign/sends/" + s.id + "/preview", { headers: { "X-Team-Key": key } }); const html = await x.text(); if (w) { w.document.open(); w.document.write(html); w.document.close(); } });
+    const te = el("input"); te.type = "email"; te.placeholder = "Your email, for a test"; te.style.maxWidth = "220px";
+    const tb = el("button", "btn small", "Send test"); tb.type = "button";
+    tb.addEventListener("click", async () => { const x = await api("/api/campaign/sends/" + s.id + "/test", { method: "POST", body: JSON.stringify({ email: te.value }) }); toast(x.ok ? "Test sent to " + te.value : (x.data.error || "Failed")); });
+    row.append(save, pv, te, tb);
+    if (st === "scheduled" || st === "sending") {
+      const ps = el("button", "btn small", "Pause"); ps.type = "button";
+      ps.addEventListener("click", async () => { await api("/api/campaign/sends/" + s.id + "/action", { method: "POST", body: JSON.stringify({ action: "pause" }) }); toast("Paused"); loadCampaign(); });
+      const now = el("button", "btn small", "Send now"); now.type = "button";
+      now.addEventListener("click", async () => { if (!confirm("Send '" + s.name + "' now to " + s.audience_size + " guests (minus anyone who has booked)? It goes out at " + d.per_minute + " a minute.")) return;
+        const x = await api("/api/campaign/sends/" + s.id + "/action", { method: "POST", body: JSON.stringify({ action: "send_now" }) }); toast(x.ok ? "Sending started" : (x.data.error || "Couldn't start")); setTimeout(loadCampaign, 4000); });
+      row.append(ps, now);
+    } else if (st.startsWith("paused")) {
+      const rs = el("button", "btn small", "Resume"); rs.type = "button";
+      rs.addEventListener("click", async () => { await api("/api/campaign/sends/" + s.id + "/action", { method: "POST", body: JSON.stringify({ action: "resume" }) }); toast("Resumed"); loadCampaign(); });
+      row.append(rs);
+    }
+    more.append(row);
+    box.append(more);
+    return box;
   }
 
   async function loadSeats(data) {

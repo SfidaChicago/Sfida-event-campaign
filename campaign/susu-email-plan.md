@@ -1,4 +1,67 @@
-# SUSU guest list: email plan for the Dec 6 dinner
+# SUSU guest list: email campaign (runs from the team dashboard)
+
+Everything runs from **`/team` → "Email campaign · SUSU guest list"**: the guest list, the three emails, the schedule and the results. The server sends on its own, from **SUSU's email account**, and skips anyone who has booked or unsubscribed.
+
+## One-time setup (about 15 minutes)
+
+### 1. Connect SUSU's email account (SUSU does this, or does it with you)
+The emails must come from SUSU, because that's who the guests signed up to hear from. Pick whichever matches SUSU's email:
+
+**A. SUSU uses Google (Gmail or Google Workspace), the simplest**
+1. Sign in to SUSU's Google account → **myaccount.google.com → Security** → turn on **2-Step Verification**.
+2. Same page → **App passwords** → name it `Sfida` → copy the 16-letter password.
+3. In Render → **sfida-booking → Environment**, add:
+   - `CAMPAIGN_SMTP_HOST` = `smtp.gmail.com`
+   - `CAMPAIGN_SMTP_PORT` = `587`
+   - `CAMPAIGN_SMTP_USER` = SUSU's email address
+   - `CAMPAIGN_SMTP_PASS` = the 16-letter app password (no spaces)
+   - `CAMPAIGN_FROM` = `SUSU <SUSU's email address>`
+   - `CAMPAIGN_REPLY_TO` = the address replies should go to (optional)
+   - `CAMPAIGN_DAILY_CAP` = **`1500`** if it's a Google Workspace address (Google allows 2,000 a day), or leave it out for a plain @gmail.com (the default, 450, stays under its 500-a-day limit)
+
+**B. SUSU uses Microsoft 365 / Outlook:** the same settings with `CAMPAIGN_SMTP_HOST` = `smtp.office365.com`, port `587`, and `CAMPAIGN_DAILY_CAP` = `1000`.
+
+**C. No company email, or you'd rather use a service built for newsletters (Brevo):** create a Brevo account in SUSU's name and verify SUSU's sender address. Then go to **SMTP & API → SMTP** and use host `smtp-relay.brevo.com`, port `587`, the login shown there as `CAMPAIGN_SMTP_USER`, and the SMTP key as `CAMPAIGN_SMTP_PASS`. Set the daily cap to what your Brevo plan allows (the free plan is 300 a day).
+
+Save, and Render redeploys in a few minutes. The yellow "not connected" note on the panel disappears.
+
+### 2. Upload the guest list
+In the panel, **Choose File** → the OpenTable export (`SuSuEmailList.xlsx`) exactly as it is → **Upload guest list**. It keeps only guests opted in to marketing and splits them into Regulars & VIPs, Dined once and Not dined yet. Uploading again later updates the list without creating duplicates.
+
+### 3. Check and test
+Open **1 · Invitation → Edit, preview, test**:
+- **Preview** shows the email exactly as guests will see it.
+- **Send test** to your own email. Check the photos load and the button opens the booking page.
+
+### 4. Turn it on
+Tick **Automatic sending on**. Each email then goes out at its scheduled time, at a steady pace (20 a minute), up to the daily cap, and resumes the next day if the cap is reached. **Send now** starts an email straight away; **Pause** stops it.
+
+## The plan already set up in the panel
+| Email | When (Chicago) | Who | Notes |
+|---|---|---|---|
+| 1 · Invitation | Mon Nov 30, 5:30 PM | Everyone | Dish photo, SUSU's note, Rezdôra credentials, the two pastas |
+| 2 · Reminder | Thu Dec 3, 6:00 PM | Everyone who hasn't booked | "The chef's name on the menu": the Brunelli and Zia Anna stories |
+| 3 · Last call | Sat Dec 5, 10:00 AM | Everyone who hasn't booked | "Tomorrow night at SUSU" |
+
+Change any time, subject, wording or audience in **Edit, preview, test**, then **Save**. People who booked (matched by email against the Stripe bookings) are skipped automatically, so nobody gets a "last call" after booking.
+
+## Results
+Each email shows **Sent · Opened · Clicked · Booked**. "Booked" counts guests on the list who've booked, by email. The top row also shows **Seats via email link** (bookings through the email's button, `?ref=susu-email`). Opens are approximate (Apple Mail hides them); clicks and bookings are exact.
+
+## Also worth doing by hand
+- **Regulars & VIPs (63):** a short personal note from the owners on Monday morning works even better than the email. They stay on the list for the emails too, unless you untick "Regulars & VIPs" on the invitation.
+- **The 35 guests with upcoming reservations:** staff mention the dinner at the table and leave the table card (`campaign/kit/susu-table-card.pdf`).
+
+## Rules this follows (and why)
+- **Sent from SUSU, with SUSU's address in every footer and an unsubscribe link.** This is what CAN-SPAM requires and what the guests' opt-in covers. Unsubscribing is one click, and the email also carries the List-Unsubscribe header that Gmail and Apple Mail show as an "Unsubscribe" button.
+- **Email only:** the opt-in doesn't cover text messages.
+- **A steady pace under the daily cap,** so SUSU's mailbox isn't flagged for bulk sending.
+- **Guest files stay out of GitHub:** this repository is public, and guest data lives only in the server's private database.
+
+---
+
+## Reference: the original plan
+
 
 **The list:** 1,048 SUSU guests from OpenTable Guest Center, **all opted in to marketing from SUSU**. Segment files (they contain guests' details, so they're **not** stored in this repository; keep them private):
 
