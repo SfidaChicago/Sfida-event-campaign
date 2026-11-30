@@ -6,12 +6,12 @@ Each site gets its own booking link, so `/admin` → "Where bookings came from" 
 
 ## The details (same on every site)
 - **Event name:** `Chef Gianni Secchi's First Chicago Dinner: Seven Courses from Sardinia`
-- **Date and time:** Sunday, December 6, 2026. Two seatings: **5:00 PM** and **7:30 PM**. Each lasts about 2½ hours. If the form allows only one time, use 5:00–10:00 PM and mention both seatings in the description.
+- **Date and time:** Sunday, December 6, 2026. Two seatings: **5:00 PM** and **7:30 PM**. If the form allows only one time, enter 5:00 PM and mention both seatings in the description.
 - **Venue:** SUSU, 652 W. Randolph St., Chicago, IL 60661 (West Loop)
 - **Price:** $120 per person, or $170 with wine pairing. $40 per guest holds a seat and comes off the bill.
 - **Category / tags:** Food & Drink; Dining; Pop-up / Chef's dinner; Italian; Wine
 - **Organizer:** Osteria Sfida (Chef Gianni Secchi), Instagram @giannisecchi1
-- **Age:** if asked, all ages; the wine pairing is 21+.
+- **Age:** if asked, note that the wine pairing is 21+ (confirm any other age policy with SUSU).
 
 ## Short description (for "summary" fields, up to about 150 characters)
 > Michelin-trained chef Gianni Secchi cooks seven courses from Sardinia for one night at SUSU in the West Loop. Two seatings, 100 seats.
