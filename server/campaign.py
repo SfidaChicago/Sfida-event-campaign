@@ -333,8 +333,10 @@ def _queue(con, send):
     segs = [s for s in (send["audience"] or "").split(",") if s in SEGMENTS]
     if not segs:
         return 0
+    # most likely to book first, so a daily cap only ever delays the least likely
     rows = con.execute(f"SELECT id FROM campaign_contacts WHERE unsubscribed=0 AND segment IN "
-                       f"({','.join('?' * len(segs))})", segs).fetchall()
+                       f"({','.join('?' * len(segs))}) ORDER BY CASE segment WHEN 'vip_regulars' THEN 0 "
+                       f"WHEN 'visited_once' THEN 1 ELSE 2 END, id", segs).fetchall()
     n = 0
     for r in rows:
         cur = con.execute("INSERT OR IGNORE INTO campaign_deliveries(send_id,contact_id,token,status) "

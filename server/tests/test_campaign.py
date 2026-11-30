@@ -151,3 +151,14 @@ def test_send_now_early_keeps_going(c, monkeypatch):
     early = datetime(2026, 11, 30, 9, 0, tzinfo=TZ)  # before its 5:30 PM slot
     assert campaign.tick(early, force_send_id=sid)["sent"] == 10
     assert campaign.tick(early)["sent"] == 5  # the regular job finishes it
+
+
+def test_priority_order_regulars_first(c, monkeypatch):
+    upload(c, opentable_xlsx([["Never", "n@x.com", "True", None, None, 0], ["Once", "o@x.com", "True", None, None, 1],
+                              ["Vip", "v@x.com", "True", "VIP", None, 1]]))
+    c.put("/api/campaign/automation", json={"on": True}, headers=ADMIN)
+    monkeypatch.setenv("CAMPAIGN_PER_MINUTE", "1")
+    t = datetime(2026, 11, 30, 18, 0, tzinfo=TZ)
+    for _ in range(3):
+        campaign.tick(t)
+    assert [x[0] for x in FakeMailer.sent] == ["v@x.com", "o@x.com", "n@x.com"]
