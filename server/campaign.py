@@ -277,7 +277,7 @@ def render(send, contact=None, token=None):
     out = out.replace("[[ASSETS]]", SITE + "assets/")
     text = (f"Hi {first},\n\n" + re.sub(r"\*\*(.+?)\*\*", r"\1", (send["body"] or "").replace("{first}", first)) +
             "\n\nSunday, December 6 · seatings at 5:00 and 7:30 PM\nSeven courses · $120, or $170 with seven paired "
-            "Italian wines\n$40 per guest holds your seat and comes off the bill. Seats are transferable.\n\n"
+            "Italian wines\n$40 holds your seat. It's part of your bill, not extra, and if plans change you can send a friend in your place.\n\n"
             f"{send['cta'] or 'Reserve your seat'}: {link}\n\nSee you at SUSU,\nThe SUSU team\n\n--\nSUSU · 652 W. "
             f"Randolph St., Chicago, IL 60661\nYou're receiving this because you dined with or reserved at SUSU and "
             f"opted in to hear from us. Unsubscribe: {unsub}\n")
@@ -290,7 +290,8 @@ def _render_plain(send, first, link, unsub):
     plain_body = re.sub(r"\*\*(.+?)\*\*", r"\1", body)
     cta = send["cta"] or "Reserve your seat"
     details = ("Sunday, December 6, seatings at 5:00 and 7:30 PM. Seven courses, $120, or $170 with seven paired "
-               "Italian wines. $40 per guest holds your seat (it comes off the bill, and seats are transferable).")
+               "Italian wines. $40 holds your seat: it's part of your bill, not an extra charge, and if plans change you "
+               "can send a friend in your place.")
     text = (f"Hi {first},\n\n{plain_body}\n\n{details}\n\n{cta}: {link}\n\nSee you at SUSU,\nThe SUSU team\n\n"
             f"--\nSUSU, 652 W. Randolph St., Chicago, IL 60661. You're getting this because you dined with or reserved "
             f"at SUSU and opted in to hear from us. Unsubscribe: {unsub}\n")

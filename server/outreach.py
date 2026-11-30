@@ -55,7 +55,7 @@ DEFAULT_TEMPLATES = {
         "people I love. Would you put a table together, 4 to 8 of your people? Booking takes two minutes: {link}"),
     "follow_up": (
         "Hey {first}, quick heads up: seats for Sunday the 6th at SUSU are going. Here's the link if you want in: "
-        "{link} (Seats are transferable if anything comes up.)"),
+        "{link} $40 holds your seat and comes off the bill, and you can send a friend if plans change."),
     "last_call": (
         "{first}, last call for Sunday's Sardinian dinner at SUSU. Booking closes Sunday at 3 PM, or sooner if the "
         "seats go. {link}"),
@@ -65,7 +65,7 @@ DEFAULT_TEMPLATES = {
         "seats. Get 4 to 8 of your people together and book here: {link}"),
     "follow_up_partner": (
         "Hey {first}, quick heads up: seats for Chef Gianni's dinner at SUSU on Sunday the 6th are going. Here's the "
-        "link if you want in: {link} (Seats are transferable if anything comes up.)"),
+        "link if you want in: {link} $40 holds your seat and comes off the bill, and you can send a friend if plans change."),
     "last_call_partner": (
         "{first}, last call for Chef Gianni's Sardinian dinner at SUSU this Sunday. Booking closes Sunday at 3 PM, or "
         "sooner if the seats go. {link}"),

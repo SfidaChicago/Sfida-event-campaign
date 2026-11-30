@@ -374,7 +374,7 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
       <div class="prices">
         <div><b>$120</b><span>tasting menu, per guest</span></div>
         <div><b>$170</b><span>with wine pairing, per guest</span></div>
-        <div><b>$40</b><span>deposit per guest holds your seats, credited to your bill</span></div>
+        <div><b>$40</b><span>holds your seat. It's part of your bill, not extra</span></div>
       </div>
       <div class="cta-row">
         <a class="btn" href="#booking">Reserve your seat</a>
@@ -567,7 +567,7 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
   <div class="wrap">
     <div class="how-head">
       <h2>Reserve your seats</h2>
-      <p>Pick a seating, choose a menu for each guest, and pay a $40-per-guest deposit right here to confirm your table. The rest is paid after the meal. Booking closes Sunday, December 6 at 3 PM, or sooner if the 100 seats are gone.</p>
+      <p>Pick a seating, choose a menu for each guest, and hold each seat with $40, paid right here. That $40 is part of your dinner, not an extra charge: it comes off your bill, and the rest is paid after the meal. Booking closes Sunday, December 6 at 3 PM, or sooner if the 100 seats are gone.</p>
     </div>
 
     <div class="book" id="book">
@@ -598,19 +598,19 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
         <p class="sum-when" id="sumWhen">Sun, Dec 6 · 5:00 PM</p>
         <div id="sumLines"></div>
         <div class="sum-line sum-sub"><span>Menu total</span><span id="sumMenu">$340</span></div>
-        <div class="sum-total"><span>Due now<small id="sumDepNote">Deposit: $40 × 2 guests</small></span><b id="sumDep">$80</b></div>
+        <div class="sum-total"><span>Today<small id="sumDepNote">$40 × 2 guests, part of your bill</small></span><b id="sumDep">$80</b></div>
         <div class="sum-line sum-later"><span>Paid after the meal</span><span id="sumLater">$260 + gratuity</span></div>
-        <p class="sum-note" id="sumNote">The deposit confirms your table and comes off your bill on the night.</p>
-        <button class="btn" id="payBtn" type="button" disabled>Pay $80 deposit</button>
+        <p class="sum-note" id="sumNote">Not an extra charge: it comes off your bill on the night. Can't make it? Send a friend in your place.</p>
+        <button class="btn" id="payBtn" type="button" disabled>Hold 2 seats · $80</button>
         <a class="btn" id="otBtn" href="https://www.opentable.com/booking/experiences-availability?rid=1359181&amp;restref=1359181&amp;experienceId=860359&amp;utm_source=sfida_landing&amp;utm_medium=referral&amp;utm_campaign=dec6_dinner" rel="noopener" hidden>Reserve on OpenTable</a>
         <p class="msg" id="bookMsg" role="status"></p>
-        <p class="fine" id="policy">Secure payment by Stripe. The deposit is $40 per guest. It isn't refundable, but your seats are transferable: can't make it, send a friend.</p>
+        <p class="fine" id="policy">Why pay now? It's a one-night menu and the kitchen buys for every guest. The $40 isn't refundable, but your seat is always transferable: send anyone in your place. Secure payment by Stripe.</p>
       </aside>
     </div>
 
     <div class="checkout" id="checkoutWrap" hidden>
       <div class="co-head">
-        <div><b id="coWhat"></b><span>Your seats are held for 30 minutes while you pay the deposit.</span></div>
+        <div><b id="coWhat"></b><span>Your seats are held for 30 minutes while you finish. The $40 per guest comes off your bill.</span></div>
         <button type="button" class="link-btn" id="coBack">Change booking</button>
       </div>
       <div id="checkout"></div>
@@ -642,11 +642,12 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
       <details open><summary>Is this Italian-American food?</summary><p>No. It's regional Italian cooking, made the way it's made in Italy: the Sardinian food of Gianni's family, with the Emilia-Romagna cooking he learned at Rezdôra. If you love Italian food and want to taste something new, this is that dinner.</p></details>
       <details><summary>Where is the dinner?</summary><p>At SUSU, 652 W. Randolph St. in the West Loop. Gianni is cooking in SUSU's kitchen for the night, as a one-night collaboration with the restaurant. <a href="https://www.google.com/maps/search/?api=1&amp;query=SUSU%2C+652+W+Randolph+St%2C+Chicago%2C+IL+60661" rel="noopener">Get directions</a>.</p></details>
       <details><summary>Is there a difference between the two seatings?</summary><p>No. It's the same dinner and the same seven courses at 5:00 PM or 7:30 PM, with 50 seats at each.</p></details>
+      <details><summary>Why do I pay $40 now?</summary><p>It's how a one-night menu works: Gianni orders for every confirmed guest, so the $40 holds your seat and tells the kitchen you're coming. It isn't an extra charge. It comes straight off your bill on the night. And if your plans change, your seat is transferable: send a friend in your place.</p></details>
       <details><summary>What do I pay, and when?</summary><p>A $40 deposit per guest when you book, and it comes off your bill. After the meal you pay the rest of your menu total plus gratuity. For example, two guests with the wine pairing: 2 × $170 = $340, minus your $80 deposit, is $260 plus gratuity.</p></details>
-      <details><summary>Can I book for someone else, or as a gift?</summary><p>Yes. Pay the deposit and put their name on the reservation in the booking form. A seat at Gianni's first Chicago dinner makes a good December gift.</p></details>
+      <details><summary>Can I book for someone else, or as a gift?</summary><p>Yes. Hold their seat with $40 and put their name on the reservation in the booking form. A seat at Gianni's first Chicago dinner makes a good December gift.</p></details>
       <details><summary>We're a group of more than 12.</summary><p>Book up to 12 guests in one booking, or message <a href="https://www.instagram.com/giannisecchi1/" rel="noopener">@giannisecchi1</a> on Instagram and we'll work out the best way to seat your group.</p></details>
       <details><summary>What if I can't make it?</summary><p>Send someone in your place. Your seats are transferable: message <a href="https://www.instagram.com/giannisecchi1/" rel="noopener">@giannisecchi1</a> on Instagram with the new name before the dinner and your deposit goes with them. The deposit itself isn't refundable, because the kitchen buys for every confirmed guest.</p></details>
-      <details><summary>Is payment secure?</summary><p>Yes. Payment is handled by Stripe, and your card details never touch our site. You'll get a receipt for your deposit by email straight away.</p></details>
+      <details><summary>Is payment secure?</summary><p>Yes. Payment is handled by Stripe, and your card details never touch our site. You'll get a receipt by email straight away.</p></details>
       <details><summary>I already booked on OpenTable. Do I need to do anything?</summary><p>No. Your OpenTable reservation stands, and nothing changes.</p></details>
       <details><summary>Why choose my menu when I book?</summary><p>This is a one-night menu and the kitchen buys for every guest. Knowing who's having the wine pairing means nothing is wasted and nothing runs out.</p></details>
       <details><summary>Should I get the wine pairing?</summary><p>If you drink wine, yes. It's seven wines for $50 more, one with each course, from a sparkling Lugana to finish on a Vietti Moscato d'Asti. It's the dinner the way Gianni designed it.</p></details>
@@ -676,7 +677,7 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
   <h2>One night. 100 seats. Then this menu is gone.</h2>
   <p>Sunday, December 6, at SUSU in the West Loop. Chef Gianni's first dinner for Chicago, cooked the way he learned it at Rezdôra. 100 seats across two seatings.</p>
   <a class="btn" href="#booking">Reserve your seat</a>
-  <small>5:00 or 7:30 PM · $120, or $170 with wine pairing · $40 deposit per guest holds your seats</small>
+  <small>5:00 or 7:30 PM · $120, or $170 with wine pairing · $40 holds your seat and comes off the bill</small>
   <p class="avail" data-avail hidden></p>
   <p class="deadline" data-deadline hidden></p>
   <div class="share-row"><button class="btn share-btn" type="button" data-share="Sunday, Dec 6: Chef Gianni Secchi (trained at Rezdôra NYC) is cooking seven Sardinian courses at SUSU, one night only. Want to go?">Send this to who you'd bring</button></div>
@@ -697,7 +698,7 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
   <span><a href="https://www.instagram.com/giannisecchi1/" rel="noopener">Instagram @giannisecchi1</a> · <a href="#booking">Reserve your seats</a> · <a href="privacy.html">Privacy</a> · <a href="sms-terms.html">Text terms</a></span>
 </footer>
 
-<div class="bar"><span><b>Sun, Dec 6 · one night</b><br><span id="barSub">$40 per guest deposit</span></span><a class="btn" href="#booking">Reserve</a></div>
+<div class="bar"><span><b>Sun, Dec 6 · one night</b><br><span id="barSub">$40 holds your seat</span></span><a class="btn" href="#booking">Reserve</a></div>
 
 <script>
 {
@@ -776,7 +777,7 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
     const ids = Object.keys(left), known = !ids.some(k => left[k] == null);
     const dl = deadlineText();
     document.querySelectorAll("[data-deadline]").forEach(p => { p.textContent = dl ? dl + " · Sunday, Dec 6 at 3 PM" : ""; p.hidden = !dl; });
-    if (!known) { $("barSub").textContent = dl || "$40 per guest deposit"; return; }
+    if (!known) { $("barSub").textContent = dl || "$40 holds your seat"; return; }
     const total = ids.reduce((a, k) => a + left[k], 0);
     const out = total === 0;
     // Counts only appear once they help: a seating with 15 or fewer seats, 30 or fewer in total, 6+ recent bookings.
@@ -796,7 +797,7 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
       : gone.length || near.length ? cap((gone[0] || near[0]))
       : hours < 48 && dl ? dl
       : recent >= 6 ? recent + " booked in the last 24 hrs"
-      : total <= 30 ? "Only " + total + " seats left" : "$40 per guest deposit";
+      : total <= 30 ? "Only " + total + " seats left" : "$40 holds your seat";
   }
   setInterval(() => availability(), 60000);
 
@@ -823,9 +824,9 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
     $("sumMenu").textContent = fmt(menuTotal);
     const dep = DEPOSIT * g;
     $("sumDep").textContent = fmt(dep);
-    $("sumDepNote").textContent = "Deposit: $" + DEPOSIT + " × " + plural(g, "guest");
+    $("sumDepNote").textContent = "$" + DEPOSIT + " × " + plural(g, "guest") + ", part of your bill";
     $("sumLater").textContent = fmt(Math.max(0, menuTotal - dep)) + " + gratuity";
-    if (!busy) $("payBtn").textContent = g ? "Pay " + fmt(dep) + " deposit" : "Pay deposit";
+    if (!busy) $("payBtn").textContent = g ? "Hold " + plural(g, "seat") + " · " + fmt(dep) : "Hold your seat";
     for (const id in left) {
       const el = document.querySelector('[data-left="' + id + '"]'), n = left[id], opt = el.closest(".seat-opt");
       el.textContent = n == null ? "50 seats" : n === 0 ? "Sold out" : n <= 15 ? "Only " + plural(n, "seat") + " left" : "Seats available";
@@ -835,7 +836,7 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
     availability();
     const fallback = state === "fallback";
     $("payBtn").hidden = fallback;
-    $("sumNote").textContent = fallback ? "You'll finish your booking on OpenTable." : "The deposit ($40 per guest) confirms your table and comes off your bill on the night.";
+    $("sumNote").textContent = fallback ? "You'll finish your booking on OpenTable." : "Not an extra charge: it comes off your bill on the night. Can't make it? Send a friend in your place.";
     $("otBtn").hidden = !fallback;
     $("payBtn").disabled = state !== "live" || busy || g === 0 || (cap != null && g > cap);
     if (busy) return;
@@ -910,7 +911,7 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
       await loadStripe();
       const stripe = window.Stripe(pk);
       checkout = await stripe.initEmbeddedCheckout({ fetchClientSecret: async () => data.clientSecret });
-      $("coWhat").textContent = "Sun, Dec 6 · " + LABELS[s] + " · " + plural(guests(), "guest") + " · " + fmt(DEPOSIT * guests()) + " deposit";
+      $("coWhat").textContent = "Sun, Dec 6 · " + LABELS[s] + " · " + plural(guests(), "guest") + " · " + fmt(DEPOSIT * guests()) + " today, off your bill";
       $("book").hidden = true;
       $("checkoutWrap").hidden = false;
       checkout.mount("#checkout");
@@ -923,7 +924,7 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
       busy = false; render();
       msg(e.message || "Something went wrong. Please try again.");
     }
-    $("payBtn").textContent = "Pay " + fmt(DEPOSIT * guests()) + " deposit";
+    $("payBtn").textContent = "Hold " + plural(guests(), "seat") + " · " + fmt(DEPOSIT * guests());
   });
 
   $("coBack").addEventListener("click", async () => {
@@ -945,7 +946,7 @@ body:has(#checkoutWrap:not([hidden]))::after{display:none} /* keep the payment f
         if (data.pairing) parts.push(data.pairing + " with wine pairing");
         if (data.tasting) parts.push(plural(data.tasting, "tasting menu"));
         $("confText").textContent = plural(data.guests, "guest") + " at the " + data.seating + " seating on Sunday, December 6 (" + parts.join(", ") + "). Deposit paid: $" + Number(data.deposit).toLocaleString("en-US") + " ($" + DEPOSIT + " per guest), already taken off your bill. After the meal you pay the remaining $" + Number(data.balance).toLocaleString("en-US") + ", plus gratuity.";
-        $("confEmail").textContent = data.email ? "Your deposit receipt is on its way to " + data.email + "." : "Your deposit receipt is on its way by email.";
+        $("confEmail").textContent = data.email ? "Your receipt is on its way to " + data.email + "." : "Your receipt is on its way by email.";
         $("book").hidden = true;
         $("confirmed").hidden = false;
         const start = data.seating && data.seating.startsWith("7") ? "20261207T013000Z" : "20261206T230000Z";

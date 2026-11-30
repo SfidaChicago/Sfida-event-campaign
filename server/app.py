@@ -57,8 +57,8 @@ CACHE_SECONDS = 10
 DEPOSIT_CENTS = env_int("DEPOSIT_CENTS", 4000)  # per guest
 POLICY_TEXT = os.environ.get(
     "POLICY_TEXT",
-    "The deposit is $40 per guest and comes off your bill on the night. It isn't refundable, "
-    "but your seats are transferable: if you can't make it, send someone in your place. "
+    "The $40 per guest is part of your dinner, not an extra charge: it comes off your bill on the night. "
+    "It isn't refundable, but your seat is transferable: if you can't make it, send someone in your place. "
     "The rest of your menu total, plus gratuity, is paid after the meal.",
 )
 
@@ -196,7 +196,7 @@ def checkout():
             "currency": "usd",
             "unit_amount": DEPOSIT_CENTS,
             "product_data": {
-                "name": f"Table deposit · {EVENT_LABEL}, {label} · {guests} guest{'s' if guests != 1 else ''}",
+                "name": f"Seat reservation ($40 per guest, off your bill) · {EVENT_LABEL}, {label} · {guests} guest{'s' if guests != 1 else ''}",
                 "description": (f"$40 per guest · {choices}. Menu total ${menu_total / 100:,.0f}; "
                                 f"the deposit (${DEPOSIT_CENTS * guests / 100:,.0f}) comes off your bill "
                                 f"and the rest, plus gratuity, is paid after the meal."),
