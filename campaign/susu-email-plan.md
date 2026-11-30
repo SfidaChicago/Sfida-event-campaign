@@ -36,6 +36,14 @@ Open **1 · Invitation → Edit, preview, test**:
 ### 4. Turn it on
 Tick **Automatic sending on**. Each email then goes out at its scheduled time, at a steady pace (20 a minute), up to the daily cap, and resumes the next day if the cap is reached. **Send now** starts an email straight away; **Pause** stops it.
 
+## Staying out of spam (important when sending from a Gmail account)
+- **Style: "Plain personal letter"** (the default) is a short text email with one link. Gmail treats it as a person writing, so it reaches the inbox. "Designed, with photos" looks like a newsletter and, sent from @gmail.com, often lands in Promotions or spam.
+- **No tracking by default:** links go straight to the booking page (bookings are still credited to the email through `?ref=susu-email`), with no click redirect and no open-tracking image. Set `CAMPAIGN_TRACKING=1` in Render only if you move to a proper sending service.
+- **A slow pace:** 8 emails a minute by default (`CAMPAIGN_PER_MINUTE`), under the daily cap.
+- **Subjects that sound like a person,** not an ad. For example `Our friend Chef Gianni is cooking at SUSU on Dec 6` beats `One night only!`
+- **Ask a few regulars to reply** ("Which seating are you thinking?"). Replies are the strongest signal to Gmail that the sender is wanted.
+- **Anyone who finds it in spam** should click **"Report not spam"**. Ask staff and friends on the list to check.
+
 ## The plan already set up in the panel
 | Email | When (Chicago) | Who | Notes |
 |---|---|---|---|

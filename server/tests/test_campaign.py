@@ -162,3 +162,25 @@ def test_priority_order_regulars_first(c, monkeypatch):
     for _ in range(3):
         campaign.tick(t)
     assert [x[0] for x in FakeMailer.sent] == ["v@x.com", "o@x.com", "n@x.com"]
+
+
+def test_inbox_friendly_defaults(c, monkeypatch):
+    upload(c, opentable_xlsx([["Maria Rossi", "m@x.com", "True", None, None, 1]]))
+    c.put("/api/campaign/automation", json={"on": True}, headers=ADMIN)
+    campaign.tick(datetime(2026, 11, 30, 18, 0, tzinfo=TZ))
+    to, subject, html, text, unsub = FakeMailer.sent[0]
+    # plain letter: no images, no tracking pixel, link straight to the booking page
+    assert "<img" not in html and "/e/o/" not in html and "/e/c/" not in html
+    assert "sfidachicago.github.io/Sfida-event-campaign/?ref=susu-email" in html and "Hi Maria," in html
+    assert "652 W. Randolph" in html and "/e/u/" in unsub
+    assert campaign.per_minute() == 8
+    # designed style still available
+    sid = c.get("/api/campaign", headers=ADMIN).json["sends"][1]["id"]
+    c.put(f"/api/campaign/sends/{sid}", json={"style": "designed"}, headers=ADMIN)
+    h = c.get(f"/api/campaign/sends/{sid}/preview", headers=ADMIN).data.decode()
+    assert "email-strozzapreti.jpg" in h
+
+
+def test_no_foreign_message_id(monkeypatch):
+    import inspect
+    assert "Message-ID" not in inspect.getsource(campaign.Mailer.send)

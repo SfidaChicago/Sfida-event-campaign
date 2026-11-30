@@ -18,7 +18,6 @@ import threading
 import time
 from datetime import datetime, timedelta
 from email.message import EmailMessage
-from email.utils import make_msgid
 
 from flask import Blueprint, Response, jsonify, redirect, request
 
@@ -72,7 +71,7 @@ DEFAULT_SENDS = [
      "subhead": "Sunday, December 6 · 5:00 or 7:30 PM", "body": LASTCALL_BODY, "cta": "Book your seat",
      "show_pastas": 0},
 ]
-EDITABLE = ("name", "subject", "preheader", "eyebrow", "headline", "subhead", "body", "cta", "show_pastas",
+EDITABLE = ("style", "name", "subject", "preheader", "eyebrow", "headline", "subhead", "body", "cta", "show_pastas",
             "scheduled_at", "audience", "exclude_booked")
 
 
@@ -93,6 +92,9 @@ def init_db():
           id INTEGER PRIMARY KEY, send_id INTEGER, contact_id INTEGER, token TEXT UNIQUE, status TEXT,
           at TEXT, error TEXT, opened_at TEXT, clicked_at TEXT, UNIQUE(send_id, contact_id));
         """)
+        cols = [c["name"] for c in con.execute("PRAGMA table_info(campaign_sends)")]
+        if "style" not in cols:  # plain personal letter is the default: it reaches the inbox from a Gmail account
+            con.execute("ALTER TABLE campaign_sends ADD COLUMN style TEXT DEFAULT 'plain'")
         if not con.execute("SELECT 1 FROM campaign_sends").fetchone():
             for d in DEFAULT_SENDS:
                 con.execute("INSERT INTO campaign_sends(key,name,subject,preheader,eyebrow,headline,subhead,body,cta,"
@@ -127,7 +129,7 @@ def daily_cap():
 
 
 def per_minute():
-    return outreach_int("CAMPAIGN_PER_MINUTE", 20)
+    return outreach_int("CAMPAIGN_PER_MINUTE", 8)
 
 
 def outreach_int(name, default):
@@ -243,13 +245,21 @@ PASTAS = """<tr><td class="pad" style="padding:22px 44px 6px;">
   </td></tr>"""
 
 
+def tracking_on():
+    """Click redirect + open pixel. Off by default: both are spam signals for mail sent from a Gmail account."""
+    return os.environ.get("CAMPAIGN_TRACKING", "0") == "1"
+
+
 def render(send, contact=None, token=None):
     server = outreach.SERVER_URL.rstrip("/")
     first = (contact or {}).get("first") or "there"
-    link = f"{server}/e/c/{token}" if token else booking_link(send["key"])
+    track = bool(token) and tracking_on()
+    link = f"{server}/e/c/{token}" if track else booking_link(send["key"])
     unsub = f"{server}/e/u/{token}" if token else "#"
     pixel = (f'<img src="{server}/e/o/{token}.gif" width="1" height="1" alt="" style="display:block;border:0;">'
-             if token else "")
+             if track else "")
+    if (send.get("style") or "plain") == "plain":
+        return _render_plain(send, first, link, unsub)
     with open(_TEMPLATE, encoding="utf-8") as f:
         tpl = f.read()
     rep = {
@@ -272,6 +282,29 @@ def render(send, contact=None, token=None):
             f"Randolph St., Chicago, IL 60661\nYou're receiving this because you dined with or reserved at SUSU and "
             f"opted in to hear from us. Unsubscribe: {unsub}\n")
     return send["subject"], out, text, unsub
+
+
+def _render_plain(send, first, link, unsub):
+    """A short personal letter: no images, no layout, one link. What Gmail expects from a person."""
+    body = (send["body"] or "").replace("{first}", first)
+    plain_body = re.sub(r"\*\*(.+?)\*\*", r"\1", body)
+    cta = send["cta"] or "Reserve your seat"
+    details = ("Sunday, December 6, seatings at 5:00 and 7:30 PM. Seven courses, $120, or $170 with seven paired "
+               "Italian wines. $40 per guest holds your seat (it comes off the bill, and seats are transferable).")
+    text = (f"Hi {first},\n\n{plain_body}\n\n{details}\n\n{cta}: {link}\n\nSee you at SUSU,\nThe SUSU team\n\n"
+            f"--\nSUSU, 652 W. Randolph St., Chicago, IL 60661. You're getting this because you dined with or reserved "
+            f"at SUSU and opted in to hear from us. Unsubscribe: {unsub}\n")
+    paras = _body_html(body, first).replace('style="margin:0 0 16px;"', 'style="margin:0 0 14px"')
+    h = (f'<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#222;'
+         f'max-width:560px">'
+         f'<p style="margin:0 0 14px">Hi {html.escape(first)},</p>{paras}'
+         f'<p style="margin:0 0 14px">{html.escape(details)}</p>'
+         f'<p style="margin:0 0 14px"><a href="{html.escape(link)}">{html.escape(cta)}</a></p>'
+         f'<p style="margin:0 0 22px">See you at SUSU,<br>The SUSU team</p>'
+         f'<p style="margin:0;font-size:12px;color:#777">SUSU, 652 W. Randolph St., Chicago, IL 60661. You\'re getting '
+         f'this because you dined with or reserved at SUSU and opted in to hear from us. '
+         f'<a href="{html.escape(unsub)}" style="color:#777">Unsubscribe</a></p></div>')
+    return send["subject"], h, text, unsub
 
 
 # ---------- sending ----------
@@ -297,7 +330,6 @@ class Mailer:
         msg["Subject"] = subject
         if os.environ.get("CAMPAIGN_REPLY_TO"):
             msg["Reply-To"] = os.environ["CAMPAIGN_REPLY_TO"]
-        msg["Message-ID"] = make_msgid(domain="sfida-booking.onrender.com")
         if unsub_url.startswith("http"):
             msg["List-Unsubscribe"] = f"<{unsub_url}>"
             msg["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
@@ -576,6 +608,8 @@ def update_send(sid):
         v = body[k]
         if k == "audience":
             v = ",".join(x for x in v if x in SEGMENTS)
+        elif k == "style":
+            v = "designed" if v == "designed" else "plain"
         elif k in ("show_pastas", "exclude_booked"):
             v = 1 if v else 0
         elif k == "scheduled_at":

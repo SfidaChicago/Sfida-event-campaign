@@ -701,6 +701,9 @@ details.panel[open]>summary::after{content:"–"}
     const f = el("div", "grid");
     const field = (label, name, val, type, full) => { const lb = el("label", "f" + (full ? " full" : "")); const i = el(type === "area" ? "textarea" : "input"); if (type && type !== "area") i.type = type; i.name = name; i.value = val || ""; lb.append(el("span", null, label), i); f.append(lb); return i; };
     const locked = st === "sending" || st === "done";
+    const styleL = el("label", "f full"); const styleS = el("select"); styleS.name = "style";
+    [["plain", "Plain personal letter (best for reaching the inbox)"], ["designed", "Designed, with photos (more likely to land in Promotions or spam from a Gmail account)"]].forEach(([v, t]) => styleS.append(new Option(t, v)));
+    styleS.value = s.style || "plain"; styleL.append(el("span", null, "Style"), styleS); f.append(styleL);
     const when = field("Send at (Chicago time)", "scheduled_at", s.scheduled_at, "datetime-local"); when.disabled = locked;
     field("Subject", "subject", s.subject);
     field("Preview text (shown after the subject)", "preheader", s.preheader, null, true);
@@ -720,7 +723,7 @@ details.panel[open]>summary::after{content:"–"}
     const save = el("button", "btn primary small", "Save"); save.type = "button";
     save.addEventListener("click", async () => {
       const bodyJ = { exclude_booked: exb.checked, show_pastas: pab.checked };
-      f.querySelectorAll("input[name],textarea[name]").forEach(i => { if (!i.disabled) bodyJ[i.name] = i.value; });
+      f.querySelectorAll("input[name],textarea[name],select[name]").forEach(i => { if (!i.disabled) bodyJ[i.name] = i.value; });
       if (!locked) bodyJ.audience = [...f.querySelectorAll(".aud")].filter(c => c.checked).map(c => c.value);
       const x = await api("/api/campaign/sends/" + s.id, { method: "PUT", body: JSON.stringify(bodyJ) }); toast(x.ok ? "Saved" : (x.data.error || "Couldn't save")); if (x.ok) loadCampaign();
     });
