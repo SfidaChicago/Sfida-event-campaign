@@ -21,6 +21,7 @@ import threading
 import time
 from datetime import datetime, timezone
 
+import requests  # noqa: F401  import before any thread starts; see below
 import stripe
 from flask import Flask, Response, jsonify, request, send_file
 from flask_cors import CORS
@@ -38,6 +39,11 @@ def env_int(name, default):
 
 
 stripe.api_key = os.environ.get("STRIPE_SECRET_KEY", "")
+# Stripe imports its HTTP library lazily on the first API call. Under gunicorn's threads (and the
+# campaign's background thread) two first calls can race and leave Stripe holding a half-imported
+# `requests` until the next restart ("partially initialized module 'requests'"). Build the client
+# once, here, while only one thread exists.
+stripe.default_http_client = stripe.RequestsClient()
 PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "")
 SITE_URL = os.environ.get("SITE_URL", "https://sfidachicago.github.io/Sfida-event-campaign/")
 ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "https://sfidachicago.github.io").split(",") if o.strip()]
