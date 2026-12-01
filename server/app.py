@@ -319,6 +319,25 @@ def admin_page():
 def admin_bookings():
     if not _admin_ok():
         return jsonify(error="Unauthorized"), 401
+    try:
+        return _admin_bookings()
+    except stripe.error.StripeError as e:
+        app.logger.exception("admin bookings: Stripe error")
+        kind = type(e).__name__
+        msg = getattr(e, "user_message", None) or str(e) or kind
+        hint = {
+            "AuthenticationError": "Stripe rejected the secret key. Check STRIPE_SECRET_KEY in Render.",
+            "PermissionError": "The Stripe key isn't allowed to read Checkout Sessions. Use the standard secret key, or give the restricted key read access to Checkout Sessions.",
+            "RateLimitError": "Stripe is rate-limiting for a moment. Try Refresh in a minute.",
+            "APIConnectionError": "The server couldn't reach Stripe. Try Refresh in a minute.",
+        }.get(kind, "")
+        return jsonify(error=f"Stripe: {msg}", hint=hint, kind=kind), 503
+    except Exception as e:
+        app.logger.exception("admin bookings failed")
+        return jsonify(error=f"{type(e).__name__}: {e}"), 500
+
+
+def _admin_bookings():
     rows = []
     held = {k: 0 for k in SEATINGS}
     now = time.time()

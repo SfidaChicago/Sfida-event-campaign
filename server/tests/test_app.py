@@ -195,3 +195,13 @@ def test_booking_link_credit(client):
     assert data["by_ref"]["chi-foodguide"] == {"bookings": 1, "guests": 2, "deposits": 80}
     sid2 = client.post("/api/checkout", json={"seating": "1930", "tasting": 1}).json["sessionId"]
     assert "ref" not in client.fake.store[sid2].metadata
+
+
+def test_admin_explains_stripe_errors(client, monkeypatch):
+    def boom():
+        raise appmod.stripe.error.AuthenticationError("Invalid API Key provided")
+        yield
+    monkeypatch.setattr(appmod, "_event_sessions", boom)
+    r = client.get("/api/admin/bookings", headers={"X-Admin-Key": "secret"})
+    assert r.status_code == 503
+    assert "Invalid API Key" in r.json["error"] and "STRIPE_SECRET_KEY" in r.json["hint"]
