@@ -43,7 +43,9 @@ stripe.api_key = os.environ.get("STRIPE_SECRET_KEY", "")
 # campaign's background thread) two first calls can race and leave Stripe holding a half-imported
 # `requests` until the next restart ("partially initialized module 'requests'"). Build the client
 # once, here, while only one thread exists.
-stripe.default_http_client = stripe.RequestsClient()
+stripe.default_http_client = stripe.RequestsClient(timeout=20)  # fail in 20 s instead of hanging 80 s
+stripe.max_network_retries = 1
+import stripe.checkout  # noqa: E402,F401  resolve Stripe's lazy imports now, not inside a request thread
 PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "")
 SITE_URL = os.environ.get("SITE_URL", "https://sfidachicago.github.io/Sfida-event-campaign/")
 ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "https://sfidachicago.github.io").split(",") if o.strip()]
@@ -319,6 +321,20 @@ def admin_page():
     resp.headers["X-Robots-Tag"] = "noindex"
     resp.headers["Referrer-Policy"] = "no-referrer"
     return resp
+
+
+@app.get("/api/admin/threads")
+def admin_threads():
+    """Diagnostics: what every thread is doing right now (to find a stuck request)."""
+    if not _admin_ok():
+        return jsonify(error="Unauthorized"), 401
+    import sys
+    import traceback
+    names = {t.ident: t.name for t in threading.enumerate()}
+    out = []
+    for ident, frame in sys._current_frames().items():
+        out.append(f"--- {names.get(ident, ident)}\n" + "".join(traceback.format_stack(frame)[-8:]))
+    return Response("\n".join(out), mimetype="text/plain", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/admin/bookings")

@@ -456,6 +456,7 @@ def tick(now=None, force_send_id=None):
 
 
 def _scheduler():
+    time.sleep(30)  # let the app finish starting before the first run (avoids import races)
     while True:
         try:
             tick()

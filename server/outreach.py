@@ -937,6 +937,7 @@ def run_daily(force=False):
 
 
 def _scheduler():
+    time.sleep(30)  # let the app finish starting before the first run (avoids import races)
     while True:
         try:
             if datetime.now(TZ).hour >= 9:
